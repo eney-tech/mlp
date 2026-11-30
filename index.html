@@ -777,7 +777,8 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v180 · 30.11.2026';   // v180 (30.11): «Залишки» — тара: «Змінити залишок» і «Перемістити» лише на рівні 1 (повні — штуками тари, цілим числом; початі — у базовій одиниці), рядок назви — сума; Sklad.gs v93.
+const PAGE_VERSION = 'index.html v181 · 30.11.2026';   // v181 (30.11): «Залишки» — у рядку назви позиції з тарою без підписів (сума за тарою, «↓ за тарою») — це видно на рівні 1.
+//   // v180 (30.11): «Залишки» — тара: «Змінити залишок» і «Перемістити» лише на рівні 1 (повні — штуками тари, цілим числом; початі — у базовій одиниці), рядок назви — сума; Sklad.gs v93.
 //   // v179 (30.11): «Залишки» — тара (рівень 1, Sklad.gs v90): під назвою «N котушка × 10 кг + … · початі X»; ▸ — за технічними назвами: повні штуками, початі в базовій одиниці.
 //   // v178 (27.11): «Записати» у «Змінити залишок» знову працює (у v177 коментар закрив частину рядка).
 // v177:   // v177 (27.11): «Залишки» цеху — позиція і в запасі, і в партіях: рядок «не в партії» (лише його змінюють / переміщують) + «у тарі ТЧ-…» (посилання на тару, партія дрібно); сума = загальний.
@@ -6289,7 +6290,7 @@ function skBalTDraw() {
       const bN = [boxes.length ? 'ящиків ' + boxes.length : '', sq ? 'у партіях МЛП ' + skNfmt(sq) : ''].filter(Boolean).map(t => '<span class="muted" style="font-size:12px">' + t + '</span>').join('<br>');   // v153: «ящиків N» — у колонку коментаря; v158: + у партіях
       const tareRow = !!(b[3] && b[3].length);   // v180: тара — змінюють і переміщують лише рядки рівня 1 (повні / початі)
       if (!ed) cell = td(bN);
-      else if (tareRow) cell = mv ? td('<span class="muted" style="font-size:12px">↓ за тарою</span>') : td('') + td('') + td('<span class="muted" style="font-size:12px">↓ за тарою: повні — штуками, початі — у ' + esc(b[1]) + '</span>');
+      else if (tareRow) cell = mv ? td('') : td('') + td('') + td('');   // v181: без підказок — усе видно на рівні 1
       else if (nbRow) cell = mv ? td('<span class="muted" style="font-size:12px">↓ не в партії</span>') : td('') + td('') + td('<span class="muted" style="font-size:12px">↓ змінюють лише «не в партії»</span>');   // v177
       else if (gpW && mv) cell = td(inp('btGm', 'скільки', '80px', ' data-max="' + b[0] + '"'));
       else if (gpW) cell = skAdjPairH('btGd', 'btGf', b[0], inp, '', td) + td(inp('btGc', 'коментар', '100%'), 'min-width:120px');   // v166: ± і «стане»; v167 — окремі колонки
@@ -6299,7 +6300,6 @@ function skBalTDraw() {
         (sel ? ' style="background:#EAF2FC"' : '') + '>' +
         td(((kids.length || (boxes.length && !gpW)) ? '<span class="btui" style="cursor:pointer;color:#2A78D6">' + (uOpen ? '▾' : '▸') + '</span> ' : '<span style="display:inline-block;width:12px"></span> ') +
           '<span class="btn2l" style="cursor:pointer;text-decoration:underline dotted #9DB0BC" title="Історія руху">' + esc(n) + '</span>' +
-          (b[3] && b[3].length ? '<br><span class="muted" style="font-size:12px">' + esc(b[3].map(t => skNfmt(t[4]) + ' ' + t[1] + ' × ' + skNfmt(t[2]) + ' ' + t[3]).join(' + ') + (b[3].some(t => Math.abs(t[5]) > 1e-9) ? ' · початі ' + skNfmt(b[3].reduce((x, t) => x + t[5], 0)) + ' ' + b[1] : '')) + '</span>' : '') +   // v179: тара
           (b[2] ? '<br><span class="muted" style="font-size:12px">в дорозі ' + esc(skNfmt(b[2])) + '</span>' : ''), 'padding-left:10px') +
         td('<b>' + esc(skNfmt(b[0])) + '</b>', 'text-align:right;white-space:nowrap' + (b[0] < 0 ? ';color:#9B231A' : '')) + td(esc(b[1]), 'color:#66767F') + cell + '</tr>';
       if (nbRow) {   // v177: «не в партії» — запас цеху поза партіями (разом з рядками «у тарі …» = загальний залишок); інпути — тут
