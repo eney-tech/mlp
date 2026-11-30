@@ -777,7 +777,8 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v182 · 30.11.2026';   // v182 (30.11): «Залишки» — кількості в таблиці до десятих (41,6 л); для «±» / «стане» — точне значення.
+const PAGE_VERSION = 'index.html v183 · 30.11.2026';   // v183 (30.11): маршрути статора А Б В Г (Code.gs v192) — на картці «маршрут Б» (кілька — «В / А / Б», ще не визначився), крок за замовчуванням — next сервера (типова база 4320 — S11.2); друга база в партії закрита («партія вже на базі …»); Р-8 «Статорів готових» — за [19] рядка (готовий за маршрутом і шляхом бази, Reports.gs v65).
+//   // v182 (30.11): «Залишки» — кількості в таблиці до десятих (41,6 л); для «±» / «стане» — точне значення.
 //   // v181 (30.11): «Залишки» — у рядку назви позиції з тарою без підписів (сума за тарою, «↓ за тарою») — це видно на рівні 1.
 //   // v180 (30.11): «Залишки» — тара: «Змінити залишок» і «Перемістити» лише на рівні 1 (повні — штуками тари, цілим числом; початі — у базовій одиниці), рядок назви — сума; Sklad.gs v93.
 //   // v179 (30.11): «Залишки» — тара (рівень 1, Sklad.gs v90): під назвою «N котушка × 10 кг + … · початі X»; ▸ — за технічними назвами: повні штуками, початі в базовій одиниці.
@@ -2348,20 +2349,21 @@ function renderBatch(extra) {
   const stream = i['Потік'];
   const avail = b.route.filter(s => s.avail > 0 && !s.blockedBy);
   const sug = extra && extra.suggestStep && avail.find(s => s.code === extra.suggestStep);
-  const pre = (sug && sug.code) || (avail[0] && avail[0].code) || '';
+  const pre = (sug && sug.code) || (b.next && avail.some(s => s.code === b.next) ? b.next : '') || (avail[0] && avail[0].code) || '';   // v183: next сервера (типова база)
   // ПВ-22: крок, на якому лишились незакриті штуки і який тримає наступні
   const tails = b.route.filter(s => b.route.some(x => x.blockedBy === s.code));
   const tt = (b.tares || []).length > 1 ? b.tares.map(x => thl(x.code) + (x.qty ? ' (' + x.qty + ')' : '')).join(' + ') : (S.tare ? thl(S.tare.code) : '');   // v17: пара піддонів; v104: назва тари — посилання на історію тари
   let h = '<div class="card"><div class="muted">' + ({ ST: 'Статори', RT: 'Ротори', MT: 'Двигуни' })[stream] + (tt ? ' · тара ' + tt : ' · ⚠ без тари') + '</div>' +
     '<div class="big">' + esc(i['Номер']) + '</div>' +
     '<span class="pill">' + esc(i['Типорозмір']) + '</span>' + (i['KV'] ? '<span class="pill">KV ' + esc(i['KV']) + '</span>' : '') +
-    (i['Варіант'] ? '<span class="pill">' + esc(i['Варіант']) + '</span>' : '') + (i['Колір'] ? '<span class="pill">🎨 ' + esc(i['Колір']) + '</span>' : '') + (b.comp && b.comp.mixed ? '<span class="pill warn">змішане походження</span>' : '') + statusPill(b.status) +
+    (i['Варіант'] ? '<span class="pill">' + esc(i['Варіант']) + '</span>' : '') +
+    (b.routeName ? '<span class="pill" title="' + (b.routeName.indexOf('/') >= 0 ? 'Маршрут ще не визначився: його покаже наступний записаний крок' : 'Маршрут партії') + '">маршрут ' + esc(b.routeName) + '</span>' : '') + (i['Колір'] ? '<span class="pill">🎨 ' + esc(i['Колір']) + '</span>' : '') + (b.comp && b.comp.mixed ? '<span class="pill warn">змішане походження</span>' : '') + statusPill(b.status) +
     (i['Змішана'] === 'так' ? '<span class="pill warn">змішана</span>' : '') + (i['Призначення'] ? '<span class="pill warn">' + esc(i['Призначення']) + '</span>' : '') +
     (i['Залишки'] === 'так' ? '<span class="pill">ящик залишків</span>' : '') + (i['Склад'] ? '<span class="pill warn">📦 на складі ' + esc(i['Склад']) + '</span>' : '') +   // v62
     '<div class="muted" style="margin-top:10px">Є зараз: <b>' + b.remaining + ' шт</b> · брак: ' + b.scrapAll + (b.issued ? ' · видано: ' + b.issued : '') + '</div>' +
     histLinks(i) +   // v42: фото паперового листа попередніх кроків
-    '<div class="stepbar">' + b.route.map(s => '<span class="' + (s.code === pre ? 'n' : tails.indexOf(s) >= 0 ? 'w' : (s.skip && s.good === s.skip && !s.scrap ? 's' : s.good + s.scrap > 0 && s.avail === 0 ? 'd' : altSkipped(b, s) ? 's' : '')) + '"' + (s.skip ? ' title="пропущено ' + s.skip + ' шт"' : '') +
-      (altSkipped(b, s) ? ' title="не потрібен — обрано ' + esc(altSkipped(b, s)) + '"' : '') + '>' + esc(s.code) + '</span>').join('') + '</div>' +
+    '<div class="stepbar">' + b.route.map(s => '<span class="' + (s.code === pre ? 'n' : tails.indexOf(s) >= 0 ? 'w' : (s.skip && s.good === s.skip && !s.scrap ? 's' : s.good + s.scrap > 0 && s.avail === 0 ? 'd' : altSkipped(b, s) || s.altLocked ? 's' : '')) + '"' + (s.skip ? ' title="пропущено ' + s.skip + ' шт"' : '') +
+      (altSkipped(b, s) ? ' title="не потрібен — обрано ' + esc(altSkipped(b, s)) + '"' : s.altLocked ? ' title="партія вже на базі ' + esc(s.altLocked) + '"' : '') + '>' + esc(s.code) + '</span>').join('') + '</div>' +
     nowHtml(b) +
     tails.map(t => { const nx = b.route.filter(x => x.blockedBy === t.code).map(x => x.code);
       return '<div class="tail">На <b>' + esc(t.code) + '</b> лишилось <b>' + t.avail + ' шт</b>. Поки їх не записано (успішні або брак) або не відокремлено, ' + esc(nx.join(', ')) + ' не відкриється.</div>'; }).join('') +
@@ -2396,7 +2398,7 @@ function renderBatch(extra) {
   } else if (p.step && avail.length) {
     h += '<div class="card"><div class="mid">Записати крок</div>' + onbHtml() +
       '<label>Крок</label><select id="stp">' + b.route.map(s => '<option value="' + esc(s.code) + '"' + (s.avail && !s.blockedBy ? '' : ' disabled') + (s.code === pre ? ' selected' : '') + '>' +
-        esc(s.code + ' · ' + s.name) + (altSkipped(b, s) ? ' — не потрібен, обрано ' + esc(altSkipped(b, s)) : s.altWith && s.altWith.length ? ' (або ' + esc(s.altWith.join(', ')) + ')' : '') + (s.avail ? (s.blockedBy ? ' — ' + s.avail + ' шт, спершу закрити ' + s.blockedBy : ' — доступно ' + s.avail) : '') + '</option>').join('') + '</select>' +
+        esc(s.code + ' · ' + s.name) + (s.altLocked ? ' — ні: партія вже на базі ' + esc(s.altLocked) : altSkipped(b, s) ? ' — не потрібен, обрано ' + esc(altSkipped(b, s)) : s.altWith && s.altWith.length ? ' (або ' + esc(s.altWith.join(', ')) + ')' : '') + (s.avail ? (s.blockedBy ? ' — ' + s.avail + ' шт, спершу закрити ' + s.blockedBy : ' — доступно ' + s.avail) : '') + '</option>').join('') + '</select>' +
       '<label id="goodLbl">Успішних</label>' + numInput('good', '') + '<div class="muted" id="goodHint" style="margin-top:6px"></div>' +
       '<input type="hidden" id="scrap" value="0"><div id="xf0"></div><div id="rz" style="margin-top:14px"></div>' +   // v52: брак за причинами
       '<div id="xf"></div><div id="xfc"></div>' +   // v92: xfc — зона «🧩 Компоненти»
@@ -3990,7 +3992,7 @@ function zRecs() {
   (d.rows || []).forEach(x => {
     const step = x[2], kind = x[3], typ = x[4];
     const base = { d: x[0], w: x[1], step: step, kind: kind, typ: typ, kv: x[5], ver: x[6], fl: x[7] ? x[8] + x[7] : (x[8] || '—'), loc: x[8] || '—', b: x[9], ln: x[13] || '—',
-      fin: !!(fin[kind + '|' + typ + '|' + step] || fin[kind + '|*|' + step]), ctl: (d.steps[step] || [])[1] === 'К',
+      fin: x[19] !== undefined && x[19] !== '' && x[19] !== null ? !!x[19] : !!(fin[kind + '|' + typ + '|' + step] || fin[kind + '|*|' + step]), ctl: (d.steps[step] || [])[1] === 'К',   // v183: fin статора — [19] сервера (маршрути А–Г)
       pr: Number(x[16]) || 0, pb: !!x[17], lc: x[11] > 0 ? (Number(x[18]) || 0) / x[11] : 0 };   // v135: lc — ₴ роботи, втраченої на 1 бракову деталь (Reports.gs v54)   // v130: ціна за 1 на дату (₴) і база «успішні + брак» (Reports.gs v51)
     let rest = x[11]; const n0 = out.length;
     String(x[12] || '').split(/;\s*/).filter(Boolean).forEach(p => { const m = p.match(/^(.*):\s*(\d+)$/); if (!m) return; const n = Number(m[2]); rest -= n; out.push(Object.assign({}, base, { g: 0, s: n, rs: zRsNorm(m[1]) })); });
