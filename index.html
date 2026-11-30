@@ -777,7 +777,8 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v184 · 30.11.2026';   // v184 (30.11): приймання від постачальника — одиниця з позиції (не обирають), тари: вид · скільки · у одній, «+ Ще тара», «Усього» рахується саме; без «Не перераховували» і наліпки палети. Sklad.gs v97.
+const PAGE_VERSION = 'index.html v185 · 30.11.2026';   // v185 (30.11): приймання — без «деталі»; одиниця помітно (і в рядках тари); вид тари — лише відомі для позиції (+ «✎ інша»), «у одній тарі» — підказки з «Тари» й попередніх приходів. Sklad.gs v98.
+//   // v184 (30.11): приймання від постачальника — одиниця з позиції (не обирають), тари: вид · скільки · у одній, «+ Ще тара», «Усього» рахується саме; без «Не перераховували» і наліпки палети. Sklad.gs v97.
 // v183 · 30.11.2026';   // v183 (30.11): маршрути статора А Б В Г (Code.gs v192) — на картці «маршрут Б» (кілька — «В / А / Б», ще не визначився), крок за замовчуванням — next сервера (типова база 4320 — S11.2); друга база в партії закрита («партія вже на базі …»); Р-8 «Статорів готових» — за [19] рядка (готовий за маршрутом і шляхом бази, Reports.gs v65).
 //   // v182 (30.11): «Залишки» — кількості в таблиці до десятих (41,6 л); для «±» / «стане» — точне значення.
 //   // v181 (30.11): «Залишки» — у рядку назви позиції з тарою без підписів (сума за тарою, «↓ за тарою») — це видно на рівні 1.
@@ -7516,49 +7517,71 @@ function skUpDraw(list, box) {
 }
 function skUpDel(i, doc) { const l = doc ? DOCU : RCV; l.files.splice(i, 1); skUpDraw(l, doc ? $('dcFiles') : $('rvFiles')); return false; }
 const SK_TARE_KINDS = ['коробка', 'котушка', 'флакон', 'пляшка', 'каністра', 'банка', 'бухта', 'пакет', 'ящик', 'палета', 'паличка', 'набір', 'рулон'];   // v184: вид тари при прийманні
+const SK_UB = u => '<span class="rvub" style="display:inline-block;min-width:38px;text-align:center;padding:7px 8px;border-radius:8px;background:#1F4E79;color:#fff;font-weight:700;font-size:16px">' + esc(u || '—') + '</span>';   // v185: одиниця — помітно
+/** v185: що відомо про тару позиції: {вид → [у одній тарі]} — з «Тари» і з попередніх приходів; порядок — основна, далі за довідником, далі з історії */
+function skRcvKnown(pos) {
+  const o = {}, add = (k, v) => { k = String(k || '').trim().toLowerCase(); if (!k) return; const l = (o[k] = o[k] || []); if (v > 0 && l.indexOf(v) < 0) l.push(v); };
+  const ct = ((SKD.tares || {})[pos] || []).slice().sort((a, b) => b[3] - a[3]); ct.forEach(t => add(t[1], t[2]));
+  const h = (SKD.tareHist || {})[pos] || {}; Object.keys(h).forEach(k => h[k].forEach(v => add(k, v)));
+  Object.keys(o).forEach(k => o[k].sort((a, b) => a - b)); return o;
+}
 function skRcvLine() {
   const d = SKD, n = ++RCV.n;
   const div = document.createElement('div'); div.className = 'rvl'; div.dataset.n = n;
   div.style.cssText = 'border-top:1px solid #E7EDF1;margin-top:12px;padding-top:4px';
   div.innerHTML = '<label>Позиція ' + n + '</label><select id="rvP' + n + '">' + skPosOpts(d, '', '— оберіть —') + '</select>' +
     '<div id="rvO' + n + '" style="display:none"><input type="text" id="rvOt' + n + '" placeholder="що саме"></div>' +
-    '<input type="text" id="rvD' + n + '" placeholder="деталі (необов\'язково)" style="margin-top:6px">' +
+    '<input type="text" id="rvD' + n + '" style="display:none">' +   // v185: «деталі» прибрано з форми; поле лишилось для технічної назви
     '<div id="rvTs' + n + '"></div><button type="button" class="btn btn2" id="rvTa' + n + '" style="margin-top:6px;padding:6px">+ Ще тара</button>' +
     '<div class="row" style="align-items:flex-end;margin-top:8px"><div style="flex:1;min-width:0"><span class="muted">Усього</span><input type="text" inputmode="decimal" id="rvQ' + n + '" style="font-size:20px;font-weight:600;margin:0"></div>' +
-    '<div style="flex:0 0 26%;min-width:0" id="rvUw' + n + '"><select id="rvU' + n + '" data-nocbx style="display:none">' + opts(d.units, 'шт') + '</select><div id="rvUl' + n + '" style="font-size:20px;font-weight:600;padding:8px 4px"></div></div></div>' +
+    '<div style="flex:0 0 auto;min-width:0;padding-bottom:4px"><select id="rvU' + n + '" data-nocbx style="display:none;margin:0">' + opts(d.units, 'шт') + '</select><span id="rvUl' + n + '"></span></div></div>' +
     '<div id="rvH' + n + '" class="muted" style="margin-top:4px;min-height:18px"></div>' +
     '<input type="text" id="rvL' + n + '" placeholder="партія постачальника (lot, batch, P/N)" style="margin-top:6px">';
   $('rvLines').appendChild(div);
   const unitSet = () => { const v = $('rvP' + n).value, p = d.positions.find(x => x.name === v), oth = !p || v === d.other;
-    if (p && p.unit) $('rvU' + n).value = p.unit; $('rvU' + n).style.display = oth && v ? 'block' : 'none'; $('rvUl' + n).style.display = oth && v ? 'none' : 'block';
-    $('rvUl' + n).textContent = p && !oth ? p.unit : ''; };
+    if (p && p.unit) $('rvU' + n).value = p.unit; $('rvU' + n).style.display = oth && v ? 'block' : 'none';
+    $('rvUl' + n).innerHTML = p && !oth ? SK_UB(p.unit) : ''; skRcvUnits(n); };
   $('rvP' + n).onchange = () => { const v = $('rvP' + n).value; $('rvO' + n).style.display = v === d.other ? 'block' : 'none';
     unitSet(); $('rvTs' + n).innerHTML = ''; skRcvTare(n); skTechWire('rv', n, '');
     const T = $('rvT' + n); if (T && !T._rv) { T._rv = 1; const o = T.onchange; T.onchange = () => { if (o) o(); skRcvTechTare(n); }; }
     skRcvTechTare(n); skRcvHint(n); };
   $('rvTa' + n).onclick = () => skRcvTare(n);
-  $('rvQ' + n).oninput = () => skRcvHint(n); $('rvU' + n).onchange = () => skRcvHint(n);
+  $('rvQ' + n).oninput = () => skRcvHint(n); $('rvU' + n).onchange = () => { skRcvUnits(n); skRcvHint(n); };
   unitSet(); skRcvTare(n);
 }
-/** v184: рядок тари: вид · скільки тар · у одній тарі (в одиниці позиції) */
+/** одиниця в рядках тари — та сама, що в позиції */
+function skRcvUnits(n) { const u = $('rvU' + n).value; document.querySelectorAll('#rvTs' + n + ' .rvtu').forEach(x => x.innerHTML = $('rvP' + n).value ? SK_UB(u) : ''); }
+/** v184: рядок тари: вид · скільки тар · у одній тарі (в одиниці позиції). v185: види й вміст — з того, що вже знає система про цю позицію; нова тара — «✎ інша» */
 function skRcvTare(n, kind, per) {
-  const box = $('rvTs' + n); if (!box) return; const k = box.children.length + 1, id = 'rvt' + n + '_' + k;
-  const pos = $('rvP' + n).value, ct = ((SKD.tares || {})[pos] || []), kinds = ct.map(t => t[1]).concat(SK_TARE_KINDS).filter((x, i, a) => a.indexOf(x) === i);
+  const box = $('rvTs' + n); if (!box) return; const k = box.children.length + 1;
+  const pos = $('rvP' + n).value, kn = skRcvKnown(pos), kinds = Object.keys(kn).length ? Object.keys(kn) : SK_TARE_KINDS;
+  const k0 = kind || (Object.keys(kn)[0] || ''), lid = 'rvtl' + n + '_' + k;
   const r = document.createElement('div'); r.className = 'row rvtr'; r.style.cssText = 'margin-top:6px;align-items:flex-end';
-  r.innerHTML = '<div style="flex:0 0 32%;min-width:0">' + (k === 1 ? '<span class="muted">Тара</span>' : '') + '<select class="rvtk" data-nocbx style="margin:0">' + kinds.map(x => '<option' + (x === (kind || (ct.find(t => t[3]) || ct[0] || [])[1]) ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>' +
-    '<div style="flex:0 0 22%;min-width:0">' + (k === 1 ? '<span class="muted">Скільки тар</span>' : '') + '<input type="text" inputmode="numeric" class="rvtn" style="margin:0"></div>' +
-    '<div style="flex:1;min-width:0">' + (k === 1 ? '<span class="muted">У одній тарі</span>' : '') + '<input type="text" inputmode="decimal" class="rvtp" style="margin:0"></div>';
+  r.innerHTML = '<div style="flex:0 0 32%;min-width:0">' + (k === 1 ? '<span class="muted">Тара</span>' : '') +
+      '<select class="rvtk" data-nocbx style="margin:0"><option value="">— вид тари —</option>' + kinds.map(x => '<option' + (x === k0 ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '<option value="__new">✎ інша…</option></select>' +
+      '<input type="text" class="rvtkn" placeholder="яка тара" style="margin:0;display:none"></div>' +
+    '<div style="flex:0 0 20%;min-width:0">' + (k === 1 ? '<span class="muted">Скільки тар</span>' : '') + '<input type="text" inputmode="numeric" class="rvtn" style="margin:0"></div>' +
+    '<div style="flex:1;min-width:0">' + (k === 1 ? '<span class="muted">У одній тарі</span>' : '') + '<div style="display:flex;gap:6px;align-items:center"><input type="text" inputmode="decimal" class="rvtp" list="' + lid + '" style="margin:0;flex:1;min-width:0"><span class="rvtu"></span></div>' +
+      '<datalist id="' + lid + '"></datalist></div>';
   box.appendChild(r);
-  const pd = per !== undefined ? per : (ct.find(t => t[3]) || ct[0] || [])[2]; if (pd !== undefined && !kind) r.querySelector('.rvtp').value = String(pd).replace('.', ',');
-  if (per !== undefined) r.querySelector('.rvtp').value = String(per).replace('.', ',');
-  r.querySelector('.rvtk').onchange = () => { const t = ct.find(x => x[1] === r.querySelector('.rvtk').value); if (t) r.querySelector('.rvtp').value = String(t[2]).replace('.', ','); skRcvHint(n); };
-  r.querySelector('.rvtn').oninput = () => skRcvHint(n); r.querySelector('.rvtp').oninput = () => skRcvHint(n);
+  const K = r.querySelector('.rvtk'), KN = r.querySelector('.rvtkn'), Pp = r.querySelector('.rvtp');
+  const fill = () => { const ks = K.value === '__new' ? KN.value.trim().toLowerCase() : K.value, vs = kn[ks] || [];
+    $(lid).innerHTML = vs.map(v => '<option value="' + String(v).replace('.', ',') + '">').join('');
+    Pp.placeholder = vs.length > 1 ? vs.map(v => String(v).replace('.', ',')).join(' / ') : '';
+    if (vs.length === 1 && !Pp.value) Pp.value = String(vs[0]).replace('.', ','); };
+  K.onchange = () => { if (K.value === '__new') { K.style.display = 'none'; KN.style.display = 'block'; KN.focus(); } Pp.value = ''; fill(); skRcvHint(n); };
+  KN.oninput = () => { fill(); skRcvHint(n); };
+  KN.onblur = () => { if (!KN.value.trim()) { KN.style.display = 'none'; K.style.display = 'block'; K.value = ''; } };
+  fill(); if (per !== undefined) Pp.value = String(per).replace('.', ',');
+  r.querySelector('.rvtn').oninput = () => skRcvHint(n); Pp.oninput = () => skRcvHint(n);
+  skRcvUnits(n);
 }
 /** обрали технічну назву з «Тари» — підставити її тару в перший рядок тари */
 function skRcvTechTare(n) {
   const t = $('rvT' + n), ct = ((SKD.tares || {})[$('rvP' + n).value] || []); if (!t || !ct.length) return;
   const x = ct.find(c => c[0] === t.value); if (!x) return; const r = $('rvTs' + n).querySelector('.rvtr'); if (!r) return;
-  r.querySelector('.rvtk').value = x[1]; r.querySelector('.rvtp').value = String(x[2]).replace('.', ','); skRcvHint(n);
+  const K = r.querySelector('.rvtk'); K.style.display = 'block'; r.querySelector('.rvtkn').style.display = 'none'; K.value = x[1]; K.onchange();
+  r.querySelector('.rvtp').value = String(x[2]).replace('.', ','); skRcvHint(n);
 }
 /** тари рядка: [{k, n, per}] (лише заповнені); bad — текст помилки */
 function skRcvTares(n) {
@@ -7567,7 +7590,8 @@ function skRcvTares(n) {
     const c = Number(ns.replace(',', '.')), p = skCalc(ps);
     if (!(c >= 1) || Math.round(c) !== c) bad = bad || 'скільки тар — ціле число';
     else if (isNaN(p) || !(p > 0)) bad = bad || 'у одній тарі — число';
-    else out.push({ k: r.querySelector('.rvtk').value, n: c, per: Math.round(p * 1000) / 1000 }); });
+    else { const K = r.querySelector('.rvtk'), kk = (K.value === '__new' ? r.querySelector('.rvtkn').value : K.value).trim().toLowerCase();
+      if (!kk) bad = bad || 'оберіть вид тари'; else out.push({ k: kk, n: c, per: Math.round(p * 1000) / 1000 }); } });
   return { list: out, bad: bad };
 }
 /** Підказка під рядком + «Усього» з тар (якщо тару вписано — рахується саме) */
