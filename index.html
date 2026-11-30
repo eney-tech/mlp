@@ -779,7 +779,8 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v189 · 30.11.2026';   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
+const PAGE_VERSION = 'index.html v190 · 30.11.2026';   // v190 (30.11): Р-15 — колонки локацій: склади → цехи → віртуальні.
+//   // v189   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
 //   // v188   // v188 (30.11): Р-15 цех за кроками — «усього» → «усі кроки» з розбивкою в підказці.
 //   // v187   // v187 (30.11): Р-15 — цех без інвентаризації: пояснення з кодом цеху; назви цехів «КОД — назва» (Sklad.gs v100).
 //   // v186   // v186 (30.11): Р-15 — «Групувати: за групами / за кроками виробництва»; цех «на скільки днів» — таблиця: є · витрата за день (за кроком і всього) · днів; ГП Р-15_05 і в матриці — уніфікованими назвами, палети · ящики · штуки; тексти — склади й цехи проінвентаризовано. Sklad.gs v99.
@@ -5793,7 +5794,7 @@ let Z15 = { lv: 2, locs: null, grp: '', kind: '', q: '', act: '', only: '', ex: 
 const R15C = { in: '#2a78d6', out: '#d6731f' };   // прийшло / пішло (перевірено валідатором палітри, light)
 function r15() {
   const D = Z15, x = DB.sk; if (!x) return '<div class="card err">Немає даних складу</div>';
-  const locs = x.locs, it = x.items;   // v189: і віртуальні — як у кабінетах
+  const KO_ = { wh: 0, shop: 1, virt: 2 }, locs = x.locs.slice().sort((a, b) => (KO_[a[2]] ?? 3) - (KO_[b[2]] ?? 3) || a[0].localeCompare(b[0], 'uk', { numeric: true })), it = x.items;   // v189: і віртуальні — як у кабінетах; v190: склади → цехи → віртуальні
   if (!D.locs) D.locs = locs.map(l => l[0]);
   const nf = skNfmt, lname = c => { const l = x.locs.find(z => z[0] === c); return l ? l[1] : c; };
   const name = (k, det) => (it[k] || [k, k])[1];   // v115: уніфікована назва (рівні — деревом у «Що де лежить»)
