@@ -779,7 +779,8 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v187 · 30.11.2026';   // v187 (30.11): Р-15 — цех без інвентаризації: пояснення з кодом цеху; назви цехів «КОД — назва» (Sklad.gs v100).
+const PAGE_VERSION = 'index.html v188 · 30.11.2026';   // v188 (30.11): Р-15 цех за кроками — «усього» → «усі кроки» з розбивкою в підказці.
+//   // v187   // v187 (30.11): Р-15 — цех без інвентаризації: пояснення з кодом цеху; назви цехів «КОД — назва» (Sklad.gs v100).
 //   // v186   // v186 (30.11): Р-15 — «Групувати: за групами / за кроками виробництва»; цех «на скільки днів» — таблиця: є · витрата за день (за кроком і всього) · днів; ГП Р-15_05 і в матриці — уніфікованими назвами, палети · ящики · штуки; тексти — склади й цехи проінвентаризовано. Sklad.gs v99.
 //   // v185 (30.11)   // v185 (30.11): приймання — без «деталі»; одиниця помітно (і в рядках тари); вид тари — лише відомі для позиції (+ «✎ інша»), «у одній тарі» — підказки з «Тари» й попередніх приходів. Sklad.gs v98.
 //   // v184 (30.11): приймання від постачальника — одиниця з позиції (не обирають), тари: вид · скільки · у одній, «+ Ще тара», «Усього» рахується саме; без «Не перераховували» і наліпки палети. Sklad.gs v97.
@@ -5899,7 +5900,7 @@ function r15() {
     const n0 = v => nf(Math.round(v * 10) / 10);
     const line = (r, pd, part) => { const d = r[4] === null ? 0 : r[4], w = Math.max(0, Math.min(cap, d)) / cap * 100, fl = r[4] !== null && r[4] < 1;
       return '<tr><td class="n">' + (fl ? '🚩 ' : '') + esc(name(r[0], '')) + '</td><td class="v">' + n0(Math.max(0, r[1])) + '</td><td class="muted">' + esc(r[2]) + '</td>' +
-        '<td class="v">' + n0(pd) + (part ? '<br><span class="muted" style="font-size:11px">усього ' + n0(r[3]) + '</span>' : '') + '</td>' +
+        '<td class="v">' + n0(pd) + (part ? '<br><span class="muted" style="font-size:11px" title="' + esc(Object.keys(r[9] || {}).sort((a, b) => stepOrd(a) - stepOrd(b)).map(z => stepName(z) + ': ' + n0(r[9][z])).join(' · ')) + '">усі кроки: ' + n0(r[3]) + '</span>' : '') + '</td>' +   // v188: «усього» → «усі кроки», підказка — розбивка
         '<td class="r15dd"><div class="t"><div style="width:' + w + '%;background:' + (fl ? '#C4314B' : R15C.in) + '"></div></div><span class="d' + (fl ? ' bad' : '') + '">' + (r[1] < 0 ? '0' : String(Math.round(d * 10) / 10).replace('.', ',')) + '</span></td></tr>'; };
     const head = '<tr><th>Позиція</th><th>Є</th><th>Од.</th><th>Витрата за день</th><th>Вистачить, дн.</th></tr>';
     let body = '';
@@ -5910,7 +5911,7 @@ function r15() {
     } else body = rr.map(r => line(r, r[3], false)).join('');
     const rd = (s.rateDays || []).join(', ');
     h += fold('r15shop' + s.code, '🏭 ' + esc(s.name) + ': на скільки днів', nfl ? '🚩 ' + nfl : rr.length + ' поз.',
-      'Інвентаризація ' + esc((s.rows[0] || [])[7] || '') + ' · витрата за день — середнє фактичного списання за нормами за ' + (rd ? 'дні ' + esc(rd) : '5 останніх робочих днів') + ' · дні = є ÷ витрата за день · 🚩 — менше ніж на 1 день',
+      'Інвентаризація ' + esc((s.rows[0] || [])[7] || '') + ' · витрата за день' + (byStep ? ' (на кроці; «усі кроки» — разом по всіх кроках, де позиція списується)' : '') + ' — середнє фактичного списання за нормами за ' + (rd ? 'дні ' + esc(rd) : '5 останніх робочих днів') + ' · дні = є ÷ витрата за день · 🚩 — менше ніж на 1 день',
       rr.length ? '<div class="r15w"><table class="r15t r15s"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div><p class="muted" style="margin-top:6px">Смуга — до ' + cap + ' днів. Позиції без витрати за нормами не показані.</p>'
         : '<p class="muted">Немає позицій з витратою за нормами.</p>');
   });
