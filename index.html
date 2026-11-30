@@ -777,7 +777,8 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v181 · 30.11.2026';   // v181 (30.11): «Залишки» — у рядку назви позиції з тарою без підписів (сума за тарою, «↓ за тарою») — це видно на рівні 1.
+const PAGE_VERSION = 'index.html v182 · 30.11.2026';   // v182 (30.11): «Залишки» — кількості в таблиці до десятих (41,6 л); для «±» / «стане» — точне значення.
+//   // v181 (30.11): «Залишки» — у рядку назви позиції з тарою без підписів (сума за тарою, «↓ за тарою») — це видно на рівні 1.
 //   // v180 (30.11): «Залишки» — тара: «Змінити залишок» і «Перемістити» лише на рівні 1 (повні — штуками тари, цілим числом; початі — у базовій одиниці), рядок назви — сума; Sklad.gs v93.
 //   // v179 (30.11): «Залишки» — тара (рівень 1, Sklad.gs v90): під назвою «N котушка × 10 кг + … · початі X»; ▸ — за технічними назвами: повні штуками, початі в базовій одиниці.
 //   // v178 (27.11): «Записати» у «Змінити залишок» знову працює (у v177 коментар закрив частину рядка).
@@ -6219,6 +6220,7 @@ function renderSklad() {
 let SKBT = { q: '', add: 0, og: {}, ou: {}, mode: 'adj', sel: '', boxes: {}, pals: {}, ships: {}, semi: {}, hist: null };   // v158: semi — напівфабрикати в партіях МЛП цеху   // v157: pals, ships — палети й зібрані партії складу
 //   // v151: mode — adj (змінити залишок) | mv (перемістити); sel — позиція для історії; boxes — ящики ГП за локацією
 function skBalTDraw() {
+  const nf1 = v => skNfmt(Math.round((Number(v) || 0) * 10) / 10);   // v182: у таблиці — до десятих
   const box = $('skBalT'); if (!box) return;
   const d = SKD, loc = SKS.loc; if (!loc) { box.innerHTML = ''; $('skHist') && ($('skHist').innerHTML = ''); return; }
   const kind = skLocOf(loc).kind, canAdj = !!(d.canAdj || {})[loc], canMv = !!(d.canSend || {})[loc] && ((d.targets || {})[loc] || []).length > 0;
@@ -6254,11 +6256,11 @@ function skBalTDraw() {
       rows += '<tr class="btr" data-g="' + gi + '" data-pos="' + esc(r.key) + '" data-k="' + esc(r.k.toLowerCase()) + '">' +
         td('<span class="btui" style="cursor:pointer;color:#2A78D6">' + (uOpen ? '▾' : '▸') + '</span> <span style="cursor:pointer;text-decoration:underline dotted #9DB0BC" onclick="' + r.open + '">' + r.name + '</span>' +
           (r.sub ? '<br><span class="muted" style="font-size:12px">' + r.sub + '</span>' : ''), 'padding-left:10px') +
-        td('<b>' + esc(skNfmt(r.qty)) + '</b>', 'text-align:right;white-space:nowrap') + td('шт', 'color:#66767F') + (ed ? xcell() : td('<span class="muted" style="font-size:12px">' + r.note + '</span>')) + '</tr>';
+        td('<b>' + esc(nf1(r.qty)) + '</b>', 'text-align:right;white-space:nowrap') + td('шт', 'color:#66767F') + (ed ? xcell() : td('<span class="muted" style="font-size:12px">' + r.note + '</span>')) + '</tr>';
       r.kids.forEach(a => { rows += '<tr class="btt" data-g="' + gi + '" data-p="' + esc(r.key) + '"' + (gOpen && uOpen ? '' : ' style="display:none"') + '>' +
-        td('<span style="font-size:13px">' + a[0] + '</span>', 'padding-left:34px') + td(esc(skNfmt(a[1])), 'text-align:right;white-space:nowrap;font-size:13px') + td(esc(a[2]), 'color:#66767F;font-size:13px') + xcell() + '</tr>'; }); }); };
+        td('<span style="font-size:13px">' + a[0] + '</span>', 'padding-left:34px') + td(esc(nf1(a[1])), 'text-align:right;white-space:nowrap;font-size:13px') + td(esc(a[2]), 'color:#66767F;font-size:13px') + xcell() + '</tr>'; }); }); };
   xGroup('Палети ГП', pals, p => ({ key: '🧱' + p.id, name: '🧱 ' + esc(p.id), open: 'skPalOpen(\'' + esc(p.id) + '\')', qty: p.qty, note: 'ящиків ' + p.boxes.length,
-    sub: p.totals.map(t => esc(t.mark) + ' — ' + skNfmt(t.qty)).join(' · '), k: p.id + ' палета ' + p.totals.map(t => t.mark).join(' ') + ' ' + p.boxes.map(b => b.name).join(' '),
+    sub: p.totals.map(t => esc(t.mark) + ' — ' + nf1(t.qty)).join(' · '), k: p.id + ' палета ' + p.totals.map(t => t.mark).join(' ') + ' ' + p.boxes.map(b => b.name).join(' '),
     kids: p.boxes.map(b => ['📦 ' + esc(b.name) + ' <span class="muted" style="font-size:12px">' + esc(b.mark) + '</span>', b.qty, 'шт']) }));
   xGroup('Зібрано для покупців', ships, v => ({ key: '🚚' + v.id, name: '🚚 ' + esc(v.id), open: 'skShipOpenT(\'' + esc(v.id) + '\')', qty: v.qty, note: 'чекає «Відвантажити»',
     sub: esc(v.comment) + ' · ' + skShipSum(v), k: v.id + ' ' + v.comment + ' ' + v.totals.map(t => t.mark).join(' ') + ' ' + (v.items || []).map(i => i.pos).join(' '),
@@ -6279,7 +6281,7 @@ function skBalTDraw() {
       const sq = sm[n] ? sm[n].qty : 0, ro = !gpW && (boxes.length || (sm[n] && !bal0[n]));   // v158: ro — лише перегляд (ящики / тільки в партіях)
       const rest = tech.length ? Math.round((b[0] - sq - sumU(tech, b[1])) * 1000) / 1000 : 0;
       const tareK = [];   // v179: тара (рівень 1, Sklad.gs v90) — повні штуками, початі в базовій одиниці
-      (b[3] || []).forEach(t => { tareK.push([t[0] + ' — повні', t[4], t[1], '', 1, esc(t[0]) + ' <span style="font-size:12px">· ' + esc(t[1]) + ' ' + esc(skNfmt(t[2])) + ' ' + esc(t[3]) + ' · <b>повні</b></span>', '', { det: t[0], u: t[1] }]);
+      (b[3] || []).forEach(t => { tareK.push([t[0] + ' — повні', t[4], t[1], '', 1, esc(t[0]) + ' <span style="font-size:12px">· ' + esc(t[1]) + ' ' + esc(nf1(t[2])) + ' ' + esc(t[3]) + ' · <b>повні</b></span>', '', { det: t[0], u: t[1] }]);
         tareK.push([t[0] + ' — початі', t[5], b[1], '', 1, esc(t[0]) + ' <span style="font-size:12px">· <b>початі</b></span>', '', { det: t[0], u: b[1] }]); });   // v180: повні — штуками тари, початі — у базовій; обидва змінюють і переміщують
       const kids = tareK.concat(tech).concat(Math.abs(rest) > 1e-9 ? [['технічна не вказана', rest, b[1], '', 1]] : [])
         .concat(sm[n] ? sm[n].batches.map(x => x[2] ? ['у тарі ' + x[2] + ' ' + x[0], x[1], 'шт', '', 1, 'у тарі <a href="' + esc(link('t=' + encodeURIComponent(x[2]))) + '" style="color:#2A78D6">' + esc(x[2]) + '</a> <span style="font-size:12px">· ' + esc(x[0]) + '</span>']
@@ -6287,7 +6289,7 @@ function skBalTDraw() {
         .concat(gpW ? skGpRows(boxes) : []);   // v160: ГП складу — палети · ящики · штуки (замість списку ящиків)
       const split = mv && tech.length > 1, sel = SKBT.sel === n;
       let cell = '';
-      const bN = [boxes.length ? 'ящиків ' + boxes.length : '', sq ? 'у партіях МЛП ' + skNfmt(sq) : ''].filter(Boolean).map(t => '<span class="muted" style="font-size:12px">' + t + '</span>').join('<br>');   // v153: «ящиків N» — у колонку коментаря; v158: + у партіях
+      const bN = [boxes.length ? 'ящиків ' + boxes.length : '', sq ? 'у партіях МЛП ' + nf1(sq) : ''].filter(Boolean).map(t => '<span class="muted" style="font-size:12px">' + t + '</span>').join('<br>');   // v153: «ящиків N» — у колонку коментаря; v158: + у партіях
       const tareRow = !!(b[3] && b[3].length);   // v180: тара — змінюють і переміщують лише рядки рівня 1 (повні / початі)
       if (!ed) cell = td(bN);
       else if (tareRow) cell = mv ? td('') : td('') + td('') + td('');   // v181: без підказок — усе видно на рівні 1
@@ -6300,31 +6302,31 @@ function skBalTDraw() {
         (sel ? ' style="background:#EAF2FC"' : '') + '>' +
         td(((kids.length || (boxes.length && !gpW)) ? '<span class="btui" style="cursor:pointer;color:#2A78D6">' + (uOpen ? '▾' : '▸') + '</span> ' : '<span style="display:inline-block;width:12px"></span> ') +
           '<span class="btn2l" style="cursor:pointer;text-decoration:underline dotted #9DB0BC" title="Історія руху">' + esc(n) + '</span>' +
-          (b[2] ? '<br><span class="muted" style="font-size:12px">в дорозі ' + esc(skNfmt(b[2])) + '</span>' : ''), 'padding-left:10px') +
-        td('<b>' + esc(skNfmt(b[0])) + '</b>', 'text-align:right;white-space:nowrap' + (b[0] < 0 ? ';color:#9B231A' : '')) + td(esc(b[1]), 'color:#66767F') + cell + '</tr>';
+          (b[2] ? '<br><span class="muted" style="font-size:12px">в дорозі ' + esc(nf1(b[2])) + '</span>' : ''), 'padding-left:10px') +
+        td('<b>' + esc(nf1(b[0])) + '</b>', 'text-align:right;white-space:nowrap' + (b[0] < 0 ? ';color:#9B231A' : '')) + td(esc(b[1]), 'color:#66767F') + cell + '</tr>';
       if (nbRow) {   // v177: «не в партії» — запас цеху поза партіями (разом з рядками «у тарі …» = загальний залишок); інпути — тут
         const nb = Math.round((b[0] - sq) * 1000) / 1000;
         rows += '<tr class="btt btnb" data-g="' + gi + '" data-p="' + esc(n) + '" data-pos="' + esc(n) + '" data-u="' + esc(b[1]) + '"' + (gOpen && uOpen ? '' : ' style="display:none"') + '>' +
-          td('<b style="font-size:13px">не в партії</b>', 'padding-left:34px') + td('<b>' + esc(skNfmt(nb)) + '</b>', 'text-align:right;white-space:nowrap;font-size:13px' + (nb < 0 ? ';color:#9B231A' : '')) + td(esc(b[1]), 'color:#66767F;font-size:13px') +
+          td('<b style="font-size:13px">не в партії</b>', 'padding-left:34px') + td('<b>' + esc(nf1(nb)) + '</b>', 'text-align:right;white-space:nowrap;font-size:13px' + (nb < 0 ? ';color:#9B231A' : '')) + td(esc(b[1]), 'color:#66767F;font-size:13px') +
           (!ed ? td('') : mv ? td(inp('btM', 'скільки', '80px', ' data-max="' + nb + '"')) : skAdjPairH('btD', 'btF', nb, inp, '', td) + td(inp('btC', 'коментар', '100%'), 'min-width:120px')) + '</tr>';
       }
       kids.forEach(a => {
         if (a[7]) {   // v180: рядок тари — повні / початі з полями
           const m = a[7], dd = ' data-pos="' + esc(n) + '" data-det="' + esc(m.det) + '" data-u="' + esc(m.u) + '"';
           rows += '<tr class="btt bttr" data-g="' + gi + '" data-p="' + esc(n) + '"' + dd + (gOpen && uOpen ? '' : ' style="display:none"') + '>' +
-            td('<span style="font-size:13px">' + a[5] + '</span>', 'padding-left:34px') + td('<b>' + esc(skNfmt(a[1])) + '</b>', 'text-align:right;white-space:nowrap;font-size:13px' + (a[1] < 0 ? ';color:#9B231A' : '')) +
+            td('<span style="font-size:13px">' + a[5] + '</span>', 'padding-left:34px') + td('<b>' + esc(nf1(a[1])) + '</b>', 'text-align:right;white-space:nowrap;font-size:13px' + (a[1] < 0 ? ';color:#9B231A' : '')) +
             td(esc(a[2]), 'color:#66767F;font-size:13px') +
             (!ed ? td('') : mv ? td(inp('btTq', 'скільки', '80px', ' data-pos="' + esc(n) + '" data-nm="' + esc(m.det) + '" data-u="' + esc(m.u) + '" data-max="' + a[1] + '"'))
               : skAdjPairH('btD', 'btF', a[1], inp, '', td) + td(inp('btC', 'коментар', '100%'), 'min-width:120px')) + '</tr>';
           return;
         }
         rows += '<tr class="btt" data-g="' + gi + '" data-p="' + esc(n) + '"' + (gOpen && uOpen ? '' : ' style="display:none"') + '>' +
-          td('<span class="muted" style="font-size:13px">' + (a[5] || esc(a[0])) + '</span>', 'padding-left:34px') + td(esc(skNfmt(a[1])), 'text-align:right;white-space:nowrap;font-size:13px;color:#66767F') +
+          td('<span class="muted" style="font-size:13px">' + (a[5] || esc(a[0])) + '</span>', 'padding-left:34px') + td(esc(nf1(a[1])), 'text-align:right;white-space:nowrap;font-size:13px;color:#66767F') +
           td(esc(a[2]), 'color:#66767F;font-size:13px') + (ed ? (split && !a[4] ? td(inp('btTq', 'скільки', '80px', ' data-pos="' + esc(n) + '" data-nm="' + esc(a[0]) + '" data-u="' + esc(a[2]) + '" data-max="' + a[1] + '"')) : td('')) + (mv ? '' : td('') + td('')) : td('')) + '</tr>'; });
       if (!gpW) boxes.forEach(x => {
         rows += '<tr class="btt" data-g="' + gi + '" data-p="' + esc(n) + '"' + (gOpen && uOpen ? '' : ' style="display:none"') + '>' +
           td('<span style="font-size:13px">📦 ' + esc(x.name) + '</span>' + (x.total < x.per ? ' <span class="muted" style="font-size:12px">неповний</span>' : '') + ' <span class="muted" style="font-size:12px;margin-left:6px">' + esc(x.last) + '</span>', 'padding-left:34px') +   // v154: дата — у тому ж рядку після назви ящика; v153: маркування не дублюємо
-          td(esc(skNfmt(x.total)), 'text-align:right;white-space:nowrap;font-size:13px') + td('шт', 'color:#66767F;font-size:13px') +
+          td(esc(nf1(x.total)), 'text-align:right;white-space:nowrap;font-size:13px') + td('шт', 'color:#66767F;font-size:13px') +
           (ed ? (mv ? td('<input type="checkbox" class="btX" data-box="' + esc(x.id) + '" data-n="' + esc(x.name) + '" data-q="' + x.total + '" style="transform:scale(1.4)">')
             : kind === 'wh' ? skAdjPairH('btBd', 'btBf', x.total, inp, ' data-box="' + esc(x.id) + '" data-n="' + esc(x.name) + '" data-q="' + x.total + '"', td) + td(inp('btBc', 'коментар', '100%')) : td('') + td('') + td('')) : td('')) + '</tr>'; });   // v159: ящик ГП складу — ±
     });
