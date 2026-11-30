@@ -779,7 +779,8 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v191 · 30.11.2026';   // v191 (30.11): Р-15 цех — дата інвентаризації з першого рядка, де вона є.
+const PAGE_VERSION = 'index.html v192 · 30.11.2026';   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
+//   // v191   // v191 (30.11): Р-15 цех — дата інвентаризації з першого рядка, де вона є.
 //   // v190   // v190 (30.11): Р-15 — колонки локацій: склади → цехи → віртуальні.
 //   // v189   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
 //   // v188   // v188 (30.11): Р-15 цех за кроками — «усього» → «усі кроки» з розбивкою в підказці.
@@ -6972,10 +6973,8 @@ function skShipShow(s, msg) {
     '<div class="muted">' + esc(s.time) + ' · ' + esc(s.locName) + ' · ' + esc(s.who) + '</div><div style="margin-top:4px"><b>' + esc(s.comment) + '</b></div>' +
     (s.at ? '<div>Відвантажено ' + esc(s.at) + ' · ' + esc(s.by) + (s.note ? ' · ' + esc(s.note) : '') + '</div>' : '') +
     (s.files.length ? '<div>' + s.files.map((u, i) => '<a href="' + esc(u) + '" target="_blank">фото ' + (i + 1) + '</a>').join(' · ') + '</div>' : '') +
-    s.totals.map(t => '<div>' + esc(t.mark) + ' — <b>' + skNfmt(t.qty) + '</b> шт</div>').join('') +
-    (s.lines.some(l => l.auto) ? '<details style="margin-top:6px"><summary class="muted">Ящики (сервер узяв найстаріші): ' + s.lines.filter(l => l.auto).length + '</summary><div class="muted" style="font-size:12px">' +
-      s.lines.filter(l => l.auto).map(l => esc(l.name) + ' — ' + l.qty).join(' · ') + '</div></details>' : '') +
-    '<div class="list" style="padding:0;margin-top:8px">' + s.lines.filter(l => !l.auto).map(l => '<div class="li"><div>' + (l.pal ? '<span class="muted">🧱 ' + esc(l.pal) + '</span> · ' : '') + esc(l.name) + ' · ' + esc(l.mark) + '</div><div class="r"><b>' + l.qty + '</b></div></div>').join('') +
+    // v192 (рішення Андрія 30.11): усі відвантажені запаси — одним списком: назва зліва, кількість справа; ящики не показуємо
+    '<div class="list" style="padding:0;margin-top:8px">' + s.totals.map(t => '<div class="li"><div>' + esc(t.mark) + '</div><div class="r"><b>' + skNfmt(t.qty) + '</b> шт</div></div>').join('') +
     (s.items || []).map(t => '<div class="li"><div>' + esc(t.pos) + '</div><div class="r"><b>' + skNfmt(t.qty) + '</b> ' + esc(t.unit) + '</div></div>').join('') + '</div>' +
     (s.status === 'зібрано' && ((SKD.canShip || {})[s.loc] || SKD.isWh || SKD.isHead) ? '<div class="grid" style="margin-top:12px"><button class="btn" onclick="skShipDoneOpen(\'' + esc(s.id) + '\')">🚚 Відвантажити</button>' +
       '<button class="btn btn2" onclick="closeModal();skShipCancel(\'' + esc(s.id) + '\')">↩ Розібрати</button></div>' : '') +
