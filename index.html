@@ -779,7 +779,8 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v188 · 30.11.2026';   // v188 (30.11): Р-15 цех за кроками — «усього» → «усі кроки» з розбивкою в підказці.
+const PAGE_VERSION = 'index.html v189 · 30.11.2026';   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
+//   // v188   // v188 (30.11): Р-15 цех за кроками — «усього» → «усі кроки» з розбивкою в підказці.
 //   // v187   // v187 (30.11): Р-15 — цех без інвентаризації: пояснення з кодом цеху; назви цехів «КОД — назва» (Sklad.gs v100).
 //   // v186   // v186 (30.11): Р-15 — «Групувати: за групами / за кроками виробництва»; цех «на скільки днів» — таблиця: є · витрата за день (за кроком і всього) · днів; ГП Р-15_05 і в матриці — уніфікованими назвами, палети · ящики · штуки; тексти — склади й цехи проінвентаризовано. Sklad.gs v99.
 //   // v185 (30.11)   // v185 (30.11): приймання — без «деталі»; одиниця помітно (і в рядках тари); вид тари — лише відомі для позиції (+ «✎ інша»), «у одній тарі» — підказки з «Тари» й попередніх приходів. Sklad.gs v98.
@@ -5792,7 +5793,7 @@ let Z15 = { lv: 2, locs: null, grp: '', kind: '', q: '', act: '', only: '', ex: 
 const R15C = { in: '#2a78d6', out: '#d6731f' };   // прийшло / пішло (перевірено валідатором палітри, light)
 function r15() {
   const D = Z15, x = DB.sk; if (!x) return '<div class="card err">Немає даних складу</div>';
-  const locs = x.locs.filter(l => l[2] !== 'virt'), it = x.items;
+  const locs = x.locs, it = x.items;   // v189: і віртуальні — як у кабінетах
   if (!D.locs) D.locs = locs.map(l => l[0]);
   const nf = skNfmt, lname = c => { const l = x.locs.find(z => z[0] === c); return l ? l[1] : c; };
   const name = (k, det) => (it[k] || [k, k])[1];   // v115: уніфікована назва (рівні — деревом у «Що де лежить»)
@@ -5806,33 +5807,32 @@ function r15() {
   //   у кількох кроках — у кожному; ні в якому — «Без кроку»
   const byStep = D.by === 'step', SN = x.steps || {}, NOSTEP = '\u0003', semiSt = {};
   x.shops.forEach(s => s.rows.forEach(r => { if (r[10]) (semiSt[r[0]] = semiSt[r[0]] || {})[r[10]] = 1; }));
-  const stepsOf = k => { const c = (it[k] || [])[0] || k, a = [];
+  const stepsOf = k => { const i = it[k] || [], c = i[0] || '', a = [];
     ((x.use || {})[c] || []).forEach(z => { if (a.indexOf(z[0]) < 0) a.push(z[0]); });
-    Object.keys(semiSt[k] || {}).forEach(z => { if (a.indexOf(z) < 0) a.push(z); });
-    if (/^gp:/.test(k) && a.indexOf('K2') < 0) a.push('K2');
+    Object.keys(semiSt[c] || {}).forEach(z => { if (a.indexOf(z) < 0) a.push(z); });
+    if (!c && i[2] === 'Двигуни' && a.indexOf('K2') < 0) a.push('K2');   // ГП
     return a.length ? a : [NOSTEP]; };
   const stepOrd = c => c === NOSTEP ? 1e9 : (SN[c] || [c, '', 5000])[2], stepName = c => c === NOSTEP ? 'Без кроку' : SN[c] && (SN[c][1] === 'РБП' || c === 'addB') ? SN[c][0] : c + (SN[c] && SN[c][0] !== c ? ' · ' + SN[c][0] : '');   // робота без партії, «додано в партію» — без коду
   const G = {}, add = (loc, k, det, q, u, extra) => { if (!pass(k, det)) return; const i = it[k] || [k, k, 'Інше'];
     (byStep ? stepsOf(k) : [i[2] || 'Інше']).forEach(g => {
     const gg = G[g] = G[g] || { g: g, items: {} }, ik = k + '\u0001' + u;
     const r = gg.items[ik] = gg.items[ik] || { id: g + '\u0002' + ik, nm: i[1], u: u, c: {}, flag: {}, tip: {}, t: {} };
-    r.c[loc] = (r.c[loc] || 0) + q; if (extra) { if (extra.flag) r.flag[loc] = 1; if (extra.tip) r.tip[loc] = extra.tip; }
-    const tn = det || (extra && extra.tn) || '(без деталей)', t = r.t[tn] = r.t[tn] || { c: {} }; t.c[loc] = (t.c[loc] || 0) + q; }); };
-  x.bal.forEach(b => { if (D.locs.indexOf(b[0]) >= 0 && skLocOf15(x, b[0]) === 'wh') add(b[0], b[1], b[2], b[3], b[4]); });   // цехи — лише розрахунок цеху (нижче)
-  const shopFlags = [], noInvShops = [];   // v125: цехи без інвентаризації — залишок з переміщень
-  x.shops.forEach(s => { if (D.locs.indexOf(s.code) < 0) return; s.rows.forEach(r => { const fl = r[4] !== null && r[4] < 1;
-    if (fl && pass(r[0], '')) shopFlags.push([s, r]);
-    const ex = { flag: fl, tip: s.noInv ? 'без інвентаризації: прийнято − передано, витрата за нормами не віднімається' + (r[5] ? ' · в дорозі ' + nf(r[5]) : '') :   // v125
-      'за день ' + nf(Math.round(r[3])) + ' · на ' + (r[4] === null ? '—' : String(r[4]).replace('.', ',')) + ' дн.' + (r[5] ? ' · в дорозі ' + nf(r[5]) : '') };
-    // v116: рівень 1 — технічні назви з інвентаризації ± переміщень (Sklad.gs v20); решта (норми, рух без назви) — окремим рядком
-    const ts = r[8] || []; let left = r[1];
-    ts.forEach(t => { add(s.code, r[0], t[0], t[1], r[2], ex); left -= t[1]; });
-    if (!ts.length || Math.abs(left) > 1e-6) add(s.code, r[0], '', Math.round(left * 1000) / 1000, r[2], Object.assign({ tn: ts.length ? 'інше: витрата за нормами, рух без технічної назви' : 'без технічної назви (інвентаризація + рух − норми)' }, ex)); }); });
-  x.shops.forEach(s => { if (s.noInv && s.rows.length && D.locs.indexOf(s.code) >= 0) noInvShops.push(s.code); });   // v125
-  x.gp.forEach(g => { const k = 'gp:' + g[1]; if (!it[k]) it[k] = ['', g[1], 'Двигуни', 'ящики ГП', 'шт', ''];   // v186: ГП — уніфікованою назвою двигуна (Sklad.gs v99)
-    if (D.locs.indexOf(g[0]) >= 0) add(g[0], k, '', g[4], 'шт', { tn: 'у ящиках ГП', tip: r15GpPack(g, x.palBoxes) }); });
+    r.c[loc] = (r.c[loc] || 0) + q; if (extra) { if (extra.flag) r.flag[loc] = 1; if (extra.tip) r.tip[loc] = extra.tip; if (extra.tr) { r.tr = r.tr || {}; r.tr[loc] = (r.tr[loc] || 0) + extra.tr; } }
+    ((extra && extra.kids) || []).forEach(d => { const tk = d[0] + '\u0001' + d[2], t = r.t[tk] = r.t[tk] || { n: d[0], u: d[2], c: {} }; t.c[loc] = (t.c[loc] || 0) + d[1]; }); }); };   // v189: деталі — як у кабінеті
+  // v189 (рішення Андрія 30.11): Р-15_03 — ті самі «Залишки», що в кабінеті складу (Sklad.gs v104, x.cab), по всіх локаціях, лише перегляд:
+  //   рівень 3 — деталі, як у кабінеті: тара (повні / початі), партії й тара МЛП у цеху, ГП — палети · ящики · штуки
+  const shopFlags = [], noInvShops = [], fl = {};
+  x.shops.forEach(s => { if (s.noInv) { if (D.locs.indexOf(s.code) >= 0) noInvShops.push(s.code); return; }
+    s.rows.forEach(r => { if (r[4] !== null && r[4] < 1) { fl[s.code + '|' + r[0]] = 1; if (D.locs.indexOf(s.code) >= 0 && pass(r[0], '')) shopFlags.push([s, r]); }
+      if (r[3] > 0) fl['tip|' + s.code + '|' + r[0]] = 'за день ' + nf(Math.round(r[3] * 10) / 10) + ' · на ' + (r[4] === null ? '—' : String(r[4]).replace('.', ',')) + ' дн.'; }); });
+  const cab = x.cab || {};
+  Object.keys(cab).forEach(loc => { if (loc === 'err' || D.locs.indexOf(loc) < 0) return;
+    cab[loc].forEach(z => { const code = z[1], k = 'n:' + z[0];
+      if (!it[k]) it[k] = [code, z[0], z[2] || 'Інше', '', z[4], (it[code] || [])[5] || ''];
+      const tip = [z[5] ? 'в дорозі ' + nf(z[5]) : '', fl['tip|' + loc + '|' + code] || ''].filter(Boolean).join(' · ');
+      add(loc, k, '', z[3], z[4], { flag: !!fl[loc + '|' + code], tip: tip, kids: z[6], tr: z[5] }); }); });
   const cols = locs.filter(l => D.locs.indexOf(l[0]) >= 0), nz = c => cols.some(l => Math.abs(c[l[0]] || 0) > 1e-9);
-  const GO = (x.groups || []).concat(['Інше']).filter((g, i, a) => a.indexOf(g) === i);
+  const GO = ['Зібрано для покупців', 'Палети ГП', 'Двигуни'].concat(x.groups || []).concat(['Інше']).filter((g, i, a) => a.indexOf(g) === i);   // v189: порядок — як у кабінеті
   const KO = [...new Set(Object.keys(it).filter(k => !D.grp || (it[k][2] || 'Інше') === D.grp).map(k => it[k][5]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'uk'));   // v114: види — з позицій (у межах групи)
   const tree = Object.keys(G).sort((a, b) => byStep ? stepOrd(a) - stepOrd(b) || a.localeCompare(b) : (GO.indexOf(a) + 1 || 99) - (GO.indexOf(b) + 1 || 99)).map(g => {
     const items = Object.keys(G[g].items).map(k => G[g].items[k]).filter(r => nz(r.c)).sort((a, b) => a.nm.localeCompare(b.nm, 'uk') || a.u.localeCompare(b.u));
@@ -5873,23 +5873,23 @@ function r15() {
       (T.u ? cell(T.c, T.u, null, true, go) : cols.map(() => '<td class="muted" title="різні одиниці — сума лише в позиціях"></td>').join('')) + '<td class="muted">' + esc(T.u || 'різні') + '</td></tr>';
     if (!go) return;
     T.items.forEach(r => { if (shown++ >= showN) return;
-      const lst = n => /^(інше:|без технічної|\(без деталей)/.test(n) ? 1 : 0, ts = Object.keys(r.t).filter(n => nz(r.t[n].c)).sort((a, b) => lst(a) - lst(b) || a.localeCompare(b, 'uk')), io = isOpen(r.id, 1);   // v116: «інше» — останнім
-      body += '<tr><td class="n" style="padding-left:26px">' + (ts.length ? tg(r.id, io) : '<span class="r15tg"></span>') + esc(r.nm) + (ts.length > 1 ? ' <span class="muted">· ' + ts.length + '</span>' : '') + '</td>' + cell(r.c, r.u, r, false, io && ts.length > 0) + '<td class="muted">' + esc(r.u) + '</td></tr>';
-      if (io) ts.forEach(n => { body += '<tr class="r15t1"><td class="n" style="padding-left:52px">' + esc(n) + '</td>' + cell(r.t[n].c, r.u, null) + '<td class="muted">' + esc(r.u) + '</td></tr>'; });
+      const ts = Object.keys(r.t).filter(n => nz(r.t[n].c)), io = isOpen(r.id, 1);   // v189: деталі як у кабінеті
+      body += '<tr><td class="n" style="padding-left:26px">' + (ts.length ? tg(r.id, io) : '<span class="r15tg"></span>') + esc(r.nm) + (ts.length > 1 ? ' <span class="muted">· ' + ts.length + '</span>' : '') + (r.tr && cols.some(l => r.tr[l[0]]) ? '<br><span class="muted" style="font-size:11px">в дорозі: ' + cols.filter(l => r.tr[l[0]]).map(l => esc(l[0]) + ' ' + nf(r.tr[l[0]])).join(', ') + '</span>' : '') + '</td>' + cell(r.c, r.u, r, false, io && ts.length > 0) + '<td class="muted">' + esc(r.u) + '</td></tr>';
+      if (io) ts.forEach(n => { body += '<tr class="r15t1"><td class="n" style="padding-left:52px">' + esc(r.t[n].n) + '</td>' + cell(r.t[n].c, r.t[n].u, null) + '<td class="muted">' + esc(r.t[n].u) + '</td></tr>'; });
     });
   });
   h += '<div class="r15fa"><button type="button" onclick="r15FoldAll(false)">▸ Згорнути всі блоки</button><button type="button" onclick="r15FoldAll(true)">▾ Розгорнути всі блоки</button></div>';
   // v143: рівні для всіх рядків одразу (як у Power BI): − / + рівень, усе згорнути / розгорнути; поточний — підсвічено
-  const LVN = ['', byStep ? 'Крок' : 'Група', 'Уніфікована', 'Технічна'];
+  const LVN = ['', byStep ? 'Крок' : 'Група', 'Уніфікована', 'Деталі'];
   const lvBar = '<div class="r15lv"><span class="muted">Рівні для всіх рядків:</span>' +
     '<button type="button" onclick="r15Lv(1)"' + (D.lv <= 1 && !Object.keys(D.ex || {}).length ? ' disabled' : '') + ' title="Згорнути все до ' + (byStep ? 'кроків' : 'груп') + '">⊟ Згорнути все</button>' +
     '<button type="button" onclick="r15Lv(-1,1)"' + (D.lv <= 1 ? ' disabled' : '') + ' title="На рівень вище для всіх рядків">− рівень</button>' +
     '<b class="r15lvc">' + (4 - D.lv) + ' · ' + LVN[D.lv] + '</b>' +
     '<button type="button" onclick="r15Lv(1,1)"' + (D.lv >= 3 ? ' disabled' : '') + ' title="На рівень нижче для всіх рядків">+ рівень</button>' +
-    '<button type="button" onclick="r15Lv(3)"' + (D.lv >= 3 && !Object.keys(D.ex || {}).length ? ' disabled' : '') + ' title="Розгорнути все до технічних назв">⊞ Розгорнути все</button></div>';
+    '<button type="button" onclick="r15Lv(3)"' + (D.lv >= 3 && !Object.keys(D.ex || {}).length ? ' disabled' : '') + ' title="Розгорнути все до деталей">⊞ Розгорнути все</button></div>';
   const nPos = [...new Set(rows.map(r => r.id.split('\u0002')[1]))].length;   // v186: за кроками позиція може бути в кількох кроках — рахуємо раз
-  h += fold('r15map', 'Що де лежить', nPos + ' поз.', 'Склади — за журналом «Робота зі складом»; цехи 🏭 — інвентаризація + переміщення − витрата за нормами' + (noInvShops.length ? ' (' + esc(noInvShops.join(', ')) + ' — інвентаризації немає: лише прийнято − передано)' : '') + '; ГП — ящики МЛП.' + (byStep ? ' Крок — де позиція списується за нормами або після якого лежить напівфабрикат; у кількох кроках — у кожному.' : ''),
-    rows.length ? lvBar + '<div class="r15w"><table class="r15t"><thead><tr><th>' + (byStep ? 'Крок' : 'Група') + ' · уніфікована · технічна</th>' + cols.map(c => '<th title="' + esc(c[1]) + '">' + esc(c[0]) + (c[2] === 'shop' ? ' 🏭' : '') + '</th>').join('') + '<th>Од.</th></tr></thead><tbody>' +
+  h += fold('r15map', 'Що де лежить', nPos + ' поз.', 'Те саме, що «Залишки» в кабінетах складу, — по всіх локаціях одразу, лише перегляд. ▸ — деталі: тара (повні / початі), партії й тара МЛП у цеху, ГП — палети · ящики · штуки.' + (noInvShops.length ? ' ' + esc(noInvShops.join(', ')) + ' — без інвентаризації: прийнято − передано.' : '') + (byStep ? ' Крок — де позиція списується за нормами або після якого лежить напівфабрикат; у кількох кроках — у кожному.' : ''),
+    rows.length ? lvBar + '<div class="r15w"><table class="r15t"><thead><tr><th>' + (byStep ? 'Крок' : 'Група') + ' · позиція · деталі</th>' + cols.map(c => '<th title="' + esc(c[1]) + '">' + esc(c[0]) + (c[2] === 'shop' ? ' 🏭' : '') + '</th>').join('') + '<th>Од.</th></tr></thead><tbody>' +
       body + '</tbody></table></div>' + (shown > showN ? '<p class="muted">Показано ' + showN + ' з ' + shown + ' позицій — звузьте фільтри.</p>' : '')
       : '<p class="muted">Нічого не знайдено за фільтрами.</p>');
   // 2) цехи: на скільки днів. v186 (рішення Андрія 30.11): у рядку — скільки є і витрата за день, з якої рахуємо дні; за кроками — розбивка витрати по кроках
@@ -5943,7 +5943,7 @@ function r15() {
       mv.slice(0, 200).map(m => '<tr><td class="muted">' + fmtT15(m[0]) + '</td><td>' + esc(m[1]) + '</td><td style="color:' + (m[2] > 0 ? R15C.in : R15C.out) + '">' + (m[2] > 0 ? '▲' : '▼') + '</td><td class="n">' + esc(name(m[4], m[5])) +
         (m[3] ? '<br><span class="muted">' + esc(m[3]) + '</span>' : '') + '</td><td class="v">' + nf(m[6]) + ' ' + esc(m[7]) + '</td><td>' + esc(m[8]) + '</td><td class="muted">' + esc(m[9] || m[10]) + '</td></tr>').join('') +
       '</tbody></table></div>' + (mv.length > 200 ? '<p class="muted">Останні 200 з ' + mv.length + '.</p>' : ''));
-  h += '<div class="card muted" style="font-size:13px">Залишки складів — за журналом «Робота зі складом» (інвентаризації внесено змінами залишку), цехів — від інвентаризації цеху. Від\'ємний залишок — списали більше, ніж є за обліком: перевірити записи. Рівень «Технічна» — як записано при прийманні (етикетка постачальника) або назва з БАС.</div>';   // v186: склади й цехи проінвентаризовано
+  h += '<div class="card muted" style="font-size:13px">Залишки — ті самі, що в кабінетах «Робота зі складом»: склади й віртуальні — за журналом, цехи — від інвентаризації (або стартової точки) + переміщення − витрата за нормами. Від\'ємний залишок — списали більше, ніж є за обліком: перевірити записи.</div>';   // v189
   setTimeout(() => { if ($('z15g')) $('z15g').onchange = e => { Z15.grp = e.target.value; Z15.kind = ''; renderDash(); };
     if ($('z15k')) $('z15k').onchange = e => { Z15.kind = e.target.value; renderDash(); };
     if ($('z15q')) $('z15q').oninput = e => { clearTimeout(Z15.tq); Z15.q = e.target.value; Z15.tq = setTimeout(() => { const p = e.target.selectionStart; renderDash(); const i = $('z15q'); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) { } } }, 400); }; }, 0);
