@@ -62,6 +62,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div class="bar" role="toolbar" aria-label="Фільтри схеми">
     <div class="grp"><span>Типорозмір</span>
       <div class="seg" id="typ"><button data-v="both">обидва</button><button data-v="3115">3115</button><button data-v="4320">4320</button></div></div>
+    <div class="grp" id="kvGrp" hidden><span>KV</span>
+      <div class="seg" id="kv"></div></div>
     <div class="grp"><span>Продукція</span>
       <div class="seg"><button data-prod="ST">Статор</button><button data-prod="RT">Ротор</button><button data-prod="MT">Двигун</button></div></div>
     <div class="grp"><span>Показати</span>
@@ -81,7 +83,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v7 · 30.11.2026';   // v7: маршрути статора А Б В Г (Schema.gs v4, Code.gs v192) — кнопки «Маршрути статора», обрані показано поруч; однакові для 3115 і 4320; «Старий маршрут 3115» прибрано.
+const PAGE_VERSION = 'skhema.html v8 · 01.12.2026';   // v8: фільтр KV зверху (Schema.gs v5, DATA.KV): обраний KV — компоненти лише цієї специфікації, без позначок « · KV310» / « · не KV310»; KV обирає й типорозмір.
+//   // v7: маршрути статора А Б В Г (Schema.gs v4, Code.gs v192) — кнопки «Маршрути статора», обрані показано поруч; однакові для 3115 і 4320; «Старий маршрут 3115» прибрано.
 //   // v6: крок гілки поділу ширший — до правої лінії (¾ колонки); v5: поділ партії (R2 4320 → R1.1, R5 → R6) — у кроці поділу дві зони напівфабрикатів, крок гілки вузький під лівою зоною, лінії: ліва → гілка → крок, де сходяться; права — одразу туди, повз гілку; v4: крок поділу (R2 4320, R5) — два напівфабрикати: одразу далі і в гілку (Schema.gs v3, semiBr); v3:   // v3: ротор 4320 — R1.1 «Допресування вала» після R2 (Schema.gs v2, DATA.RT4320), поділ R2: готові → R3 / на допресування → R1.1
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const MLP_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
@@ -92,9 +95,9 @@ function apiGet(api, q) {
     .then(r => r.json(), () => { throw new Error('Немає зв\'язку з сервером. Перевірте інтернет'); }).then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
 }
 let DATA = null;
-const S = {typ: 'both', prod: {ST: 1, RT: 1, MT: 1}, semi: 1, comps: 1, price: 1, rt: {'А': 1, 'Б': 1, 'В': 1, 'Г': 1}, all: 0, open: new Set(), zoom: 0};
-try { const s = JSON.parse(localStorage.getItem('mlp-schema2') || '{}'); ['typ', 'semi', 'comps', 'price', 'zoom'].forEach(k => { if (k in s) S[k] = s[k]; }); if (s.rt) Object.assign(S.rt, s.rt); if (s.prod) Object.assign(S.prod, s.prod); } catch (e) {}
-const save = () => { try { localStorage.setItem('mlp-schema2', JSON.stringify({typ: S.typ, prod: S.prod, semi: S.semi, comps: S.comps, price: S.price, rt: S.rt, zoom: S.zoom})); } catch (e) {} };
+const S = {typ: 'both', prod: {ST: 1, RT: 1, MT: 1}, semi: 1, comps: 1, price: 1, rt: {'А': 1, 'Б': 1, 'В': 1, 'Г': 1}, all: 0, open: new Set(), zoom: 0, kv: ''};   // v8: kv — «типорозмір|KV», '' — усі
+try { const s = JSON.parse(localStorage.getItem('mlp-schema2') || '{}'); ['typ', 'semi', 'comps', 'price', 'zoom', 'kv'].forEach(k => { if (k in s) S[k] = s[k]; }); if (s.rt) Object.assign(S.rt, s.rt); if (s.prod) Object.assign(S.prod, s.prod); } catch (e) {}
+const save = () => { try { localStorage.setItem('mlp-schema2', JSON.stringify({typ: S.typ, kv: S.kv, prod: S.prod, semi: S.semi, comps: S.comps, price: S.price, rt: S.rt, zoom: S.zoom})); } catch (e) {} };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = x => String(x).replace('.', ',');
@@ -125,6 +128,14 @@ function price(code, tl) {
 }
 const locRows = (code, tl) => (DATA.prices[code] || []).filter(r => r.loc !== '*' && r.p > 0 && (r.t === '*' || tl.includes(r.t)));
 const locNote = (code, tl) => locRows(code, tl).map(r => '* ' + r.t + ', ' + r.loc + ': ' + num(r.p) + ' грн');
+/* v8: фільтр KV — рядок компонента з умовою « · KV310» / « · не KV310»: обрано KV цього типорозміру — лишаємо потрібні рядки без позначки; «усі» — як є */
+const KVRE = /\s·\s(не\s+)?KV\s*(\d+)$/i;
+const kvSel = t => S.kv && S.kv.split('|')[0] === t ? S.kv.split('|')[1] : '';
+function kvPick(c, t) {
+  const m = KVRE.exec(c), k = kvSel(t); if (!m || !k) return c;
+  return (m[1] ? m[2] !== k : m[2] === k) ? c.replace(KVRE, '') : null;
+}
+const kvComps = (o, t) => ((o.comps || {})[t] || []).map(c => kvPick(c, t)).filter(c => c !== null);
 function descOf(key, tl) { return (tl.length === 1 && DATA.desc[key + '|' + tl[0]]) || DATA.desc[key] || ''; }
 
 /* Вузол: шапка (код, назва, ▸ | ціна праворуч), опис, вхідний напівфабрикат, компоненти, примітки, напівфабрикат після кроку */
@@ -156,8 +167,8 @@ function label(o) {
   const RN = o.wide ? WIDE_N + 20 : o.narrow ? 36 : ROW_N;
   if (S.comps && o.ins && !o.lanes) o.ins.forEach(c => row('<FONT POINT-SIZE="9.5">• ' + WL(c, RN - 4) + '</FONT>'));
   if (S.comps && o.comps) {
-    const two = tl.length > 1 && tl.filter(t => (o.comps[t] || []).length).length > 1;
-    tl.forEach(t => (o.comps[t] || []).forEach(c => row('<FONT POINT-SIZE="9.5">' + (two ? '<FONT COLOR="#888780">' + t + '</FONT>  ' : '• ') + WL(c, RN - 6) + '</FONT>')));
+    const two = tl.length > 1 && tl.filter(t => kvComps(o, t).length).length > 1;
+    tl.forEach(t => kvComps(o, t).forEach(c => row('<FONT POINT-SIZE="9.5">' + (two ? '<FONT COLOR="#888780">' + t + '</FONT>  ' : '• ') + WL(c, RN - 6) + '</FONT>')));
   }
   const notes = (o.notes || []).concat(p ? locNote(o.priceKey, tl) : []);
   notes.forEach(n => row('<FONT POINT-SIZE="9.5" COLOR="#854F0B"><I>' + WL(n, RN - 4) + '</I></FONT>'));
@@ -310,6 +321,7 @@ function legend() {
   if (S.semi) it.push('<i class="sw" style="background:#EEEDFE"></i>напівфабрикат після кроку');
   if (S.prod.ST) it.push('<i class="ln" style="border-color:#993C1D;border-top-style:dashed"></i>шлях S11.2 — повз S13 (підшипники вже в базі)');
   if (S.price && S.typ === 'both' && (S.prod.RT || S.prod.MT)) it.push('<b style="color:#0F6E56">1 / 2,5 грн</b> — ціна для 3115 / 4320');
+  if (S.kv) it.push('<b>' + esc(S.kv.replace('|', ' · KV')) + '</b> — компоненти й норми цієї специфікації');   // v8
   it.push('<b style="color:#888780">▸</b> натисніть — опис кроку');
   document.getElementById('legend').innerHTML = it.map(x => '<span>' + x + '</span>').join('');
 }
@@ -417,7 +429,17 @@ function render(anchor) {
   if (before) { const g = findNode(anchor); if (g) { const a = g.getBoundingClientRect(); sheet.scrollTop += a.top - before.top; sheet.scrollLeft += a.left - before.left; } }
   syncUI(); legend(); save();
 }
+/* v8: кнопки KV — для обраних типорозмірів (DATA.KV із Schema.gs v5); «обидва» — з підписом типорозміру */
+function kvBar() {
+  const box = document.getElementById('kv'), grp = document.getElementById('kvGrp'), K = (DATA && DATA.KV) || {}, tl = typsOn();
+  if (S.kv && !tl.includes(S.kv.split('|')[0])) S.kv = '';
+  const bs = [].concat(...tl.map(t => (K[t] || []).map(k => [t + '|' + k, (tl.length > 1 ? t + ' · ' : '') + k])));
+  grp.hidden = !bs.length; if (!bs.length) return;
+  box.innerHTML = [['', 'усі']].concat(bs).map(([v, l]) => '<button data-kv="' + esc(v) + '" aria-pressed="' + (S.kv === v) + '">' + esc(l) + '</button>').join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { S.kv = b.dataset.kv; if (S.kv) S.typ = S.kv.split('|')[0]; render(); });
+}
 function syncUI() {
+  kvBar();
   document.querySelectorAll('#typ button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.typ));
   document.querySelectorAll('[data-prod]').forEach(b => b.setAttribute('aria-pressed', !!S.prod[b.dataset.prod]));
   [['tSemi', 'semi'], ['tComps', 'comps'], ['tPrice', 'price'], ['tDesc', 'all']].forEach(([i, k]) => document.getElementById(i).setAttribute('aria-pressed', !!S[k]));
