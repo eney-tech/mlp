@@ -83,7 +83,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v8 · 01.12.2026';   // v8: фільтр KV зверху (Schema.gs v5, DATA.KV): обраний KV — компоненти лише цієї специфікації, без позначок « · KV310» / « · не KV310»; KV обирає й типорозмір.
+const PAGE_VERSION = 'skhema.html v9 · 01.12.2026';   // v9: перемикач типорозміру скидає KV на «усі» (і для «обидва»).
+//   // v8: фільтр KV зверху (Schema.gs v5, DATA.KV): обраний KV — компоненти лише цієї специфікації, без позначок « · KV310» / « · не KV310»; KV обирає й типорозмір.
 //   // v7: маршрути статора А Б В Г (Schema.gs v4, Code.gs v192) — кнопки «Маршрути статора», обрані показано поруч; однакові для 3115 і 4320; «Старий маршрут 3115» прибрано.
 //   // v6: крок гілки поділу ширший — до правої лінії (¾ колонки); v5: поділ партії (R2 4320 → R1.1, R5 → R6) — у кроці поділу дві зони напівфабрикатів, крок гілки вузький під лівою зоною, лінії: ліва → гілка → крок, де сходяться; права — одразу туди, повз гілку; v4: крок поділу (R2 4320, R5) — два напівфабрикати: одразу далі і в гілку (Schema.gs v3, semiBr); v3:   // v3: ротор 4320 — R1.1 «Допресування вала» після R2 (Schema.gs v2, DATA.RT4320), поділ R2: готові → R3 / на допресування → R1.1
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
@@ -445,7 +446,7 @@ function syncUI() {
   [['tSemi', 'semi'], ['tComps', 'comps'], ['tPrice', 'price'], ['tDesc', 'all']].forEach(([i, k]) => document.getElementById(i).setAttribute('aria-pressed', !!S[k]));
   document.querySelectorAll('[data-rt]').forEach(b => b.setAttribute('aria-pressed', !!S.rt[b.dataset.rt]));   // v7
 }
-document.querySelectorAll('#typ button').forEach(b => b.onclick = () => { S.typ = b.dataset.v; render(); });
+document.querySelectorAll('#typ button').forEach(b => b.onclick = () => { S.typ = b.dataset.v; if (S.kv && S.kv.split('|')[0] !== S.typ) S.kv = ''; render(); });   // v9: інший типорозмір (і «обидва») — KV «усі»
 document.querySelectorAll('[data-prod]').forEach(b => b.onclick = () => {
   const k = b.dataset.prod; S.prod[k] = S.prod[k] ? 0 : 1;
   if (!S.prod.ST && !S.prod.RT && !S.prod.MT) S.prod[k] = 1;
