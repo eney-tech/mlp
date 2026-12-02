@@ -157,7 +157,7 @@ const DEF = {
   months: 4, shifts: 1, hops: 2, lineRate: 800, mode3115: 'first', kv310: 0, col3115: 'синій', col4320: 'синій',
   'route.3115': '', 'route.4320': '', 'base.3115': '', 'base.4320': '', 'shrink.3115': '', 'shrink.4320': '',
   'split.R1.1': '', 'split.R6': '', 'ver.П3': 'в22', 'ver.Ж2.1': 'в22>в11', 'ver.Ж2.2': 'в22', mix: 'ні',
-  transitMaybe: 'так', virt: 'ні', wipDays: 10, kit3115: 'так', normPct: 'p90', lt: 20, ss: 5, cyc: 20, mult: 1, holidays: ''
+  transitMaybe: 'так', virt: 'ні', skip: 'PKG-TRAY, PKG-BOX', assume: '', scalable: 'S9.2, S9.3', wipDays: 10, kit3115: 'так', normPct: 'p90', lt: 45, ss: 5, cyc: 20, mult: 1, holidays: ''
 };
 const n0 = x => (x === null || x === undefined || x === '' || isNaN(Number(x))) ? null : Number(x);
 const CONV = { 'г>кг': 1e-3, 'мл>л': 1e-3, 'см>м': 1e-2, 'кг>г': 1e3, 'л>мл': 1e3, 'м>см': 100 };
@@ -240,13 +240,14 @@ function build(D, S) {
   const shareR6 = n0(P['split.R6']) !== null ? n0(P['split.R6']) / 100 : (obsShare('R6', 'R5') || 0.67);
   // станції
   const saved = {}; ((S && S.st) || []).forEach(x => saved[x.zone + '|' + x.flow + '|' + x.step] = x);
+  const SCAL = String(P.scalable || '').split(/[\s,;]+/).filter(Boolean);
   const ST = {};
   ZONES.forEach(Z => Z.flows.forEach(f => flowSteps[f].forEach(step => {
     const key = Z.z + '|' + f + '|' + step, sv = saved[key], ob = OI.st[Z.z + '|' + step], info = SI[step] || { code: step, name: step, type: 'В' };
     const nrm = {}, nsrc = {}; TYPS.forEach(t => { const d = defaultNorm(OI, Z.z, step, t, P.lineRate); nrm[t] = d.n; nsrc[t] = d.src; });
     const x = { key: key, zone: Z.z, flow: f, step: step, name: info.name, type: info.type,
       obsMax: ob ? ob.max : 0, obsMed: ob ? ob.med : 0, obsDays: ob ? ob.days : 0,
-      have: ob ? ob.max : 0, plan: ob ? ob.max : 0, n: nrm, nDef: Object.assign({}, nrm), nSrc: nsrc, free: info.type === 'П', note: '', saved: !!sv };
+      have: ob ? ob.max : 0, plan: ob ? ob.max : 0, n: nrm, nDef: Object.assign({}, nrm), nSrc: nsrc, free: info.type === 'П' || SCAL.indexOf(step) >= 0, scal: SCAL.indexOf(step) >= 0, note: '', saved: !!sv };
     if (sv) { if (sv.have !== null) x.have = sv.have; if (sv.plan !== null) x.plan = sv.plan; if (sv.n3115) x.n['3115'] = sv.n3115; if (sv.n4320) x.n['4320'] = sv.n4320; x.free = !!sv.free; x.note = sv.note || ''; }
     TYPS.forEach(t => { const o = OI.nm[Z.z + '|' + step + '|' + t]; x['o' + t] = o || null; });
     ST[key] = x;
@@ -288,6 +289,8 @@ function items(M) {
     x.stock += q; x.byLoc[s.loc] = (x.byLoc[s.loc] || 0) + q; x.itr += t; });
   (D.transit || []).forEach(r => { if (!r.code || r.got) return; if (r.match === 'не розпізнано' || r.match === 'не для плану') return; if (r.match === 'ймовірно' && P.transitMaybe !== 'так') return;
     const x = get(r.code); const k = conv(r.unit, x.unit); if (k === null) { x.unitBad = (x.unitBad ? x.unitBad + ', ' : '') + 'в дорозі: ' + r.q + ' ' + r.unit; return; } x.tr += (Number(r.q) || 0) * k; x.trRows.push(r); });
+  String(P.skip || '').split(/[\s,;]+/).filter(Boolean).forEach(c => delete I[c]);
+  String(P.assume || '').split(/[\s,;]+/).filter(Boolean).forEach(c => { if (I[c]) I[c].assume = true; });   // у реальному сценарії не обмежує (вважаємо, що є)   // не враховуємо (напр. ложементи й гофроящики — тара, що приходить з компонентами)
   const buy = {}; ((M.S && M.S.buy) || []).forEach(b => buy[b.code] = b);
   Object.keys(I).forEach(c => { const x = I[c], b = buy[c] || {};
     x.re = b.re ? b.re === 'так' : !!(x.used['4320'] || x.used['*']);   // 3115-only — доробляємо на тому, що є (не дозамовляємо)
@@ -314,7 +317,8 @@ const zoneOfLoc = (loc, k) => { const l = String(loc).charAt(0); if (loc === 'Ж
   if (l === 'П') return 'П3'; if (l === 'Ж') return (k === 'MT' || k === 'MTF') ? 'Ж2.1' : 'Ж2.2'; return 'П3'; };
 
 /* ---------- run: симуляція по днях ---------- */
-function run(M) {
+function run(M, opt) {
+  opt = opt || {}; const HARD = !!opt.hard, ARR = opt.arr || {};   // HARD: дозамовлені позиції теж обмежують (залишок + в дорозі + прихід замовлень)
   const D = M.D, P = M.P, I = items(M), days = M.days, T = days.length;
   const routes = [], rid = {}; const R = arr => { const k = arr.join('>'); if (rid[k] === undefined) { rid[k] = routes.length; routes.push(arr); } return rid[k]; };
   const Q = {};   // zone|flow|step → [lots]
@@ -322,8 +326,8 @@ function run(M) {
   const push = (z, f, lot) => { const r = routes[lot.r]; if (lot.i >= r.length) return finish(z, f, lot); const a = q0(z, f, r[lot.i]), l = a[a.length - 1];
     if (l && l.t === lot.t && l.kv === lot.kv && l.c === lot.c && l.v === lot.v && l.r === lot.r && l.i === lot.i && l.hd === lot.hd && l.h === lot.h) l.q += lot.q; else a.push(lot); };
   const pool = { own: {}, ownR: {}, pST: {}, pRraw: {}, pR: {}, base: {} }; TYPS.forEach(t => { Object.keys(pool).forEach(k => pool[k][t] = 0); });
-  const out = { mt: [], own: [], cons: {}, proc: {}, cap: {}, que: {}, pools: [], t3115: '', stuck: [] };
-  for (let i = 0; i < T; i++) out.mt.push({}), out.own.push({ ST3115: 0, ST4320: 0, RT3115: 0, RT4320: 0 }), out.pools.push(null);
+  const out = { mt: [], own: [], f1: [], idle: [], lack: [], lackStep: [], arrP: [], cons: {}, proc: {}, cap: {}, que: {}, pools: [], t3115: '', stuck: [] };
+  for (let i = 0; i < T; i++) out.mt.push({}), out.f1.push({}), out.idle.push({}), out.lack.push({}), out.lackStep.push({}), out.arrP.push({}), out.own.push({ ST3115: 0, ST4320: 0, RT3115: 0, RT4320: 0 }), out.pools.push(null);
   let DAY = -1;
   function finish(z, f, lot) {
     if (f === 'ST') pool.own[lot.t] += lot.q;
@@ -374,8 +378,10 @@ function run(M) {
   const lineNorms = (step, lot) => (NM[(step === 'RBP' ? 'Встановлення підшипника ' + lot.t : step) + '|' + lot.t] || []).filter(n => condOk(n.cond, lot) && !/^SFG-/.test(n.code));
   const use = (n, q) => { const x = I[n.code]; if (!x) return 0; const k = conv(n.unit, x.unit); const amt = q * n.q * (k === null ? 1 : k);
     avail[n.code] -= amt; const c = out.cons[n.code] = out.cons[n.code] || new Array(T).fill(0); c[DAY] += amt; return amt; };
-  const maxBy = (step, lot) => {   // скільки дозволяють компоненти, що не дозамовляємо
-    let m = Infinity; lineNorms(step, lot).forEach(n => { const x = I[n.code]; if (!x || x.re) return; const k = conv(n.unit, x.unit); const per = n.q * (k === null ? 1 : k); if (per > 0) m = Math.min(m, Math.max(0, avail[n.code]) / per); });
+  let LIM = '';
+  const maxBy = (step, lot) => {   // скільки дозволяють компоненти, що не дозамовляємо (HARD — усі)
+    let m = Infinity; LIM = ''; lineNorms(step, lot).forEach(n => { const x = I[n.code]; if (!x || (x.re && (!HARD || x.assume))) return; const k = conv(n.unit, x.unit); const per = n.q * (k === null ? 1 : k);
+      if (per > 0) { const v = Math.max(0, avail[n.code]) / per; if (v < m) { m = v; LIM = n.code; } } });
     return m;
   };
   const useP1 = (code, q) => { if (!q) return; const x = I[code]; if (!x) return; avail[code] -= q; const c = out.cons[code] = out.cons[code] || new Array(T).fill(0); c[DAY] += q; };
@@ -397,6 +403,8 @@ function run(M) {
   // --- головний цикл
   for (DAY = 0; DAY < T; DAY++) {
     const d = days[DAY];
+    Object.keys(ARR).forEach(c => { const q = ARR[c][DAY]; if (!q) return; if (avail[c] !== undefined) avail[c] += q; out.arrP[DAY][c] = q;   // прихід замовлень (HARD)
+      if (c === 'ST-4320-P') pool.pST['4320'] += q; if (c === 'RT-4320-P-BL') pool.pRraw['4320'] += q; });
     ZONES.forEach(Z => Z.flows.forEach(f => {
       const steps = M.flowSteps[f];
       steps.forEach(step => {
@@ -406,7 +414,8 @@ function run(M) {
         const capKey = x.key; const ck = out.cap[capKey] = out.cap[capKey] || new Array(T).fill(0); ck[DAY] = free ? 0 : st;
         const used0 = cap;
         const proc = (lot, want) => {   // обробити want шт партії lot на цьому кроці; повертає оброблено
-          const n = x.n[lot.t] || P.lineRate; let q = Math.min(want, free ? want : cap * n, maxBy(step, lot));
+          const n = x.n[lot.t] || P.lineRate, byCap = Math.min(want, free ? want : cap * n), byC = maxBy(step, lot); let q = Math.min(byCap, byC);
+          if (byC < byCap - 0.5 && LIM) { const L = out.lack[DAY]; L[LIM] = (L[LIM] || 0) + Math.floor(byCap - byC); const ls = out.lackStep[DAY]; ls[x.key] = (ls[x.key] || 0) + Math.floor(byCap - byC); }
           if (step === 'S11.2' && f === 'ST') q = Math.min(q, pool.base[lot.t]);
           q = Math.floor(q + 1e-9); if (q <= 0) return 0;
           if (!free) cap -= q / n;
@@ -452,15 +461,15 @@ function run(M) {
           const lot = { t: t, kv: '', c: '', v: '', q: 0 }; const q = proc(lot, Math.floor(need)); if (q > 0) pool.base[t] += q; });
         // 4) гравіювання покупних роторів — до запасу на 2 дні збирання
         if (f === 'RTP') SEQ.forEach(t => {
-          const rawOk = I[t === '4320' ? 'RT-4320-P-BL' : 'RT-3115-P-BL'] && I[t === '4320' ? 'RT-4320-P-BL' : 'RT-3115-P-BL'].re;
-          let need = 2 * f1cap(t, d) - pool.pR[t]; if (!rawOk && !(I['ST-' + t + '-P'] && I['ST-' + t + '-P'].re)) need = Math.min(need, Math.max(0, pool.pST[t] + (P.mix === 'так' ? pool.own[t] : 0)) - pool.pR[t]);
+          const rawOk = !HARD && I[t === '4320' ? 'RT-4320-P-BL' : 'RT-3115-P-BL'] && I[t === '4320' ? 'RT-4320-P-BL' : 'RT-3115-P-BL'].re;
+          let need = 2 * f1cap(t, d) - pool.pR[t]; if (!rawOk && !(I['ST-' + t + '-P'] && I['ST-' + t + '-P'].re && !HARD)) need = Math.min(need, Math.max(0, pool.pST[t] + (P.mix === 'так' ? pool.own[t] : 0)) - pool.pR[t]);
           if (need <= 0) return;
           const lot = { t: t, kv: '', c: 'BL', v: '' }; let q = Math.min(Math.floor(need), rawOk ? Infinity : Math.max(0, pool.pRraw[t]));
           q = proc(lot, q); if (q > 0) { pool.pR[t] += q; pool.pRraw[t] -= q; useP(t === '4320' ? 'RT-4320-P-BL' : 'RT-3115-P-BL', q); } });
         // 5) збирання: нові двигуни з запасів статорів і роторів
-        if (f === 'MT' && step === M.flowSteps.MT[0] && cap > 1e-9) { let budget = 1; const wq = flowQ(Z.z, f); SEQ.forEach(t => {
-          const stOk = t === '4320' ? (I['ST-4320-P'] && I['ST-4320-P'].re) : false;
-          const bn = bottleneck(Z.z, f, M.MTR[t], t, d); if (bn <= 0 || flowQ(Z.z, f, t) > P.wipDays * bn) return;
+        if (f === 'MT' && step === M.flowSteps.MT[0] && cap > 1e-9) { let budget = 1, wqHit = false; SEQ.forEach(t => {
+          const stOk = !HARD && t === '4320' ? (I['ST-4320-P'] && I['ST-4320-P'].re) : false;
+          const bn = bottleneck(Z.z, f, M.MTR[t], t, d); if (bn <= 0) return; if (flowQ(Z.z, f, t) > P.wipDays * bn) { if (t === '4320') wqHit = true; return; }
           VL(Z.z).forEach(v => {
             if (cap <= 1e-9 || budget <= 1e-9) return; const n = x.n[t] || P.lineRate;
             const sAv = v[1] === '2' ? pool.own[t] : (stOk ? Infinity : pool.pST[t]), rAv = v[2] === '2' ? pool.ownR[t] : pool.pR[t];
@@ -469,9 +478,23 @@ function run(M) {
             const q = proc(lot, want); if (q <= 0) return;
             if (v[1] === '2') pool.own[t] -= q; else { pool.pST[t] -= q; useP(t === '4320' ? 'ST-4320-P' : 'ST-3115-P-YE', q); }
             if (v[2] === '2') pool.ownR[t] -= q; else pool.pR[t] -= q;
+            const fk = t + '|' + v; out.f1[DAY][fk] = (out.f1[DAY][fk] || 0) + q;
             budget -= q / bn; advance(lot, q);
           });
-        }); }
+        });
+          // недовикористана потужність збирання (у штуках 4320) і чому
+          const bn4 = bottleneck(Z.z, f, M.MTR['4320'], '4320', d);
+          if (budget > 0.02 && bn4 > 0) {
+            let why;
+            if (wqHit) why = 'черга НЗВ перед збиранням більша за ' + P.wipDays + ' дн.';
+            else if (cap <= 1e-9) why = 'F1 зайнятий доробкою НЗВ';
+            else { const miss = [], t = '4320', stOk = !HARD && I['ST-4320-P'] && I['ST-4320-P'].re;
+              VL(Z.z).forEach(v => { if (v[1] === '2' && pool.own[t] < 1) miss.push('власних статорів'); if (v[1] === '1' && !stOk && pool.pST[t] < 1) miss.push('покупних статорів');
+                if (v[2] === '2' && pool.ownR[t] < 1) miss.push('власних роторів'); if (v[2] === '1' && pool.pR[t] < 1) miss.push('покупних роторів після F4п'); });
+              why = miss.length ? 'немає ' + miss.filter((m, i, a) => a.indexOf(m) === i).join(', ') : 'обмежує крок після F1'; }
+            out.idle[DAY][Z.z] = { q: Math.round(budget * bn4), why: why };
+          }
+        }
       });
     }));
     // черги на кінець дня
@@ -502,20 +525,22 @@ function orders(M, Rr) {
     const cum = []; let c = 0; dem.forEach((v, i) => { c += v; cum.push(c); });
     let runOut = -1; for (let i = 0; i < T; i++) if (A0 - cum[i] < -1e-6) { runOut = i; break; }
     const avg = (a, b) => { a = Math.max(0, a); b = Math.min(T - 1, b); if (b < a) return tot / Math.max(1, T); let s = 0; for (let i = a; i <= b; i++) s += dem[i]; return s / (b - a + 1); };
-    const res = { code: code, A0: A0, dem: dem, tot: tot, runOut: runOut, list: [], proj: [], projNo: [], short: -1 };
+    const res = { code: code, A0: A0, dem: dem, tot: tot, runOut: runOut, list: [], proj: [], projNo: [], short: -1, a0: T };
     for (let i = 0; i < T; i++) res.projNo.push(A0 - cum[i]);
+    const days = M.days, addD = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const arrIdx = t => { const want = addD(days[t], x.lt); let i = t; while (i < T && days[i] < want) i++; return i; };   // термін поставки — календарні дні
     if (x.re && tot > 0) {
       const arr = new Array(T + 400).fill(0); let ord = 0;
       const projAt = k => { let s = A0; for (let i = 0; i <= Math.min(k, T - 1); i++) s += arr[i] - dem[i]; return s; };
       for (let t = 0; t < T; t++) {
-        const a = t + x.lt, ssq = x.ss * avg(a, a + x.cyc - 1);
+        const a = arrIdx(t), ssq = x.ss * avg(a, a + x.cyc - 1);
         const look = Math.min(a, T - 1); const p = projAt(look);
         if (a >= T) break;
         if (p < ssq) { let q = 0; for (let i = a + 1; i <= Math.min(T - 1, a + x.cyc); i++) q += dem[i]; q += ssq - p; q = Math.ceil(q / x.mult) * x.mult;
           if (q > 0) { arr[a] += q; res.list.push({ day: t, arrive: a, q: q, late: false }); } }
       }
       // дефіцит до першого можливого приходу
-      for (let i = 0; i < Math.min(T, x.lt); i++) { if (A0 - cum[i] < -1e-6) { res.short = i; break; } }
+      const a0 = arrIdx(0); res.a0 = a0; for (let i = 0; i < Math.min(T, a0); i++) { if (A0 - cum[i] < -1e-6) { res.short = i; break; } }
       let s = A0; for (let i = 0; i < T; i++) { s += arr[i] - dem[i]; res.proj.push(s); }
       ord = res.list.reduce((a, o) => a + o.q, 0); res.ordered = ord;
     } else { res.proj = res.projNo.slice(); res.ordered = 0; }
@@ -536,7 +561,7 @@ return { ZONES: ZONES, FLOW_NAME: FLOW_NAME, TYPS: TYPS, VERS: VERS, DEF: DEF, b
 <script>
 /* plan.html — сторінка планування Вулика. Дані: сервер (Plan.gs, запит plan) або вбудований знімок (window.PLAN_DATA).
    Налаштування моделі: станції, розширення, параметри, закупівлі — зберігаються на сервері (planSave); незбережене — у чернетці браузера. */
-const PAGE_VERSION = 'plan.html v3 · 02.12.2026';   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
+const PAGE_VERSION = 'plan.html v4 · 02.12.2026';   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const store = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -553,7 +578,7 @@ const VHEX = { 'в11': '#C9790F', 'в22': '#534AB7', 'в12': '#0F6E56', 'в21': 
 const DIRS = { ST: 'v22', RT: 'v22', BRG: 'v22', RTP: 'v11', MT: '' };
 const toast = (t, ms) => { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => e.style.display = 'none', ms || 3500); };
 
-let D = null, S = null, S0 = null, M = null, R = null, O = null, ISS = [];
+let D = null, S = null, S0 = null, M = null, R = null, O = null, RH = null, ISS = [];
 const UI = { tab: 'lines', sel: '', item: '', filt: 'all', grp: 'week' };
 const LIVE = typeof window.PLAN_DATA === 'undefined';
 
@@ -595,7 +620,9 @@ let tm = 0; function change() { put(DRAFT, JSON.stringify({ at: D.at, s: S })); 
 function sForEngine() { const o = sOut(S); return { st: o.st, exp: o.exp, par: o.par, buy: o.buy }; }
 function recalc() {
   const t0 = performance.now();
-  M = PE.build(D, sForEngine()); R = PE.run(M); O = PE.orders(M, R); ISS = issues();
+  M = PE.build(D, sForEngine()); R = PE.run(M); O = PE.orders(M, R);
+  const arr = {}; Object.keys(O).forEach(c => { if (!O[c].list.length) return; const a = arr[c] = new Array(M.days.length).fill(0); O[c].list.forEach(l => { if (l.arrive < a.length) a[l.arrive] += l.q; }); });
+  RH = PE.run(M, { hard: 1, arr: arr }); ISS = issues();
   $('#sub').innerHTML = 'Дані Вулика на ' + esc(D.at) + ' · горизонт ' + dfull(M.days[0]) + ' – ' + dfull(M.days[M.days.length - 1]) + ' (' + M.days.length + ' р.д.)' +
     (LIVE ? (D.cached ? ' · з кешу' : '') : ' · <b>знімок</b>') + ' · модель ' + Math.round(performance.now() - t0) + ' мс';
   $('#issN').textContent = ISS.filter(i => i.lvl !== 'info').length;
@@ -604,19 +631,19 @@ function recalc() {
 function render() { ({ lines: rLines, out: rOut, buy: rBuy, iss: rIss, par: rPar })[UI.tab](); }
 
 /* ---------- підсумки ---------- */
-function totals() {
-  const v = {}, t = {}; R.mt.forEach(o => Object.keys(o).forEach(k => { const [ty, ver] = k.split('|'); v[ver] = (v[ver] || 0) + o[k]; t[ty] = (t[ty] || 0) + o[k]; }));
-  const own = { ST4320: 0, RT4320: 0, ST3115: 0, RT3115: 0 }; R.own.forEach(o => Object.keys(o).forEach(k => own[k] += o[k]));
+function totals(X) {
+  X = X || RH; const v = {}, t = {}; X.mt.forEach(o => Object.keys(o).forEach(k => { const [ty, ver] = k.split('|'); v[ver] = (v[ver] || 0) + o[k]; t[ty] = (t[ty] || 0) + o[k]; }));
+  const own = { ST4320: 0, RT4320: 0, ST3115: 0, RT3115: 0 }; X.own.forEach(o => Object.keys(o).forEach(k => own[k] += o[k]));
   return { v: v, t: t, own: own, all: Object.keys(t).reduce((s, k) => s + t[k], 0) };
 }
 function kpis() {
-  const T = totals(), days = M.days.length, mix = (T.v['в12'] || 0) + (T.v['в21'] || 0);
+  const T = totals(), TP = totals(R), days = M.days.length, mix = (T.v['в12'] || 0) + (T.v['в21'] || 0);
   const soon = M.days[Math.min(days - 1, 9)];
   const due = Object.keys(O).filter(c => O[c].list.length && M.days[O[c].list[0].day] <= soon);
   const urg = Object.keys(O).filter(c => O[c].short >= 0 || (O[c].list[0] && O[c].list[0].day === 0 && O[c].runOut >= 0 && O[c].runOut < R.I[c].lt));
   const ln = linesSummary(); const lsum = f => ln.filter(x => x.flow === f).reduce((s, x) => s + x.lines, 0);
   $('#kpis').innerHTML = [
-    ['Двигунів за горизонт', nk(T.all), nk(T.all / days) + ' за р.д. у середньому'],
+    ['Двигунів за горизонт', nk(T.all), TP.all - T.all > 0.01 * TP.all ? '<span style="color:var(--bad)">без дефіциту було б ' + nk(TP.all) + '</span>' : nk(T.all / days) + ' за р.д. у середньому'],
     ['в11 — з покупних', nk(T.v['в11'] || 0), 'в22 — ' + nk(T.v['в22'] || 0) + (mix ? ' · змішані ' + nk(mix) : '') + ' · з НЗВ ' + nk(T.v['НЗВ'] || 0)],
     ['4320', nk(T.t['4320'] || 0), '3115 — ' + nk(T.t['3115'] || 0) + (R.t3115 ? ', остання операція ' + dfull(R.t3115) : '')],
     ['Власних статорів 4320', nk(T.own.ST4320), 'роторів — ' + nk(T.own.RT4320) + ' · ' + unpairedTxt()],
@@ -624,7 +651,7 @@ function kpis() {
     ['Замовити за 2 тижні', String(due.length), urg.length ? '<span style="color:var(--bad)">дефіцит до приходу: ' + urg.length + '</span>' : 'дефіциту до приходу немає']
   ].map(k => '<div class="kpi"><span>' + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>').join('');
 }
-function unpairedTxt() { const p = R.final.pools; const a = Math.round(p.own['4320'] || 0), b = Math.round(p.ownR['4320'] || 0);
+function unpairedTxt() { const p = RH.final.pools; const a = Math.round(p.own['4320'] || 0), b = Math.round(p.ownR['4320'] || 0);
   return a > 500 ? 'без пари наприкінці: статорів ' + nk(a) : b > 500 ? 'без пари наприкінці: роторів ' + nk(b) : 'власні статори й ротори в парі'; }
 
 /* ---------- лінії ---------- */
@@ -744,7 +771,7 @@ function bars(cats, series, opt) {   // series: [{name, color, vals}] — нак
   let g = ''; const ticks = 4; for (let k = 0; k <= ticks; k++) { const v = mx / 1.08 * k / ticks, yy = y(v); g += '<line x1="' + L + '" x2="' + (W - 4) + '" y1="' + yy + '" y2="' + yy + '" stroke="#ebe9e2"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" font-size="11" text-anchor="end" fill="#6b6a64">' + nk(v) + '</text>'; }
   cats.forEach((c, i) => { let acc = 0; series.forEach(sr => { const v = sr.vals[i] || 0; if (v <= 0) return; const y0 = y(acc), y1 = y(acc + v); acc += v;
       g += '<rect x="' + (L + i * bw + bw * 0.12) + '" y="' + y1 + '" width="' + (bw * 0.76) + '" height="' + Math.max(0.5, y0 - y1) + '" fill="' + sr.color + '"><title>' + esc(c + ' · ' + sr.name + ': ' + nf(v)) + '</title></rect>'; });
-    if (n <= 24 || i % Math.ceil(n / 18) === 0) g += '<text x="' + (L + i * bw + bw / 2) + '" y="' + (H - 8) + '" font-size="11" text-anchor="middle" fill="#6b6a64">' + esc(c) + '</text>'; });
+    if (i % Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L) / 46)))) === 0) g += '<text x="' + (L + i * bw + bw / 2) + '" y="' + (H - 8) + '" font-size="11" text-anchor="middle" fill="#6b6a64">' + esc(c) + '</text>'; });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(opt.label || '') + '">' + g + '</svg>';
 }
 function lines(cats, series, opt) {   // series: [{name, color, vals, dash, area}]
@@ -757,7 +784,7 @@ function lines(cats, series, opt) {   // series: [{name, color, vals, dash, area
   series.forEach(s => { const p = s.vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
     if (s.area) g += '<path d="' + p + ' L' + x(n - 1) + ' ' + y(Math.max(0, mn)) + ' L' + x(0) + ' ' + y(Math.max(0, mn)) + 'Z" fill="' + s.color + '" opacity=".10"/>';
     g += '<path d="' + p + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.w || 2) + '"' + (s.dash ? ' stroke-dasharray="5 4"' : '') + '><title>' + esc(s.name) + '</title></path>'; });
-  const step = Math.ceil(n / 10); cats.forEach((c, i) => { if (i % step === 0) g += '<text x="' + x(i) + '" y="' + (H - 6) + '" font-size="11" text-anchor="middle" fill="#6b6a64">' + esc(c) + '</text>'; });
+  const step = Math.ceil(n / Math.max(2, Math.floor((W - L) / 58))); cats.forEach((c, i) => { if (i % step === 0) g += '<text x="' + x(i) + '" y="' + (H - 6) + '" font-size="11" text-anchor="middle" fill="#6b6a64">' + esc(c) + '</text>'; });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(opt.label || '') + '">' + g + '</svg>';
 }
 function spark(vals, re) { const W = 110, H = 26, n = vals.length, mn = Math.min(0, ...vals), mx = Math.max(1, ...vals);
@@ -771,42 +798,94 @@ function spark(vals, re) { const W = 110, H = 26, n = vals.length, mn = Math.min
 function weekKey(d) { const t = new Date(d + 'T12:00:00Z'), w = (t.getUTCDay() + 6) % 7; const m = new Date(t.getTime() - w * 864e5); return m.toISOString().slice(0, 10); }
 function groupDays(vals, by) { const cats = [], idx = {}, out = []; M.days.forEach((d, i) => { const k = by === 'month' ? d.slice(0, 7) : weekKey(d); if (idx[k] === undefined) { idx[k] = cats.length; cats.push(k); out.push(0); } out[idx[k]] += vals[i] || 0; });
   return { cats: cats.map(k => by === 'month' ? ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'][Number(k.slice(5, 7)) - 1] + ' ' + k.slice(2, 4) : dshort(k)), vals: out }; }
+function combo(cats, pos, neg, lns, opt) {   // pos / neg: [{name, color, vals, hatch}] — накопичувальні стовпці вгору / вниз; lns: [{name, color, vals, dash}]
+  const W = opt.w || 900, H = opt.h || 250, L = 58, B = 24, Tp = 12, n = cats.length;
+  const up = cats.map((c, i) => pos.reduce((s, x) => s + Math.max(0, x.vals[i] || 0), 0)), dn = cats.map((c, i) => neg.reduce((s, x) => s + Math.max(0, x.vals[i] || 0), 0));
+  let mx = Math.max(1, ...up, ...lns.map(l => Math.max(...l.vals))), mn = -Math.max(0, ...dn, ...lns.map(l => -Math.min(...l.vals)));
+  mx *= 1.08; mn *= 1.08; const y = v => Tp + (H - Tp - B) * (mx - v) / (mx - mn || 1), bw = (W - L - 8) / n, xc = i => L + i * bw + bw / 2;
+  let g = '<defs><pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FDECEA"/><line x1="0" y1="0" x2="0" y2="6" stroke="#B42318" stroke-width="2"/></pattern></defs>';
+  for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4, yy = y(v); g += '<line x1="' + L + '" x2="' + (W - 4) + '" y1="' + yy + '" y2="' + yy + '" stroke="#ebe9e2"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" font-size="11" text-anchor="end" fill="#6b6a64">' + nk(v) + '</text>'; }
+  g += '<line x1="' + L + '" x2="' + (W - 4) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#8C8A83"/>';
+  const stack = (ser, sign) => cats.forEach((c, i) => { let acc = 0; ser.forEach(s => { const v = Math.max(0, s.vals[i] || 0); if (v <= 0) return; const a = y(sign * acc), b2 = y(sign * (acc + v)); acc += v;
+    g += '<rect x="' + (L + i * bw + bw * 0.14) + '" y="' + Math.min(a, b2) + '" width="' + (bw * 0.72) + '" height="' + Math.max(0.5, Math.abs(a - b2)) + '" fill="' + (s.hatch ? 'url(#ht)' : s.color) + '"' + (s.hatch ? ' stroke="#B42318" stroke-width=".6"' : '') +
+      '><title>' + esc(c + ' · ' + s.name + ': ' + nf(v) + (s.tips && s.tips[i] ? '\n' + s.tips[i] : '')) + '</title></rect>'; }); });
+  stack(pos, 1); stack(neg, -1);
+  lns.forEach(s => { const p = s.vals.map((v, i) => (i ? 'L' : 'M') + xc(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+    g += '<path d="' + p + '" fill="none" stroke="' + s.color + '" stroke-width="2.2"' + (s.dash ? ' stroke-dasharray="5 4"' : '') + '/>';
+    s.vals.forEach((v, i) => { g += '<circle cx="' + xc(i) + '" cy="' + y(v) + '" r="' + (v <= 0.5 ? 4 : 2.5) + '" fill="' + (v <= 0.5 ? '#B42318' : s.color) + '"><title>' + esc(cats[i] + ' · ' + s.name + ': ' + nf(v)) + '</title></circle>'; }); });
+  const st = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L) / 46)))); cats.forEach((c, i) => { if (i % st === 0) g += '<text x="' + xc(i) + '" y="' + (H - 6) + '" font-size="11" text-anchor="middle" fill="#6b6a64">' + esc(c) + '</text>'; });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(opt.label || '') + '">' + g + '</svg>';
+}
+function lg(items) { return '<div class="legend">' + items.map(i => '<span><i style="' + (i[2] === 'line' ? 'height:3px;border-radius:0;width:14px;vertical-align:3px;' : i[2] === 'hatch' ? 'background:repeating-linear-gradient(45deg,#FDECEA,#FDECEA 2px,#B42318 2px,#B42318 3px)!important;' : '') + 'background:' + i[1] + '"></i>' + esc(i[0]) + '</span>').join('') + '</div>'; }
+function weekly(by) {   // групування днів: індекси днів кожного періоду
+  const cats = [], idx = [], key = {}; M.days.forEach((d, i) => { const k = by === 'month' ? d.slice(0, 7) : weekKey(d); if (key[k] === undefined) { key[k] = cats.length; cats.push(k); idx.push([]); } idx[key[k]].push(i); });
+  return { cats: cats.map(k => by === 'month' ? ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'][Number(k.slice(5, 7)) - 1] + ' ' + k.slice(2, 4) : dshort(k)), idx: idx };
+}
 function rOut() {
-  const keys = []; R.mt.forEach(o => Object.keys(o).forEach(k => { if (keys.indexOf(k) < 0) keys.push(k); }));
-  const order = ['4320|в11', '4320|в22', '4320|в12', '4320|в21', '4320|НЗВ', '3115|в11', '3115|в22', '3115|в12', '3115|в21', '3115|НЗВ'];
-  keys.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-  const by = UI.grp, ser = keys.map(k => { const g = groupDays(R.mt.map(o => o[k] || 0), by); const [t, v] = k.split('|'); return { name: t + ' ' + (v === 'НЗВ' ? 'з НЗВ' : v), color: VHEX[v] + (t === '3115' ? '99' : ''), vals: g.vals, cats: g.cats }; });
-  const cats = ser.length ? ser[0].cats : [];
-  const own = ['ST4320', 'RT4320', 'ST3115', 'RT3115'].map(k => ({ k: k, g: groupDays(R.own.map(o => o[k]), by) }));
-  const pools = R.pools.map(p => p);
+  const by = UI.grp, G = weekly(by), sum = f => G.idx.map(ix => ix.reduce((s, i) => s + (f(i) || 0), 0)), last = f => G.idx.map(ix => f(ix[ix.length - 1]) || 0);
+  const f1 = (X, t, v) => i => { const o = X.f1[i]; let s = 0; Object.keys(o).forEach(k => { const p = k.split('|'); if ((!t || p[0] === t) && (!v || v.indexOf(p[1]) >= 0)) s += o[k]; }); return s; };
+  const P3115 = 'cc';   // прозорість 3115
+  // 1) двигуни
+  const motor = [
+    { name: '4320 в11', color: VHEX['в11'], vals: sum(f1(RH, '4320', ['в11'])) }, { name: '4320 в22', color: VHEX['в22'], vals: sum(f1(RH, '4320', ['в22'])) },
+    { name: '4320 змішані (в12, в21)', color: VHEX['в12'], vals: sum(f1(RH, '4320', ['в12', 'в21'])) },
+    { name: '3115 в11', color: VHEX['в11'] + '77', vals: sum(f1(RH, '3115', ['в11'])) }, { name: '3115 в22', color: VHEX['в22'] + '77', vals: sum(f1(RH, '3115', ['в22'])) },
+    { name: '3115 змішані', color: VHEX['в12'] + '77', vals: sum(f1(RH, '3115', ['в12', 'в21'])) }];
+  const pot = sum(f1(R)), real = sum(f1(RH)), gap = pot.map((v, i) => Math.max(0, v - real[i]));
+  const why = G.idx.map(ix => { const L = {}, Z = {}; ix.forEach(i => { Object.keys(RH.lack[i]).forEach(c => L[c] = (L[c] || 0) + RH.lack[i][c]); Object.keys(RH.idle[i]).forEach(z => Z[z + ': ' + RH.idle[i][z].why] = 1); });
+    const top = Object.keys(L).sort((a, b) => L[b] - L[a]).slice(0, 4).map(c => (RH.I[c] ? RH.I[c].name : c) + ' (' + nk(L[c]) + ' шт не оброблено)');
+    return { top: top, idle: Object.keys(Z) }; });
+  motor.push({ name: 'недобір через дефіцит', hatch: 1, vals: gap, tips: why.map(w => w.top.concat(w.idle).join('\n')) });
+  // 2) статори
+  const ownS = i => RH.own[i].ST4320 + RH.own[i].ST3115, pS = i => (RH.arrP[i]['ST-4320-P'] || 0);
+  const st = { pos: [{ name: 'власні вироблено (в2)', color: VHEX['в22'], vals: sum(ownS) }, { name: 'покупні: прихід замовлень', color: VHEX['в11'], vals: sum(pS) }],
+    neg: [{ name: 'у збирання в22 / в21 (власні)', color: '#8E86D6', vals: sum(f1(RH, '', ['в22', 'в21'])) }, { name: 'у збирання в11 / в12 (покупні)', color: '#E3B06A', vals: sum(f1(RH, '', ['в11', 'в12'])) }],
+    lns: [{ name: 'запас власних готових статорів', color: VHEX['в22'], vals: last(i => RH.pools[i].own['4320'] + RH.pools[i].own['3115']) },
+      { name: 'запас покупних статорів', color: VHEX['в11'], vals: last(i => Math.max(0, RH.pools[i].pST['4320']) + Math.max(0, RH.pools[i].pST['3115'])), dash: 1 }] };
+  // 3) ротори
+  const ownR = i => RH.own[i].RT4320 + RH.own[i].RT3115, pR = i => (RH.arrP[i]['RT-4320-P-BL'] || 0);
+  const rt = { pos: [{ name: 'власні вироблено (в2)', color: VHEX['в22'], vals: sum(ownR) }, { name: 'покупні: прихід замовлень', color: VHEX['в11'], vals: sum(pR) }],
+    neg: [{ name: 'у збирання в22 / в12 (власні)', color: '#8E86D6', vals: sum(f1(RH, '', ['в22', 'в12'])) }, { name: 'у збирання в11 / в21 (покупні)', color: '#E3B06A', vals: sum(f1(RH, '', ['в11', 'в21'])) }],
+    lns: [{ name: 'запас власних готових роторів', color: VHEX['в22'], vals: last(i => RH.pools[i].ownR['4320'] + RH.pools[i].ownR['3115']) },
+      { name: 'запас покупних роторів (з гравійованими)', color: VHEX['в11'], vals: last(i => Math.max(0, RH.pools[i].pRraw['4320']) + RH.pools[i].pR['4320'] + Math.max(0, RH.pools[i].pRraw['3115']) + RH.pools[i].pR['3115']), dash: 1 }] };
+  const TT = totals(), TP = totals(R);
   let h = '<div class="split"><div>';
   h += '<div class="bar2"><span class="seg"><button data-g="week" aria-pressed="' + (by === 'week') + '">тижні</button><button data-g="month" aria-pressed="' + (by === 'month') + '">місяці</button></span>' +
-    '<span class="legend" style="margin:0">' + ser.map(s => '<span><i style="background:' + s.color + '"></i>' + esc(s.name) + '</span>').join('') + '</span></div>';
-  h += '<div class="card"><h3>Двигуни, запаковані (K2) — за версією</h3>' + bars(cats, ser, { label: 'Випуск двигунів' }) + '</div>';
-  h += '<div class="card" style="margin-top:12px"><h3>Власні статори й ротори 4320 — вироблено і без пари</h3>' +
-    lines(M.days.map(dshort), [
-      { name: 'готові власні статори 4320, що чекають збирання', color: '#534AB7', vals: pools.map(p => p.own['4320']), area: 1 },
-      { name: 'готові власні ротори 4320, що чекають збирання', color: '#0F6E56', vals: pools.map(p => p.ownR['4320']), area: 1 },
-      { name: 'гравійовані покупні ротори 4320 в запасі', color: '#C9790F', vals: pools.map(p => p.pR['4320']), dash: 1 }], { label: 'Запаси вузлів' }) +
-    '<div class="legend"><span><i style="background:#534AB7"></i>статори в2 чекають пари</span><span><i style="background:#0F6E56"></i>ротори в2 чекають пари</span><span><i style="background:#C9790F"></i>покупні ротори після F4п</span></div></div>';
-  h += '</div><aside class="side"><div class="card"><h3>За місяцями</h3>' + monthTable(keys) + '</div>' +
-    '<div class="card"><h3>Власні вузли</h3><p class="small muted" style="margin:-4px 0 6px">тис. шт</p><table><thead><tr><th></th>' + groupDays(M.days.map(() => 0), 'month').cats.map(c => '<th class="r">' + c + '</th>').join('') + '</tr></thead><tbody>' +
-    own.map(o => { const g = groupDays(R.own.map(x => x[o.k]), 'month'); return '<tr><td style="white-space:nowrap">' + ({ ST4320: 'Статори 4320', RT4320: 'Ротори 4320', ST3115: 'Статори 3115', RT3115: 'Ротори 3115' })[o.k] + '</td>' + g.vals.map(v => '<td class="r num">' + nf(v / 1000, v >= 10000 ? 0 : 1) + '</td>').join('') + '</tr>'; }).join('') +
-    '</tbody></table></div>' + leftoverCard() + '</aside></div>';
+    '<span class="small muted">Реальний сценарій: компоненти — залишок + в дорозі + замовлення з вкладки «Запаси» (прихід через ' + M.P.lt + ' днів). Наведіть на стовпець — подробиці.</span></div>';
+  h += '<div class="card"><h3>Двигуни — зібрано (F1) за версіями і недобір</h3>' + combo(G.cats, motor, [], [], { label: 'Двигуни' }) +
+    lg([['4320 в11', VHEX['в11']], ['4320 в22', VHEX['в22']], ['змішані в12 / в21', VHEX['в12']], ['3115 (світліше)', VHEX['в11'] + '77'], ['недобір через дефіцит', '', 'hatch']]) + '</div>';
+  h += '<div class="card" style="margin-top:12px"><h3>Статори — вироблено / прийшло (вгору) і пішло в збирання (вниз)</h3>' + combo(G.cats, st.pos, st.neg, st.lns, { label: 'Статори' }) +
+    lg([['власні вироблено', VHEX['в22']], ['покупні прийшли', VHEX['в11']], ['у збирання з власних', '#8E86D6'], ['у збирання з покупних', '#E3B06A'], ['запас власних', VHEX['в22'], 'line'], ['запас покупних', VHEX['в11'], 'line']]) +
+    '<p class="small muted" style="margin:2px 0 0">Червона точка на лінії — запас закінчився.</p></div>';
+  h += '<div class="card" style="margin-top:12px"><h3>Ротори — вироблено / прийшло (вгору) і пішло в збирання (вниз)</h3>' + combo(G.cats, rt.pos, rt.neg, rt.lns, { label: 'Ротори' }) +
+    lg([['власні вироблено', VHEX['в22']], ['покупні прийшли', VHEX['в11']], ['у збирання з власних', '#8E86D6'], ['у збирання з покупних', '#E3B06A'], ['запас власних', VHEX['в22'], 'line'], ['запас покупних', VHEX['в11'], 'line']]) + '</div>';
+  h += dipsTable(G, pot, real, why);
+  h += '</div><aside class="side"><div class="card"><h3>Підсумок</h3><table><tbody>' +
+    '<tr><td>Двигунів (реально)</td><td class="r num"><b>' + nk(TT.all) + '</b></td></tr><tr><td>Без дефіциту компонентів</td><td class="r num">' + nk(TP.all) + '</td></tr>' +
+    '<tr><td>Недобір</td><td class="r num" style="color:var(--bad)">' + nk(Math.max(0, TP.all - TT.all)) + '</td></tr></tbody></table></div>' +
+    '<div class="card"><h3>Двигуни за місяцями (запаковано, K2)</h3>' + monthTable(Object.keys(totalsKeys())) + '</div>' + leftoverCard() + '</aside></div>';
   $('#p-out').innerHTML = h;
   document.querySelectorAll('#p-out [data-g]').forEach(b => b.onclick = () => { UI.grp = b.dataset.g; rOut(); });
 }
+function totalsKeys() { const order = ['4320|в11', '4320|в22', '4320|в12', '4320|в21', '4320|НЗВ', '3115|в11', '3115|в22', '3115|в12', '3115|в21', '3115|НЗВ'], o = {};
+  RH.mt.forEach(x => Object.keys(x).forEach(k => o[k] = 1)); const r = {}; Object.keys(o).sort((a, b) => order.indexOf(a) - order.indexOf(b)).forEach(k => r[k] = 1); return r; }
+function dipsTable(G, pot, real, why) {
+  const rows = G.cats.map((c, i) => ({ c: c, gap: Math.max(0, pot[i] - real[i]), w: why[i] })).filter(r => r.gap > 0.01 * Math.max(1, ...pot) || r.w.top.length);
+  if (!rows.length) return '<div class="card" style="margin-top:12px"><h3>Просадки</h3><p class="muted">Немає — компонентів вистачає з урахуванням приходів.</p></div>';
+  return '<div class="card" style="margin-top:12px"><h3>Просадки й причини</h3><table><thead><tr><th>Період</th><th class="r">Недобір двигунів</th><th>Чого бракує (скільки штук не оброблено на кроках)</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td>' + esc(r.c) + '</td><td class="r num" style="color:var(--bad)">' + (r.gap ? nk(r.gap) : '') + '</td><td class="small">' + esc(r.w.top.join('; ')) + (r.w.idle.length ? '<div class="muted">' + esc(r.w.idle.join('; ')) + '</div>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
+}
 function monthTable(keys) {
-  const mc = groupDays(M.days.map(() => 0), 'month').cats;
+  const mc = groupDays(M.days.map(() => 0), 'month').cats; const RR = RH;
   const k1 = x => nf(x / 1000, x >= 10000 ? 0 : 1);
   let h = '<p class="small muted" style="margin:-4px 0 6px">тис. шт</p><table><thead><tr><th></th>' + mc.map(c => '<th class="r">' + c + '</th>').join('') + '<th class="r">разом</th></tr></thead><tbody>';
   const tot = new Array(mc.length).fill(0);
-  keys.forEach(k => { const g = groupDays(R.mt.map(o => o[k] || 0), 'month'); const [t, v] = k.split('|'); g.vals.forEach((x, i) => tot[i] += x);
+  keys.forEach(k => { const g = groupDays(RR.mt.map(o => o[k] || 0), 'month'); const [t, v] = k.split('|'); g.vals.forEach((x, i) => tot[i] += x);
     h += '<tr><td style="white-space:nowrap"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + VHEX[v] + '"></i> ' + t + ' ' + (v === 'НЗВ' ? 'з НЗВ' : v) + '</td>' + g.vals.map(x => '<td class="r num">' + k1(x) + '</td>').join('') + '<td class="r num"><b>' + k1(g.vals.reduce((a, b) => a + b, 0)) + '</b></td></tr>'; });
   return h + '<tr><td><b>Усього</b></td>' + tot.map(x => '<td class="r num"><b>' + k1(x) + '</b></td>').join('') + '<td class="r num"><b>' + k1(tot.reduce((a, b) => a + b, 0)) + '</b></td></tr></tbody></table>';
 }
 function leftoverCard() {
-  const p = R.final.pools, rows = [];
+  const p = RH.final.pools, rows = [];
   PE.TYPS.forEach(t => { [['own', 'власні статори'], ['ownR', 'власні ротори'], ['pR', 'покупні ротори після F4п'], ['base', 'бази з підшипниками']].forEach(k => { const v = p[k[0]][t]; if (v > 50) rows.push([t + ' · ' + k[1], v]); });
     if (t === '3115') { if (p.pST[t] > 50) rows.push(['3115 · покупні статори', p.pST[t]]); if (p.pRraw[t] > 50) rows.push(['3115 · покупні ротори', p.pRraw[t]]); } });
   return '<div class="card"><h3>Лишиться наприкінці горизонту</h3>' + (rows.length ? '<table><tbody>' + rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td class="r num">' + nk(r[1]) + '</td></tr>').join('') + '</tbody></table>' : '<p class="muted small">Нічого суттєвого.</p>') + '</div>';
@@ -825,7 +904,7 @@ function rBuy() {
     '</span><span class="small muted">У дорозі приходить вчасно (припущення). Замовлення — з терміном поставки, страховим запасом і циклом позиції.</span></div>';
   h += '<div class="tbl"><table><thead><tr><th>Позиція</th><th class="r">Є</th><th class="r">В дорозі</th><th class="r">Потреба</th><th>Вистачить до</th><th>Замовити до</th><th class="r">Замовити всього</th><th>Залишок</th></tr></thead><tbody>';
   rows.forEach(r => { const o = r.o, x = r.x, f1 = o.list[0];
-    const ro = o.runOut < 0 ? '<span class="chip ok">після ' + dshort(M.days[M.days.length - 1]) + '</span>' : '<span class="chip ' + (o.runOut < x.lt ? 'bad' : 'warn') + '">' + dfull(M.days[o.runOut]) + '</span>';
+    const ro = o.runOut < 0 ? '<span class="chip ok">після ' + dshort(M.days[M.days.length - 1]) + '</span>' : '<span class="chip ' + (o.runOut < o.a0 ? 'bad' : 'warn') + '">' + dfull(M.days[o.runOut]) + '</span>';
     const od = !x.re ? '<span class="chip">не дозамовляємо</span>' : f1 ? (f1.day === 0 && o.short >= 0 ? '<span class="chip bad">зараз · дефіцит з ' + dshort(M.days[o.short]) + '</span>' : '<span class="chip' + (f1.day <= 5 ? ' bad' : '') + '">' + dfull(M.days[f1.day]) + '</span>') : '—';
     h += '<tr class="row' + (UI.item === r.c ? ' sel' : '') + '" data-c="' + esc(r.c) + '"><td>' + esc(x.name) + (x.assumed ? ' <span class="chip warn">немає в обліку</span>' : '') + (x.unitBad ? ' <span class="chip warn">одиниця</span>' : '') +
       '<div class="small muted mono">' + esc(r.c) + '</div></td><td class="r num">' + nk(x.stock + x.itr) + '</td><td class="r num">' + (x.tr ? nk(x.tr) : '') + '</td><td class="r num">' + nk(o.tot) + ' ' + esc(x.unit) + '</td><td>' + ro + '</td><td>' + od +
@@ -849,17 +928,19 @@ function itemCard() {
   if (x.unitBad) h += '<p class="small" style="color:var(--warn)">Не враховано (одиниця не зводиться до «' + esc(x.unit) + '»): ' + esc(x.unitBad) + '</p>';
   h += '<h4>Політика замовлення</h4><div class="editor">' +
     '<label>Дозамовляти <select id="bRe"><option value="так"' + (x.re ? ' selected' : '') + '>так</option><option value="ні"' + (!x.re ? ' selected' : '') + '>ні — доробляємо на тому, що є</option></select></label>' +
-    '<label>Термін поставки, р.д. <input type="number" min="0" id="bLt" value="' + x.lt + '"></label><label>Страховий запас, р.д. <input type="number" min="0" id="bSs" value="' + x.ss + '"></label>' +
+    '<label>У реальному сценарії <select id="bAs"><option value="ні"' + (!x.assume ? ' selected' : '') + '>обмежує, поки не прийде</option><option value="так"' + (x.assume ? ' selected' : '') + '>вважати, що є (облік неповний)</option></select></label>' +
+    '<label>Термін поставки, календ. днів <input type="number" min="0" id="bLt" value="' + x.lt + '"></label><label>Страховий запас, р.д. <input type="number" min="0" id="bSs" value="' + x.ss + '"></label>' +
     '<label>Цикл замовлення, р.д. <input type="number" min="1" id="bCyc" value="' + x.cyc + '"></label><label>Кратність, ' + esc(x.unit) + ' <input type="number" min="1" id="bMult" value="' + x.mult + '"></label></div>';
   if (o.list.length) h += '<h4>Замовлення</h4><table><thead><tr><th>Замовити</th><th>Прихід</th><th class="r">Кількість</th></tr></thead><tbody>' +
     o.list.map(l => '<tr><td>' + dfull(M.days[l.day]) + '</td><td>' + dfull(M.days[l.arrive]) + '</td><td class="r num">' + nf(l.q) + '</td></tr>').join('') + '</tbody></table>';
-  if (o.short >= 0) h += '<p class="small" style="color:var(--bad)">Дефіцит з ' + dfull(M.days[o.short]) + ' — раніше, ніж може прийти нове замовлення (' + x.lt + ' р.д.).</p>';
+  if (o.short >= 0) h += '<p class="small" style="color:var(--bad)">Дефіцит з ' + dfull(M.days[o.short]) + ' — раніше, ніж може прийти нове замовлення (' + x.lt + ' днів).</p>';
   return h + '</div>';
 }
 function bindItem() {
   const c = UI.item; if (!O[c]) return; const b = () => S.buy[c] = S.buy[c] || { code: c, name: R.I[c].name };
   const on = (id, f, num) => { const e = $(id); if (e) e.onchange = () => { b()[f] = num ? Number(e.value) : e.value; change(); }; };
-  on('#bRe', 're'); on('#bLt', 'lt', 1); on('#bSs', 'ss', 1); on('#bCyc', 'cyc', 1); on('#bMult', 'mult', 1);
+  on('#bRe', 're'); on('#bLt', 'lt', 1);
+  const as = $('#bAs'); if (as) as.onchange = () => { const L = String(S.par.assume !== undefined ? S.par.assume : M.P.assume || '').split(/[\s,;]+/).filter(Boolean).filter(z => z !== c); if (as.value === 'так') L.push(c); S.par.assume = L.join(', '); change(); }; on('#bSs', 'ss', 1); on('#bCyc', 'cyc', 1); on('#bMult', 'mult', 1);
 }
 function calendarHtml() {
   const all = []; Object.keys(O).forEach(c => O[c].list.forEach(l => all.push({ c: c, l: l })));
@@ -884,7 +965,7 @@ function issues() {
   const ub = Object.keys(R.I).filter(c => R.I[c].unitBad);
   if (ub.length) add('warn', 'Дані запасів', 'Залишок в одиниці, що не зводиться до одиниці позиції — не враховано', ub.map(c => esc(R.I[c].name) + ' (' + esc(R.I[c].unit) + '): ' + esc(R.I[c].unitBad)));
   const sh = Object.keys(O).filter(c => O[c].short >= 0);
-  if (sh.length) add('bad', 'Закупівлі', 'Закінчиться раніше, ніж може прийти нове замовлення', sh.map(c => esc(R.I[c].name) + ' — з ' + dfull(M.days[O[c].short]) + ' (поставка ' + R.I[c].lt + ' р.д.)'));
+  if (sh.length) add('bad', 'Закупівлі', 'Закінчиться раніше, ніж може прийти нове замовлення — у реальному сценарії це просадки виробництва (вкладка «Випуск»)', sh.map(c => esc(R.I[c].name) + ' — з ' + dfull(M.days[O[c].short]) + ' (поставка ' + R.I[c].lt + ' днів)'));
   const stuck = R.stuck.filter(s => s.q > 200 && s.st === 0);
   if (stuck.length) add('bad', 'Лінії', 'НЗВ стоїть на кроці без станцій у плані', stuck.map(s => esc(s.key.replace(/\|/g, ' · ')) + ' — ' + nf(s.q) + ' шт'));
   const p = R.final.pools; if (p.own['4320'] > 1000) add('warn', 'Лінії', 'Власних статорів 4320 без пари наприкінці: ' + nk(p.own['4320']) + ' — роторів в2 менше. Варіанти: більше станцій роторів, нова лінія роторів або змішування в21 (Параметри)');
@@ -898,7 +979,6 @@ function issues() {
   if (fb.length) add('info', 'Станції', 'Норма 4320 не спостерігалась на цьому цеху — взято з іншого цеху / типорозміру', fb.map(x => esc(x.zone + ' · ' + x.step) + ': ' + nf(x.n['4320']) + ' (' + esc(x.nSrc['4320']) + ')'));
   const g326 = R.I['MAT-GLUE-326'];
   add('bad', 'Норми', 'Клей: у «Нормах» на S11.2, S13 і R3 — клей 326' + (g326 ? ', а у Вулику його ' + nf(g326.stock) + ' ' + esc(g326.unit) + ' на всіх локаціях' : '') + '. Надя 29.11 писала, що клей змінюється — яким клеєм клеять зараз, яка норма і на якому кроці? (REF_vyrobnychi-kroky, розд. 11, п. 1)');
-  add('warn', 'Норми', 'Ложемент і гофроящик 4320 на K2 — норм немає: пакування 4320 у потребу не входить');
   add('info', 'Норми', 'Провід для 4320 KV310 — той самий 0,425 (46,3 г)? Частка KV310 у плані — Параметри');
   add('info', 'Модель', 'Брак не враховано: статори й ротори з браку повертаються після переробки; печі (OV1–OV3) за замовчуванням не обмежують; термін поставки за замовчуванням ' + M.P.lt + ' р.д. — уточнити в Голощапова за позиціями');
   if (D.warn && D.warn.length) add('warn', 'Дані', 'Сервер повідомив', D.warn.map(esc));
@@ -926,6 +1006,7 @@ function rPar() {
     '<label>Кроків, які партія проходить за день ' + num('hops', P.hops) + '</label>' +
     '<label>Норма станції зі спостережень ' + sel('normPct', [['p90', 'P90 (добрі зміни)'], ['p75', 'P75'], ['p50', 'P50 (медіана)']], P.normPct) + '</label>' +
     '<label>НЗВ потоку, днів вузького місця, після якого не запускаємо нове ' + num('wipDays', P.wipDays) + '</label>' +
+    '<label>Кроки, що легко масштабуються (не обмежують) <input type="text" data-p="scalable" value="' + esc(P.scalable) + '" style="max-width:200px"></label>' +
     '<label>Неробочі дні (рррр-мм-дд, через кому) <input type="text" data-p="holidays" value="' + esc(P.holidays) + '" style="max-width:200px"></label></div>';
   h += '<div class="card"><h3>3115 → 4320</h3>' +
     '<label>3115 ' + sel('mode3115', [['first', 'доробити й запустити з наявних компонентів'], ['wip', 'лише доробити НЗВ і зібрати покупні'], ['4320first', '4320 першим, 3115 — у вільну потужність']], P.mode3115) + '</label>' +
@@ -941,10 +1022,12 @@ function rPar() {
     '<label>Змішування в12 / в21, коли пари однієї версії немає ' + sel('mix', [['ні', 'ні'], ['так', 'так']], P.mix) + '</label>' +
     '<p class="small muted">в11 — покупні статор і ротор; в22 — власні; в12 / в21 — змішані (перша цифра — статор).</p></div>';
   h += '<div class="card"><h3>Запаси й замовлення</h3>' +
-    '<label>Термін поставки за замовчуванням, р.д. ' + num('lt', P.lt) + '</label><label>Страховий запас, р.д. ' + num('ss', P.ss) + '</label>' +
+    '<label>Термін поставки за замовчуванням, календ. днів ' + num('lt', P.lt) + '</label><label>Страховий запас, р.д. ' + num('ss', P.ss) + '</label>' +
     '<label>Цикл замовлення, р.д. ' + num('cyc', P.cyc) + '</label><label>Кратність ' + num('mult', P.mult) + '</label>' +
     '<label>Враховувати «ймовірно» зіставлені товари в дорозі ' + sel('transitMaybe', [['так', 'так'], ['ні', 'ні']], P.transitMaybe) + '</label>' +
-    '<label>Рахувати запаси віртуальних локацій (ВЯ, РнД…) ' + sel('virt', [['ні', 'ні'], ['так', 'так']], P.virt) + '</label></div>';
+    '<label>Рахувати запаси віртуальних локацій (ВЯ, РнД…) ' + sel('virt', [['ні', 'ні'], ['так', 'так']], P.virt) + '</label>' +
+    '<label>Вважати наявними в реальному сценарії (коди) <input type="text" data-p="assume" value="' + esc(P.assume) + '" style="max-width:200px"></label>' +
+    '<label>Не враховувати позиції (коди) <input type="text" data-p="skip" value="' + esc(P.skip) + '" style="max-width:200px"></label></div>';
   h += '</div><p class="small muted" style="margin-top:14px">' + esc(PAGE_VERSION) + ' · сервер ' + esc(D.version) + '</p>';
   $('#p-par').innerHTML = h;
   document.querySelectorAll('#p-par [data-p]').forEach(el => el.onchange = () => { S.par[el.dataset.p] = el.value; change(); });
