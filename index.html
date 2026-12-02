@@ -779,7 +779,7 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v193 · 02.12.2026';   // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
+const PAGE_VERSION = 'index.html v194 · 02.12.2026';   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
 //   // v191   // v191 (30.11): Р-15 цех — дата інвентаризації з першого рядка, де вона є.
 //   // v190   // v190 (30.11): Р-15 — колонки локацій: склади → цехи → віртуальні.
 //   // v189   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
@@ -4822,7 +4822,7 @@ const ZCDIMS = {
   by: { l: 'Хто виправив / вніс', f: e => e.by, lab: v => zWN(v) },
   worker: { l: 'Працівник', f: e => e.w, lab: v => zWN(v) }
 };
-ZST.control = { F: zMkF('month', 'w'), sel: [], more: false, rw: '', rday: '', rv: 'type', unk: false, only2: false, open: {}, raw: {}, rawDB: null, D: ZCDIMS,
+ZST.control = { F: zMkF('month', 'w'), sel: [], more: false, rw: '', rg: '', rday: '', rv: 'wg', x9: {}, unk: false, only2: false, open: {}, raw: {}, rawDB: null, D: ZCDIMS,
   optsX: k => k === 'worker' ? (DB.form || []).map(x => x[1]) : [],   // v172: у фільтрі «Працівник» — і ті, хто є лише у звірці з формою Антона (без виправлень / скасувань)
   sortV: (k, vals) => vals.sort((a, b) => k === 't' ? ZEVT.indexOf(a) - ZEVT.indexOf(b) : String(ZCDIMS[k].lab(a)).localeCompare(String(ZCDIMS[k].lab(b)), 'uk')) };
 zLoadPer('control');
@@ -4842,8 +4842,8 @@ function r9() {
     zKpi('Внесено за працівника', fn(n('за працівника')), '', 'з них минулою датою: ' + k0.filter(e => e.retro).length, 'Тімлід записав крок або роботу без партії за іншого працівника. Ризик «перерозподілу виробітку» прийнято — тому видно, хто і скільки вносить.') +
     zKpi('Хто вносить найбільше', top ? fn(top[1]) : '—', '', top ? esc(zWN(top[0])) : '') + '</div>';
   // v68: Р-9_08 звірка за днями (працівник × день) → Р-9_07 деталі обраного дня й працівника — першими: це головне на час пілоту
-  h += zFold('r9day', 'Звірка МЛП ↔ форма Антона за днями', '', z9days(S), true);
-  h += zFold('r9form', 'Звірка МЛП ↔ форма Антона · деталі', S.rw || S.rday ? '' : '', z9form(S), !!(S.rw || S.rday));
+  h += zFold('r9day', 'Звірка Вулик ↔ форма Антона за кроками й днями', '', z9days(S), true);
+  h += zFold('r9form', 'Звірка Вулик ↔ форма Антона · деталі', '', z9form(S), !!(S.rw || S.rg || S.rday));
   // Р-9_03 у часі
   const cr = sb('chart'), cats = zBucketsIn(F, cr.map(e => e.d));
   const series = ZEVT.map((t, i) => ({ k: t, l: t, c: ZPAL[i], v: {} }));
@@ -4870,135 +4870,122 @@ function r9() {
     (jr.length > 30 ? '<button type="button" class="ic" style="margin-top:8px" onclick="zA(' + zAct(() => { S.more = !S.more; renderDash(); }) + ')">' + (S.more ? 'Згорнути' : 'Показати всі ' + jr.length) + '</button>' : '') : '<p class="muted">За період нічого не виправляли.</p>');
   return h;
 }
-/** v68: рядки звірки, складені за (день, працівник, вид роботи) — без типорозміру (рішення 24.10). МЛП — a, форма Антона — b (null — у формі немає) */
+/** v68: рядки звірки, складені за (день, працівник, крок) — без типорозміру (рішення 24.10). Вулик — a, форма Антона — b (null — у формі немає); o — порядок кроку.
+ *  v194 (рішення 02.12): звіряємо за кроками (Reports.gs v68): «SOP 9.2 …» у формі → S9.2; загальний рядок групи у формі — уся група того дня разом */
 function z9agg(S) {
   const ws = S.F.m.worker || [], R = {};
   (DB.form || []).forEach(x => { if (ws.length && ws.indexOf(x[1]) < 0) return;
-    const k = x[0] + '¦' + x[1] + '¦' + x[2], o = R[k] = R[k] || { d: x[0], w: x[1], g: x[2], a: 0, b: null };
+    const k = x[0] + '¦' + x[1] + '¦' + x[2], o = R[k] = R[k] || { d: x[0], w: x[1], g: x[2], a: 0, b: null, o: x[6] === undefined ? 900 : Number(x[6]) };
     o.a += Number(x[4]) || 0; if (x[5] !== null && x[5] !== undefined) o.b = (o.b || 0) + Number(x[5]); });
   return Object.keys(R).map(k => R[k]);
 }
-/** v103: знімок клітинки для позначки «Перевірено»: види робіт з сумами МЛП / форма — позначка діє, поки знімок той самий */
-function z9sig(parts) { return parts.slice().sort().join(';'); }
-/** v103: тип розбіжності клітинки за видами робіт: oM — є МЛП, немає форми; oF — немає МЛП, є форма; qd — є обидва, кількість відрізняється */
-function z9kind(c) { return { oM: c.oM > 0, oF: c.oF > 0, qd: c.qd > 0, any: c.oM + c.oF + c.qd > 0 }; }
-/** v103: остання позначка клітинки і чи вона ще дійсна (дані не змінилися після позначки) */
-function z9ack(w, d, sig) { const a = (DB.acks || {})[w + '¦' + d]; if (!a) return null; return Object.assign({ fresh: a.sig === sig }, a); }
-/** Р-9_08: працівники × дні від початку пілоту; клітинка — розбіжність (Σ |МЛП − форма| за видами робіт); натиснути — деталі в Р-9_07.
- *  v103 (рішення 11.11): режим «За типом» — світло-червона: є МЛП, немає форми; світло-оранжева: немає МЛП, є форма; оранжева рамка: є обидва, кількість відрізняється
- *  (будь-яка різниця). Зелена ✔ — тімлід / Антон / Василь / адміністратор перевірили клітинку («Перевірено, все ок» у деталях); дані змінилися після позначки — зелений пунктир. */
+/** v194: різниця завжди «форма Антона − Вулик», зі знаком */
+const z9sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fn(Math.abs(v));
+/** v194: клітинка звірки — суми й типи розбіжностей: oM — є Вулик, немає форми; oF — немає Вулика, є форма; qd — є обидва, кількість відрізняється */
+const z9cell = () => ({ a: 0, b: 0, hb: 0, oM: 0, oF: 0, qd: 0, abs: 0 });
+function z9add(c, r) { c.a += r.a; if (r.b !== null) { c.b += r.b; c.hb = 1; } c.abs += Math.abs((r.b || 0) - r.a);
+  if (r.a && r.b === null) c.oM++; else if (!r.a && r.b) c.oF++; else if (r.a && r.b !== null && r.a !== r.b) c.qd++; }
+const z9bad = c => c.oM + c.oF + c.qd > 0;
+/** Р-9_08 (v194, рішення Андрія 02.12): звірка Вулик ↔ форма Антона за кроками, від початку пілоту; дворівнева таблиця —
+ *  «Людина → крок» або «Крок → людина»; колонки — дні. Клітинка — різниця «форма − Вулик» зі знаком; колір — тип розбіжності:
+ *  світло-червона — є Вулик, немає форми; світло-оранжева — немає Вулика, є форма; оранжева рамка — є обидва, кількість відрізняється; ✓ — збігається.
+ *  Натиснути клітинку — деталі в Р-9_07. (Позначку «Перевірено, все ок» і коментар прибрано — ними не користувались.) */
 function z9days(S) {
   if (DB.formErr) return '<p class="err">' + esc(DB.formErr) + '</p>';
   if (!DB.form) return '<p class="muted">Звірку вимкнено (немає FORM_SS_ID у «Налаштування»).</p>';
   const rows = z9agg(S);
-  if (!rows.length) return '<p class="muted">У формі Антона й у МЛП немає записів, які можна зіставити.</p>';
+  if (!rows.length) return '<p class="muted">У формі Антона й у Вулику немає записів, які можна зіставити.</p>';
   const days = []; const has = new Set(rows.map(r => r.d));
   for (let x = DB.recFrom; x && x <= (DB.recTo || DB.today); x = zAdd(x, 1)) if (zDow(x) < 5 || has.has(x)) days.push(x);
-  const C = {}, W = {}, typ = S.rv === 'type';
-  rows.forEach(r => { const k = r.w + '¦' + r.d, c = C[k] = C[k] || { a: 0, b: 0, nb: 0, n: 0, abs: 0, oM: 0, oF: 0, qd: 0, sp: [] }; c.a += r.a; c.b += r.b || 0; c.n++; if (r.b === null) c.nb++; c.abs += Math.abs(r.a - (r.b || 0));
-    if (r.a && r.b === null) c.oM++; else if (!r.a && r.b) c.oF++; else if (r.a && r.b !== null && r.a !== r.b) c.qd++;
-    c.sp.push(r.g + '=' + r.a + '/' + (r.b === null ? '-' : r.b));
-    const w = W[r.w] = W[r.w] || { abs: 0, a: 0, b: 0, open: 0 }; w.abs += Math.abs(r.a - (r.b || 0)); w.a += r.a; w.b += r.b || 0; });
-  const N = { oM: 0, oF: 0, qd: 0, ok: 0, stale: 0, open: 0 };
-  Object.keys(C).forEach(k => { const c = C[k], i = k.indexOf('¦'), t = z9kind(c); c.sig = z9sig(c.sp); c.ack = z9ack(k.slice(0, i), k.slice(i + 1), c.sig);
-    if (!t.any) return; if (t.oM) N.oM++; if (t.oF) N.oF++; if (t.qd) N.qd++;
-    if (c.ack && c.ack.ok && c.ack.fresh) N.ok++; else { N.open++; W[k.slice(0, i)].open++; if (c.ack && c.ack.ok) N.stale++; } });
-  const pc = c => c.abs / Math.max(1, c.a, c.b) * 100, val = c => S.rv === 'pct' ? pc(c) : c.abs, fmtV = v => S.rv === 'pct' ? zF1p(v) + ' %' : fn(v);
-  const ws = Object.keys(W).filter(w => !S.unk || W[w].open).sort((x, y) => W[y].abs - W[x].abs || zWN(x).localeCompare(zWN(y), 'uk'));
-  let mx = 1; Object.keys(C).forEach(k => { mx = Math.max(mx, val(C[k])); });
-  const pick = (w, d) => zAct(() => { S.rw = w; S.rday = d; zOpen('r9form'); renderDash(); });
-  let t = '<div class="zfs' + zFsOn('r9day') + '" id="zfs_r9day"><div class="zctl"><span>Показати:</span>' + zChips(S.rv, [['type', 'За типом'], ['abs', 'Розбіжність, шт'], ['pct', 'Розбіжність, %']], v => { S.rv = v; renderDash(); }) +
-    '<label class="zck"><input type="checkbox"' + (S.unk ? ' checked' : '') + ' onchange="zA(' + zAct(v => { S.unk = v; renderDash(); }) + ',this.checked)"> тільки з неперевіреними розбіжностями</label>' + zFsBtn('r9day') + '</div>' +
-    '<div class="zkpis" style="margin:8px 0">' + zKpi('Не перевірено', fn(N.open), '', N.stale ? 'з них ' + fn(N.stale) + ' — дані змінилися після позначки' : 'клітинок з розбіжністю', '', N.open ? 'kbad' : 'kgood') +
-    zKpi('Перевірено, все ок', fn(N.ok), '', '', '', 'kgood') + zKpi('Кількість відрізняється', fn(N.qd), '', 'є і МЛП, і форма') +
-    zKpi('Є МЛП, немає форми', fn(N.oM), '') + zKpi('Немає МЛП, є форма', fn(N.oF), '') + '</div>' +
-    '<div class="tw zmaxh"><table class="t zdt"><tr><th style="text-align:left">Працівник</th>' +
-    days.map(d => '<th class="c" onclick="zA(' + pick('', d) + ')" title="Усі працівники за цей день">' + ZDOWN[zDow(d)] + '<br>' + zDm(d) + '</th>').join('') + '<th>Разом</th></tr>';
-  ws.forEach(w => {
-    t += '<tr><td style="white-space:nowrap"><a class="lnk" href="javascript:void 0" onclick="zA(' + pick(w, '') + ')">' + esc(zWN(w)) + '</a>' + (w.indexOf('e:') === 0 ? ' <span class="pill warn" style="margin:0">немає в МЛП</span>' : zEye(w)) + '</td>' +
-      days.map(d => { const c = C[w + '¦' + d], sel = S.rw === w && S.rday === d ? ' on' : ''; if (!c) return '<td class="c muted' + sel + '" onclick="zA(' + pick(w, d) + ')">·</td>';
-        const v = val(c), k = z9kind(c), a = c.ack, okA = a && a.ok && a.fresh, staleA = a && a.ok && !a.fresh;
-        const tip = 'МЛП ' + fn(c.a) + ' · форма ' + (c.nb === c.n ? 'немає' : fn(c.b)) + ' · різниця ' + (c.a - c.b > 0 ? '+' : '') + fn(c.a - c.b) +
-          (k.qd ? ' · кількість відрізняється' : '') + (k.oM ? ' · є МЛП, немає форми' : '') + (k.oF ? ' · немає МЛП, є форма' : '') +
-          (a ? ' · ' + (a.ok ? (a.fresh ? '✔ перевірено' : '✔ перевірено, але дані змінилися') : '💬') + ' — ' + a.by + ', ' + a.at + (a.c ? ': ' + a.c : '') : '');
-        let cls = 'c' + sel, st = '';
-        if (okA) { cls += ' tok'; }
-        else if (typ) { if (k.oM) cls += ' tM'; else if (k.oF) cls += ' tF'; else if (!k.any) cls += ' tG'; if (k.qd) cls += ' tQ'; }
-        else { if (c.nb === c.n) cls += ' nf'; st = v ? ' style="background:rgba(179,38,30,' + (0.06 + v / mx * 0.5).toFixed(3) + ')"' : ' style="background:rgba(23,100,61,.10)"'; }
-        if (staleA) cls += ' tS';
-        const txt = okA ? '✔' : (k.any || v ? fmtV(typ ? c.abs : v) : '✓') + (a && !a.ok && a.c ? '<sup>💬</sup>' : '') + (staleA ? '<sup>✔?</sup>' : '');
-        return '<td class="' + cls + '" data-ztip="1" data-tip="' + esc(tip) + '"' + st + ' onclick="zA(' + pick(w, d) + ')">' + txt + '</td>'; }).join('') +
-      '<td class="r"><b>' + fmtV(S.rv === 'pct' ? W[w].abs / Math.max(1, W[w].a, W[w].b) * 100 : W[w].abs) + '</b></td></tr>';
+  const byW = S.rv !== 'gw', k1 = r => byW ? r.w : r.g, k2 = r => byW ? r.g : r.w;
+  const T = {}, N = { rows: rows.length, bad: 0, oM: 0, oF: 0, qd: 0 };
+  rows.forEach(r => {
+    const x = T[k1(r)] = T[k1(r)] || { c: {}, k: {}, t: z9cell(), o: 9999, nb: 0 }, y = x.k[k2(r)] = x.k[k2(r)] || { c: {}, t: z9cell(), o: r.o, nb: 0 };
+    x.o = Math.min(x.o, r.o); y.o = Math.min(y.o, r.o);
+    x.c[r.d] = x.c[r.d] || z9cell(); y.c[r.d] = y.c[r.d] || z9cell();
+    [x.c[r.d], x.t, y.c[r.d], y.t].forEach(c => z9add(c, r));
+    const one = z9cell(); z9add(one, r); if (z9bad(one)) { N.bad++; x.nb++; y.nb++; if (one.oM) N.oM++; if (one.oF) N.oF++; if (one.qd) N.qd++; } });
+  const nm = k => byW ? zWN(k) : k, nm2 = k => byW ? k : zWN(k);
+  const srt = (o, step) => (p, q) => step ? o[p].o - o[q].o || p.localeCompare(q, 'uk') : o[q].t.abs - o[p].t.abs || zWN(p).localeCompare(zWN(q), 'uk');
+  const L1 = Object.keys(T).filter(k => !S.unk || T[k].nb).sort(srt(T, !byW));
+  const ex = S.x9 = S.x9 || {}, ek = k => S.rv + '¦' + k;
+  const pick = (w, g, d) => zAct(() => { S.rw = w; S.rg = g; S.rday = d; zOpen('r9form'); renderDash(); });
+  const td = (c, w, g, d) => {
+    const sel = S.rw === w && S.rg === g && S.rday === d ? ' on' : '';
+    if (!c) return '<td class="c muted' + sel + '" onclick="zA(' + pick(w, g, d) + ')">·</td>';
+    const bad = z9bad(c), dv = c.b - c.a;
+    let cls = 'c' + sel; if (c.oM) cls += ' tM'; else if (c.oF) cls += ' tF'; else if (!bad) cls += ' tG'; if (c.qd) cls += ' tQ';
+    const tip = 'Вулик ' + fn(c.a) + ' · форма ' + (c.hb ? fn(c.b) : 'немає') + ' · форма − Вулик = ' + z9sg(dv) +
+      (c.qd ? ' · кількість відрізняється' : '') + (c.oM ? ' · є у Вулику, немає у формі' : '') + (c.oF ? ' · немає у Вулику, є у формі' : '');
+    return '<td class="' + cls + '" data-ztip="1" data-tip="' + esc(tip) + '" onclick="zA(' + pick(w, g, d) + ')">' + (bad ? z9sg(dv) : '✓') + '</td>'; };
+  const tot = c => '<td class="r"><b>' + (z9bad(c) ? z9sg(c.b - c.a) : '✓') + '</b></td>';
+  const allOn = L1.length && L1.every(k => ex[ek(k)]);
+  let t = '<div class="zfs' + zFsOn('r9day') + '" id="zfs_r9day"><div class="zctl"><span>Показати:</span>' +
+    zChips(byW ? 'wg' : 'gw', [['wg', 'Людина → крок'], ['gw', 'Крок → людина']], v => { S.rv = v; renderDash(); }) +
+    '<button type="button" class="ic" onclick="zA(' + zAct(() => { L1.forEach(k => { if (allOn) delete ex[ek(k)]; else ex[ek(k)] = 1; }); renderDash(); }) + ')">' + (allOn ? '− Згорнути все' : '+ Розгорнути все') + '</button>' +
+    '<label class="zck"><input type="checkbox"' + (S.unk ? ' checked' : '') + ' onchange="zA(' + zAct(v => { S.unk = v; renderDash(); }) + ',this.checked)"> тільки з розбіжностями</label>' + zFsBtn('r9day') + '</div>' +
+    '<div class="zkpis" style="margin:8px 0">' + zKpi('Розбіжностей', fn(N.bad), '', 'з ' + fn(N.rows) + ' рядків «людина × крок × день»', '', N.bad ? 'kbad' : 'kgood') +
+    zKpi('Кількість відрізняється', fn(N.qd), '', 'є і Вулик, і форма') + zKpi('Є у Вулику, немає у формі', fn(N.oM), '') + zKpi('Немає у Вулику, є у формі', fn(N.oF), '') + '</div>' +
+    '<div class="tw zmaxh"><table class="t zdt"><tr><th style="text-align:left">' + (byW ? 'Працівник → крок' : 'Крок → працівник') + '</th>' +
+    days.map(d => '<th class="c" onclick="zA(' + pick('', '', d) + ')" title="Усі за цей день">' + ZDOWN[zDow(d)] + '<br>' + zDm(d) + '</th>').join('') + '<th>Разом</th></tr>';
+  L1.forEach(k => {
+    const x = T[k], on = !!ex[ek(k)], w1 = byW ? k : '', g1 = byW ? '' : k;
+    const tog = zAct(() => { if (ex[ek(k)]) delete ex[ek(k)]; else ex[ek(k)] = 1; renderDash(); });
+    t += '<tr class="sub"><td style="white-space:nowrap"><span style="cursor:pointer;display:inline-block;width:16px" onclick="zA(' + tog + ')">' + (on ? '▾' : '▸') + '</span>' +
+      '<a class="lnk" href="javascript:void 0" onclick="zA(' + pick(w1, g1, '') + ')"><b>' + esc(nm(k)) + '</b></a>' +
+      (byW ? (k.indexOf('e:') === 0 ? ' <span class="pill warn" style="margin:0">немає у Вулику</span>' : zEye(k)) : '') + '</td>' +
+      days.map(d => td(x.c[d], w1, g1, d)).join('') + tot(x.t) + '</tr>';
+    if (!on) return;
+    Object.keys(x.k).filter(j => !S.unk || x.k[j].nb).sort(srt(x.k, byW)).forEach(j => {
+      const y = x.k[j], w2 = byW ? k : j, g2 = byW ? j : k;
+      t += '<tr><td style="white-space:nowrap;padding-left:26px"><a class="lnk" href="javascript:void 0" onclick="zA(' + pick(w2, g2, '') + ')">' + esc(nm2(j)) + '</a>' +
+        (!byW && j.indexOf('e:') === 0 ? ' <span class="pill warn" style="margin:0">немає у Вулику</span>' : '') + '</td>' +
+        days.map(d => td(y.c[d], w2, g2, d)).join('') + tot(y.t) + '</tr>';
+    });
   });
-  if (!ws.length) t += '<tr><td colspan="' + (days.length + 2) + '" class="muted">Усі розбіжності перевірено.</td></tr>';
-  t += '</table></div>' + (typ ? '<div class="zcleg" style="margin-top:6px"><span><i class="zlg tQ"></i>є і МЛП, і форма — кількість відрізняється</span><span><i class="zlg tM"></i>є МЛП, немає форми</span>' +
-    '<span><i class="zlg tF"></i>немає МЛП, є форма</span><span><i class="zlg tok"></i>✔ перевірено, все ок</span><span><i class="zlg tS"></i>перевірено, але дані змінилися — перевірити знову</span></div>' : '') +
-    '<p class="muted" style="margin:6px 0 0">З початку пілоту (' + zDmy(DB.recFrom) + '), період звіту тут не діє. Клітинка — розбіжність за день: сума |МЛП − форма| за всіма видами робіт' +
-    (S.rv === 'pct' ? ' ÷ більше з двох' : ', шт') + '; розбіжність — будь-яка різниця; ✓ — збігається' + (typ ? '' : '; жовта рамка — у формі Антона цього дня нічого') +
-    '. Натисніть клітинку — деталі нижче (за видами робіт): там коментар і позначка «Перевірено, все ок». Ім\'я — усі дні людини, дату — усі люди за день.</p></div>';
+  if (!L1.length) t += '<tr><td colspan="' + (days.length + 2) + '" class="muted">Розбіжностей немає.</td></tr>';
+  t += '</table></div><div class="zcleg" style="margin-top:6px"><span><i class="zlg tQ"></i>є і Вулик, і форма — кількість відрізняється</span><span><i class="zlg tM"></i>є у Вулику, немає у формі</span>' +
+    '<span><i class="zlg tF"></i>немає у Вулику, є у формі</span><span><i class="zlg" style="background:rgba(23,100,61,.10)"></i>✓ збігається</span></div>' +
+    '<p class="muted" style="margin:6px 0 0">З початку пілоту (' + zDmy(DB.recFrom) + '), період звіту тут не діє. Число в клітинці — <b>форма Антона − Вулик</b>, шт: «+» — у формі більше, «−» — у Вулику більше. ' +
+    'Рядок верхнього рівня — сума рядків під ним (різниці різних знаків можуть погасити одна одну — колір усе одно покаже розбіжність). ▸ — розгорнути. Натисніть клітинку — деталі нижче.</p></div>';
   return t;
 }
-/** Р-9_07: деталі звірки — обраний у Р-9_08 день і / або працівник (інакше — увесь пілот), за видами робіт; «Форма» — форма Антона, «МЛП» — записи в МЛП */
+/** Р-9_07: деталі звірки — обрані в Р-9_08 працівник / крок / день (інакше — увесь пілот), за кроками; «Форма» — форма Антона, «Вулик» — записи у Вулику.
+ *  v194: різниця = форма − Вулик (зі знаком), % — від Вулика; рядки — за працівником і порядком кроків */
 function z9form(S) {
   if (DB.formErr) return '<p class="err">' + esc(DB.formErr) + '</p>';
   if (!DB.form) return '<p class="muted">Звірку вимкнено (немає FORM_SS_ID у «Налаштування»).</p>';
   const R = {};
-  z9agg(S).filter(r => (!S.rw || r.w === S.rw) && (!S.rday || r.d === S.rday)).forEach(r => {
-    const k = r.w + '¦' + r.g, o = R[k] = R[k] || { w: r.w, g: r.g, a: 0, b: null }; o.a += r.a; if (r.b !== null) o.b = (o.b || 0) + r.b; });
-  const rows = Object.keys(R).map(k => { const x = R[k], dd = (x.b || 0) - x.a, p = x.a ? Math.abs(dd) / x.a * 100 : 100;
-    return { w: x.w, g: x.g, a: x.a, b: x.b, d: x.a - (x.b || 0), p: p, bad: x.b === null || !x.a || x.a !== x.b }; }).sort((x, y) => y.p - x.p || y.a - x.a);   // v103: розбіжність — будь-яка різниця (рішення 11.11; було > 2 %)
+  z9agg(S).filter(r => (!S.rw || r.w === S.rw) && (!S.rg || r.g === S.rg) && (!S.rday || r.d === S.rday)).forEach(r => {
+    const k = r.w + '¦' + r.g, o = R[k] = R[k] || { w: r.w, g: r.g, a: 0, b: null, o: r.o }; o.a += r.a; if (r.b !== null) o.b = (o.b || 0) + r.b; });
+  const rows = Object.keys(R).map(k => { const x = R[k], d = (x.b || 0) - x.a;
+    return { w: x.w, g: x.g, a: x.a, b: x.b, o: x.o, d: d, p: x.a ? d / x.a * 100 : null, bad: x.b === null || !x.a || x.a !== x.b }; })
+    .sort((x, y) => zWN(x.w).localeCompare(zWN(y.w), 'uk') || x.o - y.o || x.g.localeCompare(y.g, 'uk'));
   const vis = S.only2 ? rows.filter(x => x.bad) : rows;
   const nMissF = rows.filter(x => x.b === null).length, nMissZ = rows.filter(x => !x.a).length, nBad = rows.filter(x => x.bad).length;
-  const selT = (S.rw ? zWN(S.rw) : 'усі працівники') + ' · ' + (S.rday ? ZDOWN[zDow(S.rday)] + ' ' + zDmy(S.rday) : 'увесь пілот з ' + zDmy(DB.recFrom || DB.from));
-  let h = '<div class="zctl"><span class="zchip sel">◎ ' + esc(selT) + (S.rw || S.rday ? '<button type="button" onclick="zA(' + zAct(() => { S.rw = ''; S.rday = ''; renderDash(); }) + ')">✕</button>' : '') + '</span>' +
+  const selT = (S.rw ? zWN(S.rw) : 'усі працівники') + (S.rg ? ' · ' + S.rg : '') + ' · ' + (S.rday ? ZDOWN[zDow(S.rday)] + ' ' + zDmy(S.rday) : 'увесь пілот з ' + zDmy(DB.recFrom || DB.from));
+  let h = '<div class="zctl"><span class="zchip sel">◎ ' + esc(selT) + (S.rw || S.rg || S.rday ? '<button type="button" onclick="zA(' + zAct(() => { S.rw = ''; S.rg = ''; S.rday = ''; renderDash(); }) + ')">✕</button>' : '') + '</span>' +
     '<label class="zck"><input type="checkbox"' + (S.only2 ? ' checked' : '') + ' onchange="zA(' + zAct(v => { S.only2 = v; renderDash(); }) + ',this.checked)"> тільки розбіжності</label></div>' +
-    '<div class="zkpis" style="margin:10px 0">' + zKpi('Рядків', fn(rows.length), '') + zKpi('Збігаються', fn(rows.length - nBad), '', zPc(rows.length - nBad, rows.length), '', 'kgood') + zKpi('Кількість відрізняється', fn(nBad - nMissF - nMissZ), '', 'є і МЛП, і форма', '', nBad - nMissF - nMissZ ? 'kbad' : '') +
-    zKpi('Немає у формі', fn(nMissF), '', 'записано тільки в МЛП') + zKpi('Немає в МЛП', fn(nMissZ), '', 'тільки у формі Антона') + '</div>';
-  if (S.rw && S.rday) h += z9ackBox(S);   // v103: коментар і «Перевірено, все ок» — для однієї клітинки «працівник × день»
+    '<div class="zkpis" style="margin:10px 0">' + zKpi('Рядків', fn(rows.length), '') + zKpi('Збігаються', fn(rows.length - nBad), '', zPc(rows.length - nBad, rows.length), '', 'kgood') + zKpi('Кількість відрізняється', fn(nBad - nMissF - nMissZ), '', 'є і Вулик, і форма', '', nBad - nMissF - nMissZ ? 'kbad' : '') +
+    zKpi('Немає у формі', fn(nMissF), '', 'записано тільки у Вулику') + zKpi('Немає у Вулику', fn(nMissZ), '', 'тільки у формі Антона') + '</div>';
   if (S.rawDB !== DB) { S.rawDB = DB; S.raw = {}; }   // v97: нові дані звіту — дослівні рядки завантажимо заново
   const tog = (w, g) => zAct(() => { const k = w + '¦' + g; if (S.open[k]) delete S.open[k]; else { S.open[k] = 1; z9raw(S, w); } renderDash(); });
-  const out = S.rw ? [{ w: S.rw, g: '', out: 1 }] : [];   // v97: поза звіркою — тільки для обраного працівника
-  h += vis.length || out.length ? '<div class="tw" style="max-height:720px"><table class="t"><tr><th>Працівник</th><th>Вид роботи у формі → кроки МЛП</th><th class="r">МЛП</th><th class="r">Форма Антона</th><th class="r">Різниця</th><th class="r">%</th></tr>' +
+  const out = S.rw && !S.rg ? [{ w: S.rw, g: '', out: 1 }] : [];   // v97: поза звіркою — тільки для обраного працівника
+  h += vis.length || out.length ? '<div class="tw" style="max-height:720px"><table class="t"><tr><th>Працівник</th><th>Крок (вид роботи у формі)</th><th class="r">Вулик</th><th class="r">Форма Антона</th><th class="r">Форма − Вулик</th><th class="r">%</th></tr>' +
     vis.map(x => { const on = S.open[x.w + '¦' + x.g];
-      return '<tr style="cursor:pointer" onclick="zA(' + tog(x.w, x.g) + ')"><td>' + (on ? '▾ ' : '▸ ') + esc(zWN(x.w)) + (x.w.indexOf('e:') === 0 ? ' <span class="pill warn" style="margin:0">немає в МЛП</span>' : zEye(x.w)) + '</td><td>' + esc(x.g) + '</td><td class="r">' + (x.a ? fn(x.a) : '<span class="pill warn" style="margin:0">немає</span>') + '</td><td class="r">' + (x.b === null ? '<span class="pill warn" style="margin:0">немає</span>' : fn(x.b)) + '</td>' +
-      '<td class="r">' + (x.d > 0 ? '+' : '') + fn(x.d) + '</td><td class="r">' + (x.bad ? '<span class="pill bad" style="margin:0">' + (x.a && x.b !== null ? zF1p(x.p) + ' %' : '—') + '</span>' : zF1p(x.p) + ' %') + '</td></tr>' +
+      return '<tr style="cursor:pointer" onclick="zA(' + tog(x.w, x.g) + ')"><td>' + (on ? '▾ ' : '▸ ') + esc(zWN(x.w)) + (x.w.indexOf('e:') === 0 ? ' <span class="pill warn" style="margin:0">немає у Вулику</span>' : zEye(x.w)) + '</td><td>' + esc(x.g) + '</td><td class="r">' + (x.a ? fn(x.a) : '<span class="pill warn" style="margin:0">немає</span>') + '</td><td class="r">' + (x.b === null ? '<span class="pill warn" style="margin:0">немає</span>' : fn(x.b)) + '</td>' +
+      '<td class="r">' + (x.bad ? '<b>' + z9sg(x.d) + '</b>' : '0') + '</td><td class="r">' + (x.bad ? '<span class="pill bad" style="margin:0">' + (x.a && x.b !== null ? (x.p > 0 ? '+' : '−') + zF1p(Math.abs(x.p)) + ' %' : '—') + '</span>' : '✓') + '</td></tr>' +
       (on ? '<tr><td colspan="6" style="background:var(--bg2,rgba(127,127,127,.06));padding:8px 10px">' + z9rawBox(S, x.w, x.g, x) + '</td></tr>' : ''); }).join('') +
     out.map(x => { const on = S.open[x.w + '¦'];
-      return '<tr style="cursor:pointer" onclick="zA(' + tog(x.w, '') + ')"><td>' + (on ? '▾ ' : '▸ ') + esc(zWN(x.w)) + '</td><td colspan="5"><i>Поза звіркою</i> <span class="muted">— рядки форми з незіставленим видом роботи або нерозпізнаною кількістю, кроки МЛП без відповідності у формі, робота без партії</span></td></tr>' +
+      return '<tr style="cursor:pointer" onclick="zA(' + tog(x.w, '') + ')"><td>' + (on ? '▾ ' : '▸ ') + esc(zWN(x.w)) + '</td><td colspan="5"><i>Поза звіркою</i> <span class="muted">— рядки форми з незіставленим видом роботи або нерозпізнаною кількістю, кроки Вулика без відповідності у формі, робота без партії</span></td></tr>' +
       (on ? '<tr><td colspan="6" style="background:var(--bg2,rgba(127,127,127,.06));padding:8px 10px">' + z9rawBox(S, x.w, '', null) + '</td></tr>' : ''); }).join('') + '</table></div>' +
-    '<p class="muted" style="margin:6px 0 0">▸ Натисніть рядок — дослівно, як людина заповнила форму Антона, і її записи в МЛП (як у «Мій виробіток»).</p>' : '<p class="muted">Розбіжностей немає.</p>';
-  h += '<p class="muted" style="margin:8px 0 0">Звіряємо записи в МЛП з вечірньою формою Антона, поки працівники заповнюють обидві. Різниця = МЛП − форма. Контрольні кроки — перевірені (успішні + брак). Розбіжність — будь-яка різниця: розібрати, а якщо все гаразд — позначка «Перевірено, все ок» (оберіть клітинку «працівник × день» у таблиці вище). Працівника форми знаходимо за e-mail, інакше — за ім\'ям і прізвищем.</p>';
+    '<p class="muted" style="margin:6px 0 0">▸ Натисніть рядок — дослівно, як людина заповнила форму Антона, і її записи у Вулику (як у «Мій виробіток»).</p>' : '<p class="muted">Розбіжностей немає.</p>';
+  h += '<p class="muted" style="margin:8px 0 0">Звіряємо записи у Вулику з вечірньою формою Антона за кроками, поки працівники заповнюють обидві. Різниця = форма Антона − Вулик: «+» — у формі більше, «−» — у Вулику більше; % — від Вулика. ' +
+    'Якщо у формі вказано підкрок («SOP 9.2 …») — звіряємо з цим кроком; якщо загальний рядок («SOP 9 …») — з усією групою того дня. Контрольні кроки — перевірені (успішні + брак). Працівника форми знаходимо за e-mail, інакше — за ім\'ям і прізвищем.</p>';
   if ((DB.formUnknown || []).length) h += '<p class="muted" style="margin:8px 0 0">Види робіт з форми, не зіставлені з кроками (додати в «Відповідність форми» в MLP_Підсумки): ' + DB.formUnknown.map(x => esc(x[0]) + ' (' + x[1] + ')').join(', ') + '.</p>';
   return h;
 }
 
-/** v103: блок «Перевірено, все ок» і коментар для клітинки S.rw × S.rday (Р-9_08). Позначка — у «Звірка_Перевірки» (запит reconAck, Reports.gs v41);
- *  разом з нею зберігаємо знімок сум за видами робіт — якщо потім записи МЛП чи форма зміняться, клітинка покаже «дані змінилися». */
-function z9ackBox(S) {
-  const rs = z9agg(S).filter(r => r.w === S.rw && r.d === S.rday); if (!rs.length) return '';
-  const k = S.rw + '¦' + S.rday, sig = z9sig(rs.map(r => r.g + '=' + r.a + '/' + (r.b === null ? '-' : r.b))), a = z9ack(S.rw, S.rday, sig);
-  const sa = rs.reduce((x, r) => x + r.a, 0), sb = rs.some(r => r.b !== null) ? rs.reduce((x, r) => x + (r.b || 0), 0) : null;
-  const diff = rs.some(r => r.b === null || !r.a || r.a !== r.b);
-  S.ackDraft = S.ackDraft || {}; const dr = S.ackDraft[k] || { c: a ? a.c : '', ok: !!(a && a.ok && a.fresh) };
-  const can = !!(DB.perms && DB.perms.dashControl);
-  let st = '';
-  if (a && a.ok && a.fresh) st = '<b style="color:#17643D">✔ Перевірено, все ок</b> — ' + esc(a.by) + ', ' + esc(a.at);
-  else if (a && a.ok) st = '<b style="color:#B85C00">⚠ Перевірено ' + esc(a.at) + ' (' + esc(a.by) + '), але потім дані змінилися</b> — було МЛП ' + fn(a.a) + ' · форма ' + (a.b === null ? 'немає' : fn(a.b)) + ', зараз МЛП ' + fn(sa) + ' · форма ' + (sb === null ? 'немає' : fn(sb)) + '. Перевірте знову.';
-  else if (a) st = '💬 Коментар — ' + esc(a.by) + ', ' + esc(a.at) + ' · ще не позначено «перевірено»';
-  else st = diff ? '<b>Не перевірено</b>' : 'Розбіжностей немає';
-  const set = (f, v) => { const d = S.ackDraft[k] = S.ackDraft[k] || { c: dr.c, ok: dr.ok }; d[f] = v; };
-  const save = zAct(() => {
-    const d = S.ackDraft[k] || dr, btn = document.getElementById('zackSave'); if (btn) { btn.disabled = true; btn.textContent = 'Зберігаю…'; }
-    post('reconAck', { code: CODE, w: S.rw, day: S.rday, ok: !!d.ok, c: d.c || '', a: sa, b: sb, sig: sig })
-      .then(r => { DB.acks = DB.acks || {}; DB.acks[k] = r.ack; delete S.ackDraft[k]; toast(r.msg); renderDash(); })
-      .catch(e => { if (btn) { btn.disabled = false; btn.textContent = 'Зберегти'; } toast(e.message, true); });
-  });
-  return '<div class="zack' + (a && a.ok ? (a.fresh ? ' ok' : ' st') : '') + '"><div>' + st + '</div>' + (a && a.c && !can ? '<div style="margin-top:4px">«' + esc(a.c) + '»</div>' : '') +
-    (can ? '<textarea placeholder="Коментар: що з\'ясували (необов\'язково, якщо ставите позначку)" oninput="zA(' + zAct(v => set('c', v)) + ',this.value)">' + esc(dr.c) + '</textarea>' +
-      '<div class="zctl" style="margin:0"><label class="zck"><input type="checkbox"' + (dr.ok ? ' checked' : '') + ' onchange="zA(' + zAct(v => set('ok', v)) + ',this.checked)"> <b>Перевірено, все ок</b></label>' +
-      '<button type="button" class="ic" style="background:#1F7A4D;color:#fff;font-weight:700;padding:8px 16px;margin:0" id="zackSave" onclick="zA(' + save + ')">Зберегти</button></div>' +
-      '<p class="muted" style="margin:6px 0 0">Записи МЛП і форма Антона не змінюються. Зелена ✔ означає: розбіжність розібрано, проблеми немає, — навіть якщо цифри різні.</p>' : '') + '</div>';
-}
 /** v97: дослівні рядки працівника w за обраний день (або весь пілот) — окремий запит apiDash d=control&raw=1 (Reports.gs v38), кеш до наступного завантаження звіту */
 function z9raw(S, w) {
   const k = w + '¦' + (S.rday || ''); if (S.raw[k]) return;
@@ -5023,13 +5010,13 @@ function z9rawBox(S, w, g, x) {
     F.map(r => '<tr><td style="white-space:nowrap">' + esc(r.ts) + '</td><td style="white-space:nowrap">' + esc(r.dd) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.typ) + '</td><td>' + esc(r.txt) + '</td><td><b>' + esc(r.qt) + '</b></td>' +
       xh.map((hh, i) => xOn[i] ? '<td>' + esc((r.x || [])[i] || '') + '</td>' : '').join('') + '<td class="r">' + (g ? fn(r.q) : '<span class="pill warn" style="margin:0">' + esc(r.why) + '</span>') + '</td><td class="r muted">' + r.row + '</td></tr>').join('') + '</table></div>'
     : '<p class="muted" style="margin:0 0 6px">' + (g ? 'У формі за ' + (many ? 'пілот' : 'цей день') + ' такого виду роботи немає.' : 'Немає.') + '</p>';
-  h += '<div style="font-weight:600;margin:10px 0 4px">МЛП — записи (як у «Мій виробіток») <span class="muted" style="font-weight:400">· ' + Z.length + ' зап.' + (g ? ' · враховано ' + fn(sZ) + (mx ? ' — у звірці найбільше з кроків за день' : '') + (x && !mx && x.a !== sZ ? ' (у звірці ' + fn(x.a) + ')' : '') : '') + '</span></div>';
+  h += '<div style="font-weight:600;margin:10px 0 4px">Вулик — записи (як у «Мій виробіток») <span class="muted" style="font-weight:400">· ' + Z.length + ' зап.' + (g ? ' · враховано ' + fn(sZ) + (mx ? ' — у звірці найбільше з кроків за день' : '') + (x && !mx && x.a !== sZ ? ' (у звірці ' + fn(x.a) + ')' : '') : '') + '</span></div>';
   h += Z.length ? '<div class="tw"><table class="t" style="font-size:13px"><tr>' + (many ? '<th>Дата</th>' : '') + '<th>Час</th><th>Крок</th><th>Партія</th><th>Типорозмір</th><th>KV</th><th class="r">Успішних</th><th class="r">Брак</th>' + (g ? '<th class="r">Враховано</th>' : '') + '<th>Хто вніс</th><th>Коментар</th></tr>' +
     Z.map(r => '<tr><td style="white-space:nowrap">' + (many ? zDm(r.d) + '</td><td>' : '') + esc(r.tm) + '</td><td>' + (r.step ? '<b>' + esc(r.step) + '</b> <span class="muted">' + esc(zSN(r.step)) + '</span>' : '<span class="muted">без партії:</span> ' + esc(r.nb || '')) +
       (r.fix ? ' <span class="pill warn" style="margin:0" title="Запис виправлено — показано нове значення">✎</span>' : '') + (r.st ? ' <span class="pill bad" style="margin:0">сторно</span>' : '') + '</td><td>' + (r.b ? bl(r.b) : '—') + '</td><td>' + esc(r.typ) + '</td><td>' + esc(r.kv) + '</td>' +
       '<td class="r">' + fn(r.g) + (r.u ? ' <span class="muted">' + esc(r.u) + '</span>' : '') + '</td><td class="r">' + (r.s ? fn(r.s) : '—') + '</td>' + (g ? '<td class="r">' + fn(r.val) + (r.ctl ? ' <span class="muted" title="Контрольний крок: успішні + брак">к</span>' : '') + '</td>' : '') +
       '<td>' + (r.by ? esc(r.by) + ' <span class="muted">' + esc(r.ins) + '</span>' : '<span class="muted">сам</span>') + '</td><td class="muted">' + esc(r.c) + '</td></tr>').join('') + '</table></div>'
-    : '<p class="muted" style="margin:0">' + (g ? 'У МЛП за ' + (many ? 'пілот' : 'цей день') + ' таких записів немає.' : 'Немає.') + '</p>';
+    : '<p class="muted" style="margin:0">' + (g ? 'У Вулику за ' + (many ? 'пілот' : 'цей день') + ' таких записів немає.' : 'Немає.') + '</p>';
   return '<div onclick="event.stopPropagation()" style="cursor:auto">' + h + '</div>';
 }
 
