@@ -784,7 +784,7 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v196 · 02.12.2026';   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
+const PAGE_VERSION = 'index.html v197 · 02.12.2026';   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
 //   // v191   // v191 (30.11): Р-15 цех — дата інвентаризації з першого рядка, де вона є.
 //   // v190   // v190 (30.11): Р-15 — колонки локацій: склади → цехи → віртуальні.
 //   // v189   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
@@ -4594,6 +4594,11 @@ const P17FLAG = { S5: 'S5, S7 і S6 зазвичай робить одна лю�
   S6: 'S5, S7 і S6 зазвичай робить одна людина разом на тій самій партії — числа не додаються', 'F5|Ж': 'На Жулянах F5 записують 3–7 людей за всю зміну (тімлід за бригаду) — це виробіток зміни',
   'K2|Ж': 'На Жулянах K2 записують 3–7 людей за всю зміну (тімлід за бригаду) — це виробіток зміни', 'S9.2': 'S9.2 і S9.3 часто робить та сама людина того ж дня', 'S9.3': 'S9.2 і S9.3 часто робить та сама людина того ж дня' };
 const p17flag = (s, l) => P17FLAG[s + '|' + l] || P17FLAG[s] || '';
+/** v197: план за зміну (Reports.gs v72, аркуш «ЗП_План»): крок, типорозмір, локація → шт або null. Точний типорозмір / локація важливіші за «*» */
+function p17plan(s, t, l) { let b = null, bw = -1; (DB.plan || []).forEach(r => { if (r[0] !== s || (r[1] !== '*' && r[1] !== String(t)) || (r[2] !== '*' && r[2] !== l)) return; const w = (r[1] !== '*' ? 2 : 0) + (r[2] !== '*' ? 1 : 0); if (w > bw) { bw = w; b = Number(r[3]) || null; } }); return b; }
+const p17pp = (v, pl) => pl && !isNaN(v) ? v / pl : null;   // частка плану
+const p17ppc = r => r === null ? '#66767F' : r >= 1 ? '#1F7A4D' : r >= .8 ? '#8A5A00' : '#B3261E';
+const p17ppt = r => r === null ? '—' : Math.round(r * 100) + ' %';
 function p17pct(s, p) { if (!s.length) return NaN; const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); }
 function p17st(a) { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return { n: s.length, mean: s.reduce((x, y) => x + y, 0) / s.length, med: p17pct(s, .5), p90: p17pct(s, .9), max: s[s.length - 1] }; }
 const p17mv = x => x ? x[ZST.prod.met] : NaN;
@@ -4621,42 +4626,47 @@ function r17() {
   // Р-17_02 показники
   const dd = {}; all.forEach(x => dd[x.d + '|' + x.w] = x.n); const days = Object.keys(dd).length, pure = Object.values(dd).filter(n => n === 1).length;
   const lf = DB.liveFrom || '', paper = lf ? all.filter(x => x.d < lf).length : 0;
+  const wp = pd.filter(x => p17plan(x.s, x.t, x.l)), okp = wp.filter(x => x.q >= p17plan(x.s, x.t, x.l)).length;
   h += '<div class="zkpis">' + zKpi('Людино-днів', fn(days), '', fn(all.length) + ' записів кроків', 'Людино-день — один працівник за один день (зміну). Запис кроку — людино-день на одному кроці й типорозмірі') +
     zKpi('Людей', fn(new Set(all.map(x => x.w)).size), '', 'записували кроки') +
     zKpi('Кроків за зміну', days ? (Object.values(dd).reduce((a, b) => a + b, 0) / days).toFixed(1).replace('.', ',') : '—', '', 'у середньому на людину', 'Скільки різних кроків людина робить за день. Чим більше — тим менша частка зміни на кожному кроці') +
     zKpi('Зміни на одному кроці', days ? Math.round(pure / days * 100) : '—', days ? '%' : '', 'решта — кілька кроків за день') +
-    zKpi('З паперу', all.length ? Math.round(paper / all.length * 100) : '—', all.length ? '%' : '', lf ? 'записів до ' + zDm(lf) + ' (оцифровані)' : '', 'До початку живого обліку дані перенесено з паперових маршрутних листів: дата й кількість — за партією, а не за зміною. Для висновків про людей краще брати період живого обліку') + '</div>';
+    zKpi('З паперу', all.length ? Math.round(paper / all.length * 100) : '—', all.length ? '%' : '', lf ? 'записів до ' + zDm(lf) + ' (оцифровані)' : '', 'До початку живого обліку дані перенесено з паперових маршрутних листів: дата й кількість — за партією, а не за зміною. Для висновків про людей краще брати період живого обліку') +
+    zKpi('Зміни з планом', wp.length ? Math.round(okp / wp.length * 100) : '—', wp.length ? '%' : '', wp.length ? fn(okp) + ' з ' + fn(wp.length) + ' на кроках із планом' : 'немає кроків із планом', 'Частка записів кроку за день (людина · крок · типорозмір), де виробіток не менший за план за зміну з листків цін. Якщо людина за день робила кілька кроків, на кожен припадає частина зміни — точніше з «лише зміни на одному кроці»') + '</div>';
   h += '<div class="card"><div class="zctl"><span class="zg"><b>Показник</b> ' + zChips(S.met, [['mean', 'Середнє'], ['med', 'Медіана'], ['p90', 'P90']], v => { S.met = v; store('mlp_p17', JSON.stringify({ met: v })); renderDash(); }) + '</span>' +
     '<span class="zg"><label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin:0"><input type="checkbox"' + (S.pure ? ' checked' : '') + ' onchange="zA(' + zAct(v => { S.pure = !S.pure; renderDash(); }) + ')" style="width:auto;margin:0"> лише зміни на одному кроці ' + info('Залишає дні, коли людина весь день працювала тільки на цьому кроці — ближче до «скільки можна зробити за повну зміну», але даних менше') + '</label></span></div>' +
     '<p class="muted" style="margin:8px 0 0">Виробіток = успішні + брак за людино-день. Опис показників і застереження — у «Довіднику» внизу звіту.</p></div>';
   if (!pd.length) return h + '<div class="card muted">Немає записів кроків за фільтрами.</div>';
   // Р-17_03 таблиця кроків
   const G = p17grp(pd, x => x.s + '|' + x.t + '|' + x.l);
-  let t = '<div class="tw"><table class="t"><tr><th>Крок</th>' + cs.map(c => '<th class="r" style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + c.c + ';margin-right:5px"></i>' + esc(c.n) + '</th>').join('') + '</tr>';
+  const ptyps = typs.slice().sort(), hasPl = steps.some(s => ptyps.some(ty => p17plan(s, ty, '*') || p17plan(s, ty, 'П') || p17plan(s, ty, 'Ж')));
+  let t = '<div class="tw"><table class="t"><tr><th>Крок</th>' + (hasPl ? '<th class="r" style="white-space:nowrap">План за зміну ' + info('Ціль з листків цін (від 01.10.2026, «Кількість операцій — план»). Під числом у клітинці — скільки це від плану за обраним показником. Опис — у «Довіднику»') + '</th>' : '') + cs.map(c => '<th class="r" style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + c.c + ';margin-right:5px"></i>' + esc(c.n) + '</th>').join('') + '</tr>';
   let lk = '';
   steps.forEach(s => {
-    const k = p17kind(s); if (k !== lk) { lk = k; t += '<tr><td colspan="' + (cs.length + 1) + '" class="zgh">' + esc(ZKINDN[k] || k) + '</td></tr>'; }
+    const k = p17kind(s); if (k !== lk) { lk = k; t += '<tr><td colspan="' + (cs.length + 1 + (hasPl ? 1 : 0)) + '" class="zgh">' + esc(ZKINDN[k] || k) + '</td></tr>'; }
     const v = cs.map(c => G[s + '|' + c.t + '|' + c.l]), mx = Math.max(1, ...v.filter(x => x && x.n >= P17MIN).map(p17mv));
     t += '<tr style="cursor:pointer' + (S.step === s ? ';background:#EAF2FC' : '') + '" onclick="zA(' + zAct(() => { S.step = s; renderDash(); const e = $('zf_p17m') || document.querySelector('[data-p17=m]'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }) + ')"><td style="white-space:nowrap"><b>' + esc(s) + '</b> <span class="muted">' + esc(p17sn(s)) + '</span></td>' +
-      v.map((x, i) => { if (!x) return '<td></td>'; const few = x.n < P17MIN, f = p17flag(s, cs[i].l), a = few ? 0 : .04 + .22 * p17mv(x) / mx;
-        const tp = cs[i].n + ' · ' + s + ': ' + P17MET[S.met] + ' ' + fn(p17mv(x)) + ' шт за зміну · середнє ' + fn(x.mean) + ' · медіана ' + fn(x.med) + ' · P90 ' + fn(x.p90) + ' · найбільше ' + fn(x.max) + ' · людино-днів ' + x.n + (few ? ' (мало даних)' : '') + (f ? ' · ⚠ ' + f : '');
+      (hasPl ? '<td class="r" style="white-space:nowrap">' + (() => { const pv = {}; ptyps.forEach(ty => { const q = p17plan(s, ty, '*') || p17plan(s, ty, 'П') || p17plan(s, ty, 'Ж'); if (q) pv[ty] = q; });
+        const ks = Object.keys(pv); return ks.length ? ks.map(ty => '<b>' + fn(pv[ty]) + '</b>' + (ptyps.length > 1 ? ' <span class="muted" style="font-size:12px">' + esc(ty) + '</span>' : '')).join('<br>') : '<span class="muted">—</span>'; })() + '</td>' : '') +
+      v.map((x, i) => { if (!x) return '<td></td>'; const few = x.n < P17MIN, f = p17flag(s, cs[i].l), a = few ? 0 : .04 + .22 * p17mv(x) / mx, pl = p17plan(s, cs[i].t, cs[i].l), pr = p17pp(p17mv(x), pl);
+        const tp = cs[i].n + ' · ' + s + ': ' + P17MET[S.met] + ' ' + fn(p17mv(x)) + ' шт за зміну · середнє ' + fn(x.mean) + ' · медіана ' + fn(x.med) + ' · P90 ' + fn(x.p90) + ' · найбільше ' + fn(x.max) + ' · людино-днів ' + x.n + (pl ? ' · план ' + fn(pl) + ' (' + p17ppt(pr) + ')' : '') + (few ? ' (мало даних)' : '') + (f ? ' · ⚠ ' + f : '');
         return '<td class="r" data-ztip="1" data-tip="' + esc(tp) + '" style="white-space:nowrap;background:rgba(42,120,214,' + a.toFixed(3) + ')' + (few ? ';color:#8A99A3' : '') + '"><b>' + fn(p17mv(x)) + '</b>' + (f ? ' <span style="color:#8A5A00">ⓘ</span>' : '') +
-          '<div class="muted" style="font-size:12px">P90 ' + fn(x.p90) + ' · ' + x.n + ' дн.</div></td>'; }).join('') + '</tr>';
+          '<div class="muted" style="font-size:12px">P90 ' + fn(x.p90) + ' · ' + x.n + ' дн.' + (pl ? ' · <b style="color:' + (few ? '#8A99A3' : p17ppc(pr)) + '">' + p17ppt(pr) + '</b>' : '') + '</div></td>'; }).join('') + '</tr>';
   });
-  t += '</table></div><p class="muted" style="margin:6px 0 0">' + esc(P17MET[S.met]) + ' за зміну; під числом — P90 і людино-днів. Колір — від найбільшого в рядку. Сірим — менше ' + P17MIN + ' людино-днів. ⓘ — застереження (наведіть). Натисніть рядок — крок відкриється в динаміці й у таблиці людей. Печі не показано.</p>';
+  t += '</table></div><p class="muted" style="margin:6px 0 0">' + esc(P17MET[S.met]) + ' за зміну; під числом — P90 і людино-днів. Колір — від найбільшого в рядку. Сірим — менше ' + P17MIN + ' людино-днів.' + (hasPl ? ' % — від плану за зміну: зелений — план виконано, жовтий — 80–99 %, червоний — менше 80 %.' : '') + ' ⓘ — застереження (наведіть). Натисніть рядок — крок відкриється в динаміці й у таблиці людей. Печі не показано.</p>';
   h += zFold('p17s', 'Кроки: виробіток людини за зміну', steps.length + ' кроків', t, true);
   // Р-17_04 / _05 порівняння
   const cT = typs.indexOf(S.cmpT) >= 0 ? S.cmpT : typs[0], GS = p17grp(pd.filter(x => x.t === cT), x => x.s + '|' + x.l);
   const rowsS = steps.map(s => { const a = GS[s + '|П'], b = GS[s + '|Ж']; if ((!a || a.n < 3) && (!b || b.n < 3)) return null;
     return { s: s, a: a, b: b, diff: a && b && a.n >= P17MIN && b.n >= P17MIN ? p17mv(b) / p17mv(a) - 1 : null }; }).filter(Boolean);
   let c1 = (typs.length > 1 ? '<div class="zctl">Типорозмір: ' + zChips(cT, typs.sort().map(x => [x, x]), v => { S.cmpT = v; renderDash(); }) + '</div>' : '');
-  c1 += rowsS.length && sites.length > 1 ? zDiv('p17cs', { rows: rowsS, ca: p17c(cT, 'П'), cb: p17c(cT, 'Ж'), head: 'Ж до П', fmt: p17pc }) : '<p class="muted">Немає кроків, які робили б і в Печерську, і на Жулянах (з урахуванням фільтрів).</p>';
+  c1 += rowsS.length && sites.length > 1 ? zDiv('p17cs', { rows: rowsS, ca: p17c(cT, 'П'), cb: p17c(cT, 'Ж'), head: 'Ж до П', fmt: p17pc, plan: (s, k) => p17plan(s, cT, k ? 'Ж' : 'П') }) : '<p class="muted">Немає кроків, які робили б і в Печерську, і на Жулянах (з урахуванням фільтрів).</p>';
   h += zFold('p17c1', 'Печерськ і Жуляни', cT, c1, true);
   const cL = S.cmpL === 'П' || S.cmpL === 'Ж' ? S.cmpL : 'all', GT = p17grp(pd.filter(x => cL === 'all' || x.l === cL), x => x.s + '|' + x.t);
   const rowsT = steps.map(s => { const a = GT[s + '|3115'], b = GT[s + '|4320']; if (!a || !b || (a.n < 3 && b.n < 3)) return null;
     return { s: s, a: a, b: b, diff: a.n >= P17MIN && b.n >= P17MIN ? p17mv(b) / p17mv(a) : null }; }).filter(Boolean);
   let c2 = '<div class="zctl">Локація: ' + zChips(cL, [['all', 'Обидві'], ['П', 'Печерськ'], ['Ж', 'Жуляни']], v => { S.cmpL = v; renderDash(); }) + '</div>';
-  c2 += rowsT.length ? zDiv('p17ct', { rows: rowsT, ca: cL === 'all' ? { c: '#1baf7a', n: '3115' } : p17c('3115', cL), cb: cL === 'all' ? { c: '#2a78d6', n: '4320' } : p17c('4320', cL), head: '4320 / 3115', fmt: v => '×' + v.toFixed(2).replace('.', ',') }) : '<p class="muted">Немає кроків з обома типорозмірами.</p>';
+  c2 += rowsT.length ? zDiv('p17ct', { rows: rowsT, ca: cL === 'all' ? { c: '#1baf7a', n: '3115' } : p17c('3115', cL), cb: cL === 'all' ? { c: '#2a78d6', n: '4320' } : p17c('4320', cL), head: '4320 / 3115', fmt: v => '×' + v.toFixed(2).replace('.', ','), plan: (s, k) => p17plan(s, k ? '4320' : '3115', cL === 'all' ? '*' : cL) }) : '<p class="muted">Немає кроків з обома типорозмірами.</p>';
   h += zFold('p17c2', '3115 і 4320', cL === 'all' ? 'обидві локації' : P17SITE[cL], c2, true);
   // Р-17_06 динаміка й індекс
   const gr = S.grp === 'w' ? 'w' : 'm', key = d => zBk(d, gr), ks = [...new Set(pd.map(x => key(x.d)))].sort();
@@ -4672,7 +4682,8 @@ function r17() {
   let c3 = '<div class="zctl"><span class="zg">Крок: <select onchange="zA(' + zAct(v => { S.step = v; renderDash(); }) + ',this.value)">' +
     ['ST', 'RT', 'MT'].map(k => '<optgroup label="' + esc(ZKINDN[k]) + '">' + steps.filter(s => p17kind(s) === k).map(s => '<option value="' + esc(s) + '"' + (s === S.step ? ' selected' : '') + '>' + esc(s + ' · ' + p17sn(s)) + '</option>').join('') + '</optgroup>').join('') + '</select></span>' +
     '<span class="zg">' + zChips(gr, [['m', 'Місяці'], ['w', 'Тижні']], v => { S.grp = v; renderDash(); }) + '</span></div>';
-  c3 += ser.length ? zLn('p17m', { cats: labs, ser: ser, mark: markI > 0 ? markI : -1 }) : '<p class="muted">Немає даних кроку ' + esc(S.step) + '.</p>';
+ const prefs = typs.slice().sort().map(ty => { const q = p17plan(S.step, ty, '*') || p17plan(S.step, ty, 'П') || p17plan(S.step, ty, 'Ж'); return q && ser.some(z => z.n.indexOf(ty) >= 0) ? { v: q, n: 'план ' + (typs.length > 1 ? ty + ' ' : '') + fn(q) } : null; }).filter(Boolean);
+  c3 += ser.length ? zLn('p17m', { cats: labs, ser: ser, mark: markI > 0 ? markI : -1, refs: prefs }) : '<p class="muted">Немає даних кроку ' + esc(S.step) + '.</p>';
   if (labs.some(x => /\*$/.test(x))) c3 += '<p class="muted" style="margin:2px 0 0;font-size:13px">* неповний ' + (gr === 'm' ? 'місяць' : 'тиждень') + ' — мало днів із записами.</p>';
   if (ser.length) c3 += '<details style="margin-top:8px"><summary class="muted" style="cursor:pointer">Таблиця значень</summary><div class="tw"><table class="t"><tr><th></th>' + labs.map(l => '<th class="r">' + esc(l) + '</th>').join('') + '</tr>' +
     ser.map(z => '<tr><td style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + z.c + ';margin-right:5px"></i>' + esc(z.n) + '</td>' + z.v.map((v, i) => '<td class="r">' + (v === null ? '' : fn(v)) + (z.cnt[i] ? '<div class="muted" style="font-size:12px">' + z.cnt[i] + ' дн.</div>' : '') + '</td>').join('') + '</tr>').join('') + '</table></div></details>';
@@ -4683,34 +4694,39 @@ function r17() {
   const PS = pd.filter(x => x.s === S.step), pb = p17grp(PS, x => x.t + '|' + x.l), by = {};
   PS.forEach(x => { const k = x.w + '|' + x.t + '|' + x.l; (by[k] = by[k] || { w: x.w, t: x.t, l: x.l, q: [], last: '' }).q.push(x.q); if (x.d > by[k].last) by[k].last = x.d; });
   const pr = Object.values(by).map(x => Object.assign(x, { st: p17st(x.q) })).filter(x => x.st.n >= S.pMin).sort((a, b) => p17mv(b.st) - p17mv(a.st)), pmx = Math.max(1, ...pr.map(x => p17mv(x.st)));
+  const pcol = pr.some(x => p17plan(S.step, x.t, x.l)), pcn = pcol ? 11 : 10;
   let c4 = '<div class="zctl">Не менше ' + zChips(S.pMin, [[1, '1'], [3, '3'], [5, '5'], [10, '10']], v => { S.pMin = Number(v); renderDash(); }) + ' людино-днів · ' + pr.length + ' рядків</div>';
-  c4 += pr.length ? '<div class="tw" style="max-height:620px"><table class="t"><tr><th>Працівник</th><th>Локація · тип</th><th class="r">Днів</th><th class="r">Середнє</th><th class="r">Медіана</th><th class="r">P90</th><th class="r">Найбільше</th><th style="width:18%"></th><th class="r">До медіани кроку ' + info('На скільки людина вище (+) чи нижче (−) медіани всіх людей на цьому кроці (той самий типорозмір і локація)') + '</th><th>Останній день</th></tr>' +
+  c4 += pr.length ? '<div class="tw" style="max-height:620px"><table class="t"><tr><th>Працівник</th><th>Локація · тип</th><th class="r">Днів</th><th class="r">Середнє</th><th class="r">Медіана</th><th class="r">P90</th><th class="r">Найбільше</th><th style="width:18%"></th><th class="r">До медіани кроку ' + info('На скільки людина вище (+) чи нижче (−) медіани всіх людей на цьому кроці (той самий типорозмір і локація)') + '</th>' + (pr.some(x => p17plan(S.step, x.t, x.l)) ? '<th class="r">До плану ' + info('Обраний показник людини (' + P17MET[S.met] + ') від плану за зміну з листків цін') + '</th>' : '') + '<th>Останній день</th></tr>' +
     pr.map(x => { const b = pb[x.t + '|' + x.l], rel = b && b.med ? p17mv(x.st) / b.med - 1 : null, c = p17c(x.t, x.l), k = x.w + '|' + x.t + '|' + x.l, op = S.open === k;
       return '<tr style="cursor:pointer' + (op ? ';background:#EAF2FC' : '') + '" onclick="zA(' + zAct(() => { S.open = op ? '' : k; renderDash(); }) + ')"><td>' + (op ? '▾ ' : '▸ ') + esc(ZDIMS.worker.lab(x.w)) + zEye(x.w) + '</td><td style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + (c ? c.c : '#9AA8B0') + ';margin-right:5px"></i>' + esc((P17SITE[x.l] || x.l) + ' · ' + x.t) + '</td>' +
         '<td class="r">' + x.st.n + '</td><td class="r">' + fn(x.st.mean) + '</td><td class="r">' + fn(x.st.med) + '</td><td class="r">' + fn(x.st.p90) + '</td><td class="r">' + fn(x.st.max) + '</td>' +
         '<td><div style="background:#EEF2F5;border-radius:4px;height:10px"><div style="height:10px;border-radius:4px;width:' + Math.round(p17mv(x.st) / pmx * 100) + '%;background:' + (c ? c.c : '#2F4858') + '"></div></div></td>' +
-        '<td class="r">' + (rel === null ? '' : '<b style="color:' + (rel > .1 ? '#1F7A4D' : rel < -.1 ? '#B3261E' : '#66767F') + '">' + p17pc(rel) + '</b>') + '</td><td class="muted" style="white-space:nowrap">' + zDm(x.last) + '</td></tr>' + (op ? p17person(x.w, pd) : ''); }).join('') + '</table></div>'
+        '<td class="r">' + (rel === null ? '' : '<b style="color:' + (rel > .1 ? '#1F7A4D' : rel < -.1 ? '#B3261E' : '#66767F') + '">' + p17pc(rel) + '</b>') + '</td>' +
+        (pcol ? (() => { const pl = p17plan(S.step, x.t, x.l), q = p17pp(p17mv(x.st), pl); return '<td class="r">' + (pl ? '<b style="color:' + p17ppc(q) + '">' + p17ppt(q) + '</b>' : '') + '</td>'; })() : '') +
+        '<td class="muted" style="white-space:nowrap">' + zDm(x.last) + '</td></tr>' + (op ? p17person(x.w, pd, pcn) : ''); }).join('') + '</table></div>'
     : '<p class="muted">Немає людей з ' + S.pMin + '+ людино-днями на цьому кроці.</p>';
   h += zFold('p17p', 'Люди на кроці', S.step + ' · ' + p17sn(S.step), c4, true);
   h += zFold('p17r', 'Довідник: як рахується звіт', '', p17ref(lf), true);
   return h;
 }
-function p17person(w, pd) {
+function p17person(w, pd, cn) {
   const mine = pd.filter(x => x.w === w), base = p17grp(pd, x => x.s + '|' + x.t + '|' + x.l), G = p17grp(mine, x => x.s + '|' + x.t + '|' + x.l);
   const ord = DB.order || [], ks = Object.keys(G).sort((a, b) => ord.indexOf(a.split('|')[0]) - ord.indexOf(b.split('|')[0]));
   const dd = {}; mine.forEach(x => dd[x.d] = x.n); const n = Object.keys(dd).length;
-  return '<tr><td colspan="10" style="background:#F4F7F9;padding:8px 12px"><div class="muted" style="margin-bottom:6px">' + esc(ZDIMS.worker.lab(w)) + ': ' + n + ' змін за період, у середньому ' + (n ? (Object.values(dd).reduce((a, b) => a + b, 0) / n).toFixed(1).replace('.', ',') : '—') + ' кроку за зміну</div>' +
-    '<table class="t"><tr><th>Крок</th><th>Локація · тип</th><th class="r">Днів</th><th class="r">' + esc(P17MET[ZST.prod.met]) + '</th><th class="r">Медіана кроку</th><th class="r">До медіани</th></tr>' +
+  const hp = ks.some(k => { const [s, t, l] = k.split('|'); return p17plan(s, t, l); });
+  return '<tr><td colspan="' + (cn || 10) + '" style="background:#F4F7F9;padding:8px 12px"><div class="muted" style="margin-bottom:6px">' + esc(ZDIMS.worker.lab(w)) + ': ' + n + ' змін за період, у середньому ' + (n ? (Object.values(dd).reduce((a, b) => a + b, 0) / n).toFixed(1).replace('.', ',') : '—') + ' кроку за зміну</div>' +
+    '<table class="t"><tr><th>Крок</th><th>Локація · тип</th><th class="r">Днів</th><th class="r">' + esc(P17MET[ZST.prod.met]) + '</th><th class="r">Медіана кроку</th><th class="r">До медіани</th>' + (hp ? '<th class="r">План</th><th class="r">До плану</th>' : '') + '</tr>' +
     ks.map(k => { const [s, t, l] = k.split('|'), v = G[k], b = base[k], rel = b && b.med ? p17mv(v) / b.med - 1 : null;
-      return '<tr><td><b>' + esc(s) + '</b> <span class="muted">' + esc(p17sn(s)) + '</span></td><td>' + esc((P17SITE[l] || l) + ' · ' + t) + '</td><td class="r">' + v.n + '</td><td class="r">' + fn(p17mv(v)) + '</td><td class="r">' + (b ? fn(b.med) : '') + '</td><td class="r">' + (rel === null ? '' : '<b style="color:' + (rel > .1 ? '#1F7A4D' : rel < -.1 ? '#B3261E' : '#66767F') + '">' + p17pc(rel) + '</b>') + '</td></tr>'; }).join('') +
+      return '<tr><td><b>' + esc(s) + '</b> <span class="muted">' + esc(p17sn(s)) + '</span></td><td>' + esc((P17SITE[l] || l) + ' · ' + t) + '</td><td class="r">' + v.n + '</td><td class="r">' + fn(p17mv(v)) + '</td><td class="r">' + (b ? fn(b.med) : '') + '</td><td class="r">' + (rel === null ? '' : '<b style="color:' + (rel > .1 ? '#1F7A4D' : rel < -.1 ? '#B3261E' : '#66767F') + '">' + p17pc(rel) + '</b>') + '</td>' +
+        (hp ? (() => { const pl = p17plan(s, t, l), q = p17pp(p17mv(v), pl); return '<td class="r">' + (pl ? fn(pl) : '') + '</td><td class="r">' + (pl ? '<b style="color:' + p17ppc(q) + '">' + p17ppt(q) + '</b>' : '') + '</td>'; })() : '') + '</tr>'; }).join('') +
     '</table></td></tr>';
 }
 /** парні горизонтальні стовпці (Р-17_04 / _05): cfg.rows [{s, a, b, diff}], ca / cb — {c, n} */
-function zDiv(id, cfg) { ZDRAW.push(() => p17DrawPair(id, cfg)); return '<div class="zlegend"><span><i style="background:' + cfg.ca.c + '"></i>' + esc(cfg.ca.n) + '</span><span><i style="background:' + cfg.cb.c + '"></i>' + esc(cfg.cb.n) + '</span><span><i style="width:2px;background:#1D2B33"></i>P90</span><span class="muted">блідо — менше ' + P17MIN + ' людино-днів</span></div><div class="zchart" id="' + id + '"></div>'; }
+function zDiv(id, cfg) { ZDRAW.push(() => p17DrawPair(id, cfg)); return '<div class="zlegend"><span><i style="background:' + cfg.ca.c + '"></i>' + esc(cfg.ca.n) + '</span><span><i style="background:' + cfg.cb.c + '"></i>' + esc(cfg.cb.n) + '</span><span><i style="width:2px;background:#1D2B33"></i>P90</span>' + (cfg.plan && cfg.rows.some(r => cfg.plan(r.s, 0) || cfg.plan(r.s, 1)) ? '<span><i style="width:0;height:12px;border-left:2px dashed #B3261E;border-radius:0;background:none"></i>план за зміну</span>' : '') + '<span class="muted">блідо — менше ' + P17MIN + ' людино-днів</span></div><div class="zchart" id="' + id + '"></div>'; }
 function p17DrawPair(id, cfg) {
   const el = $(id); if (!el) return;
   const rows = cfg.rows, W = Math.max(300, el.clientWidth), L = 54, R = 70, rh = 28, H = rows.length * rh + 22;
-  const vs = []; rows.forEach(r => [r.a, r.b].forEach(v => { if (v && v.n >= P17MIN) vs.push(p17mv(v), v.p90); })); vs.sort((a, b) => a - b);
+  const vs = []; rows.forEach(r => [r.a, r.b].forEach((v, k) => { if (v && v.n >= P17MIN) vs.push(p17mv(v), v.p90); const pl = cfg.plan && cfg.plan(r.s, k); if (pl) vs.push(pl); })); vs.sort((a, b) => a - b);
   const top = vs.length ? vs[vs.length - 1] : 1, p9 = p17pct(vs, .9) || top, mx = zNice(Math.max(1, top <= 1.6 * p9 ? top : 1.15 * p9));
   const x = v => L + (W - L - R) * Math.min(v, mx) / mx;
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="порівняння">';
@@ -4723,22 +4739,24 @@ function p17DrawPair(id, cfg) {
       const tp = c.n + ' · ' + r.s + ' ' + p17sn(r.s) + ': ' + P17MET[ZST.prod.met] + ' ' + fn(p17mv(v)) + ' · P90 ' + fn(v.p90) + ' · людино-днів ' + v.n;
       s += '<rect x="' + L + '" y="' + y + '" width="' + w + '" height="9" rx="2" fill="' + c.c + '"' + op + ' data-ztip="1" data-tip="' + esc(tp) + '"/>' +
         '<line x1="' + x(v.p90) + '" x2="' + x(v.p90) + '" y1="' + (y - 1) + '" y2="' + (y + 10) + '" stroke="#1D2B33" stroke-width="1.5"/>';
-      if (p17mv(v) > mx) s += '<text x="' + (W - R - 4) + '" y="' + (y + 8) + '" text-anchor="end" style="fill:#fff;font-weight:700">' + esc(fn(p17mv(v))) + ' ›</text>'; });
+      if (p17mv(v) > mx) s += '<text x="' + (W - R - 4) + '" y="' + (y + 8) + '" text-anchor="end" style="fill:#fff;font-weight:700">' + esc(fn(p17mv(v))) + ' ›</text>';
+      const pl = cfg.plan && cfg.plan(r.s, k); if (pl && pl <= mx) s += '<line x1="' + x(pl) + '" x2="' + x(pl) + '" y1="' + (y - 2) + '" y2="' + (y + 11) + '" stroke="#B3261E" stroke-width="2" stroke-dasharray="3 2" data-ztip="1" data-tip="' + esc(c.n + ' · ' + r.s + ': план ' + fn(pl) + ' за зміну, зараз ' + p17ppt(p17pp(p17mv(v), pl)) + ' плану') + '"/>'; });
     if (r.diff !== null && !isNaN(r.diff)) s += '<text x="' + (W - 2) + '" y="' + (y0 + 13) + '" text-anchor="end" style="fill:#1D2B33;font-size:12px;font-variant-numeric:tabular-nums">' + esc(cfg.fmt(r.diff)) + '</text>';
   });
   el.innerHTML = s + '</svg>';
 }
 /** лінійний графік (Р-17_06): cfg.cats, ser [{n, c, dash, v: [число | null], cnt}], mark — індекс початку живого обліку, ref — опорна лінія, nz — шкала не з нуля */
-function zLn(id, cfg) { ZDRAW.push(() => p17DrawLine(id, cfg)); return '<div class="zlegend">' + cfg.ser.map(z => '<span><i style="width:16px;height:0;border-top:2.5px ' + (z.dash ? 'dashed' : 'solid') + ' ' + z.c + ';border-radius:0"></i>' + esc(z.n) + '</span>').join('') + '</div><div class="zchart" id="' + id + '"></div>'; }
+function zLn(id, cfg) { ZDRAW.push(() => p17DrawLine(id, cfg)); return '<div class="zlegend">' + cfg.ser.map(z => '<span><i style="width:16px;height:0;border-top:2.5px ' + (z.dash ? 'dashed' : 'solid') + ' ' + z.c + ';border-radius:0"></i>' + esc(z.n) + '</span>').join('') + (cfg.refs && cfg.refs.length ? '<span><i style="width:16px;height:0;border-top:2px dashed #B3261E;border-radius:0;background:none"></i>план за зміну</span>' : '') + '</div><div class="zchart" id="' + id + '"></div>'; }
 function p17DrawLine(id, cfg) {
   const el = $(id); if (!el) return;
   const cats = cfg.cats, n = cats.length, ser = cfg.ser, W = Math.max(300, el.clientWidth), H = W < 520 ? 220 : 270, L = 46, R = W < 520 ? 10 : 120, T = 12, B = 24;
-  const all = []; ser.forEach(z => z.v.forEach(v => { if (v !== null) all.push(v); })); if (cfg.ref) all.push(cfg.ref);
+  const all = []; ser.forEach(z => z.v.forEach(v => { if (v !== null) all.push(v); })); if (cfg.ref) all.push(cfg.ref); (cfg.refs || []).forEach(r => all.push(r.v));
   let mx = zNice(Math.max(1, ...all) * 1.05), mn = 0; if (cfg.nz) { const st = mx / 5; mn = Math.max(0, Math.floor(Math.min(...all) * .9 / st) * st); }
   const x = i => L + (W - L - R) * (n > 1 ? i / (n - 1) : .5), y = v => T + (H - T - B) * (1 - (v - mn) / (mx - mn || 1));
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="динаміка">';
   for (let i = 0; i <= 4; i++) { const v = mn + (mx - mn) * i / 4, yy = y(v); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#E3EAEF"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + esc(fn(v)) + '</text>'; }
   if (cfg.ref) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(cfg.ref) + '" y2="' + y(cfg.ref) + '" stroke="#8A99A3" stroke-dasharray="3 3"/>';
+  (cfg.refs || []).forEach(r => { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(r.v) + '" y2="' + y(r.v) + '" stroke="#B3261E" stroke-width="1.5" stroke-dasharray="5 3"/><text x="' + (L + 6) + '" y="' + (y(r.v) - 5) + '" style="fill:#B3261E;font-size:12px">' + esc(r.n) + '</text>'; });
   if (cfg.mark > 0) { const xm = x(cfg.mark); s += '<line x1="' + xm + '" x2="' + xm + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#2F4858" stroke-dasharray="4 3"/><text x="' + (xm + 4) + '" y="' + (T + 10) + '" style="fill:#2F4858">живий облік</text>'; }
   const ev = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((W - L - R) / 52)))); cats.forEach((c, i) => { if (i % ev === 0 || i === n - 1) s += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(c) + '</text>'; });
   const ends = [];
@@ -4773,6 +4791,9 @@ function p17ref(lf) {
     dl('P90', '90-й перцентиль: 90 % змін — не більше цього значення, 10 % найкращих — більше. Приклад: P90 = 1 000 — лише кожна десята зміна давала понад 1 000 шт. Це орієнтир «добра, але реальна зміна» — що людина робить, коли робота йде без простоїв. У плануванні потужностей норма станції береться саме як P90.') +
     dl('Найбільше', 'Рекорд за період. Інколи це записи за кількох людей (тімлід вніс за бригаду) — не орієнтир.') +
     dl('До медіани кроку', 'На скільки людина вище (+) чи нижче (−) медіани всіх людей на тому самому кроці, типорозмірі й локації. Зелений — більше ніж +10 %, червоний — нижче −10 %.') +
+    dl('План за зміну', 'Ціль на одну людину за зміну з листків цін виробництва від 01.10.2026 (колонка «Кількість операцій — план»; у Вулику — аркуш «ЗП_План» таблиці MLP_Дані). У листках позначено, що розрахунки не остаточні. Зараз план є лише для <b>4320</b>: статор S1–S13 і RBP, ротор R1–R4 і R6 (у листку ротора типорозмір не вказано — прийнято для 4320), двигун F1–F4. Без плану: S9.2, S9.3 («Термоусадка + фен» — лише ціна), R5 (добаланс), F5, K2 і весь 3115. Якщо план зміниться — новий рядок у «ЗП_План» із новою датою «Діє з»; звіт бере план, що діє на кінець обраного періоду.') +
+    dl('% плану, До плану', 'Обраний показник (середнє, медіана чи P90), поділений на план за зміну. Зелений — 100 % і більше, жовтий — 80–99 %, червоний — менше 80 %. План — це повна зміна на одному кроці; дні, коли людина робила кілька кроків, тягнуть відсоток униз — для порівняння з планом вмикайте «лише зміни на одному кроці».') +
+    dl('Зміни з планом', 'Частка записів «людина · крок · день» на кроках із планом, де виробіток не менший за план.') +
     dl('Ж до П', 'На скільки на Жулянах більше (+) чи менше (−), ніж у Печерську, за обраним показником.') +
     dl('4320 / 3115', 'Скільки штук 4320 людина робить на 1 шт 3115 на тому самому кроці: ×0,50 — 4320 удвічі повільніше.') +
     dl('Індекс продуктивності', 'Загальна тенденція по всіх кроках: показник кроку в місяці ділиться на показник цього кроку за весь обраний період (×100), далі — середнє по кроках, зважене на людино-дні. 100 — звичайний рівень; 120 — на 20 % більше, ніж зазвичай. Кроки з менш ніж ' + P17MIN + ' людино-днями не входять.') +
