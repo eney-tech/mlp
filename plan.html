@@ -120,6 +120,7 @@ svg text{font-family:"IBM Plex Sans",Arial,sans-serif}
   </div>
   <div class="acts">
     <span class="small muted" id="dirty"></span>
+    <button id="bLoad" title="Перерахувати дані Вулика зараз (без кешу 10 хв)">Оновити дані</button>
     <button id="bReset" title="Повернути збережені налаштування">Скинути зміни</button>
     <button id="bSave" class="pri">Зберегти налаштування</button>
   </div>
@@ -535,7 +536,7 @@ return { ZONES: ZONES, FLOW_NAME: FLOW_NAME, TYPS: TYPS, VERS: VERS, DEF: DEF, b
 <script>
 /* plan.html — сторінка планування Вулика. Дані: сервер (Plan.gs, запит plan) або вбудований знімок (window.PLAN_DATA).
    Налаштування моделі: станції, розширення, параметри, закупівлі — зберігаються на сервері (planSave); незбережене — у чернетці браузера. */
-const PAGE_VERSION = 'plan.html v1 · 02.12.2026';
+const PAGE_VERSION = 'plan.html v2 · 02.12.2026';   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const store = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -580,7 +581,12 @@ function start() {
     recalc(); };
   if (!LIVE) return go(window.PLAN_DATA);
   if (!CODE) { $('#p-lines').innerHTML = '<div class="msg">Цей браузер не зареєстровано у Вулику. Відкрийте <a href="./">app.eney.tech/mlp</a>, зареєструйтесь і поверніться сюди.</div>'; return; }
-  apiGet('plan').then(go, e => { $('#p-lines').innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; $('#sub').textContent = 'Дані не завантажено'; });
+  load(false, go);
+}
+function load(fresh, go) {
+  const t0 = Date.now(), tick = () => { $('#sub').textContent = 'Збираю дані Вулика: залишки всіх локацій, напівфабрикати, спостереження станцій… ' + Math.round((Date.now() - t0) / 1000) + ' с'; };
+  tick(); const iv = setInterval(tick, 1000);
+  apiGet('plan', fresh ? { fresh: 1 } : {}).then(d => { clearInterval(iv); go(d); }, e => { clearInterval(iv); $('#p-lines').innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; $('#sub').textContent = 'Дані не завантажено'; });
 }
 function markDirty(on) { $('#dirty').textContent = on ? 'є незбережені зміни' : ''; }
 let tm = 0; function change() { put(DRAFT, JSON.stringify({ at: D.at, s: S })); markDirty(true); clearTimeout(tm); tm = setTimeout(recalc, 60); }
@@ -591,7 +597,7 @@ function recalc() {
   const t0 = performance.now();
   M = PE.build(D, sForEngine()); R = PE.run(M); O = PE.orders(M, R); ISS = issues();
   $('#sub').innerHTML = 'Дані Вулика на ' + esc(D.at) + ' · горизонт ' + dfull(M.days[0]) + ' – ' + dfull(M.days[M.days.length - 1]) + ' (' + M.days.length + ' р.д.)' +
-    (LIVE ? '' : ' · <b>знімок</b>') + ' · <span class="muted">' + Math.round(performance.now() - t0) + ' мс</span>';
+    (LIVE ? (D.cached ? ' · з кешу' : '') : ' · <b>знімок</b>') + ' · модель ' + Math.round(performance.now() - t0) + ' мс';
   $('#issN').textContent = ISS.filter(i => i.lvl !== 'info').length;
   kpis(); render();
 }
@@ -947,6 +953,7 @@ function rPar() {
 document.querySelectorAll('.tabs [data-tab]').forEach(b => b.onclick = () => {
   UI.tab = b.dataset.tab; document.querySelectorAll('.tabs [data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + UI.tab)); if (M) render(); });
+$('#bLoad').onclick = () => { if (!LIVE) return toast('Знімок без сервера'); load(true, d => { D = d; recalc(); toast('Дані оновлено'); }); };
 $('#bReset').onclick = () => { if (!S0) return; S = JSON.parse(JSON.stringify(S0)); put(DRAFT, ''); markDirty(false); recalc(); toast('Повернуто збережені налаштування'); };
 $('#bSave').onclick = () => {
   if (!D) return;
