@@ -263,13 +263,13 @@ function stations(M, x, d) {
   let s = Number(x.plan) || 0;
   M.EXP.forEach(e => { if (e.zone !== x.zone || e.flow !== x.flow || (e.from && d < e.from)) return;
     const t = e.typ || '4320', steps = x.flow === 'ST' ? M.RS[t].steps : x.flow === 'RT' ? M.RR[t] : M.flowSteps[x.flow];
-    if (steps.indexOf(x.step) < 0 || x.free) return; s += Math.ceil(M.P.lineRate * e.lines / (x.n[t] || M.P.lineRate)); });
+    if (steps.indexOf(x.step) < 0 || x.free) return; s += Math.ceil(M.P.lineRate * e.lines * branchShare(M, t, x.step) / (x.n[t] || M.P.lineRate)); });
   return s;
 }
 function expAdd(M, x) {   // скільки станцій додають розширення (для показу)
   let s = 0, from = ''; M.EXP.forEach(e => { if (e.zone !== x.zone || e.flow !== x.flow) return; const t = e.typ || '4320';
     const steps = x.flow === 'ST' ? M.RS[t].steps : x.flow === 'RT' ? M.RR[t] : M.flowSteps[x.flow]; if (steps.indexOf(x.step) < 0 || x.free) return;
-    s += Math.ceil(M.P.lineRate * e.lines / (x.n[t] || M.P.lineRate)); from = from && from < e.from ? from : e.from; });
+    s += Math.ceil(M.P.lineRate * e.lines * branchShare(M, t, x.step) / (x.n[t] || M.P.lineRate)); from = from && from < e.from ? from : e.from; });
   return { add: s, from: from };
 }
 
@@ -536,7 +536,7 @@ return { ZONES: ZONES, FLOW_NAME: FLOW_NAME, TYPS: TYPS, VERS: VERS, DEF: DEF, b
 <script>
 /* plan.html — сторінка планування Вулика. Дані: сервер (Plan.gs, запит plan) або вбудований знімок (window.PLAN_DATA).
    Налаштування моделі: станції, розширення, параметри, закупівлі — зберігаються на сервері (planSave); незбережене — у чернетці браузера. */
-const PAGE_VERSION = 'plan.html v2 · 02.12.2026';   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
+const PAGE_VERSION = 'plan.html v3 · 02.12.2026';   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const store = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -616,11 +616,11 @@ function kpis() {
   const urg = Object.keys(O).filter(c => O[c].short >= 0 || (O[c].list[0] && O[c].list[0].day === 0 && O[c].runOut >= 0 && O[c].runOut < R.I[c].lt));
   const ln = linesSummary(); const lsum = f => ln.filter(x => x.flow === f).reduce((s, x) => s + x.lines, 0);
   $('#kpis').innerHTML = [
-    ['Двигунів за горизонт', nk(T.all), 'в середньому ' + nk(T.all / days) + ' за р.д.'],
-    ['в11 · в22', nk(T.v['в11'] || 0) + ' · ' + nk(T.v['в22'] || 0), (mix ? 'змішані ' + nk(mix) + ' · ' : '') + 'з НЗВ ' + nk(T.v['НЗВ'] || 0)],
-    ['4320 · 3115', nk(T.t['4320'] || 0) + ' · ' + nk(T.t['3115'] || 0), R.t3115 ? '3115 — остання операція ' + dfull(R.t3115) : '3115 не виробляється'],
-    ['Власних 4320: статорів · роторів', nk(T.own.ST4320) + ' · ' + nk(T.own.RT4320), unpairedTxt()],
-    ['Ліній (≈ ' + M.P.lineRate + ' шт за зміну)', 'ST ' + nf(lsum('ST'), 1) + ' · RT ' + nf(lsum('RT'), 1), 'збирання ' + nf(lsum('MT'), 1) + ' · гравіювання в1 ' + nf(lsum('RTP'), 1)],
+    ['Двигунів за горизонт', nk(T.all), nk(T.all / days) + ' за р.д. у середньому'],
+    ['в11 — з покупних', nk(T.v['в11'] || 0), 'в22 — ' + nk(T.v['в22'] || 0) + (mix ? ' · змішані ' + nk(mix) : '') + ' · з НЗВ ' + nk(T.v['НЗВ'] || 0)],
+    ['4320', nk(T.t['4320'] || 0), '3115 — ' + nk(T.t['3115'] || 0) + (R.t3115 ? ', остання операція ' + dfull(R.t3115) : '')],
+    ['Власних статорів 4320', nk(T.own.ST4320), 'роторів — ' + nk(T.own.RT4320) + ' · ' + unpairedTxt()],
+    ['Ліній статорів', nf(lsum('ST'), 1), 'роторів ' + nf(lsum('RT'), 1) + ' · збирання ' + nf(lsum('MT'), 1) + ' · гравіювання в1 ' + nf(lsum('RTP'), 1)],
     ['Замовити за 2 тижні', String(due.length), urg.length ? '<span style="color:var(--bad)">дефіцит до приходу: ' + urg.length + '</span>' : 'дефіциту до приходу немає']
   ].map(k => '<div class="kpi"><span>' + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>').join('');
 }
@@ -896,7 +896,8 @@ function issues() {
   if (out.length) add('warn', 'Станції', 'Найбільше людей за день набагато більше за медіану — схоже на записи за кількох (тімлід) або разову роботу; перевірте кількість станцій', out.map(x => esc(x.zone + ' · ' + x.step) + ': найбільше ' + x.obsMax + ', медіана ' + x.obsMed));
   const fb = Object.keys(M.ST).map(k => M.ST[k]).filter(x => !x.free && (Number(x.plan) > 0 || PE.expAdd(M, x).add > 0) && x.nSrc['4320'] !== 'спостереження' && flowTypsSteps(x.flow, '4320').indexOf(x.step) >= 0);
   if (fb.length) add('info', 'Станції', 'Норма 4320 не спостерігалась на цьому цеху — взято з іншого цеху / типорозміру', fb.map(x => esc(x.zone + ' · ' + x.step) + ': ' + nf(x.n['4320']) + ' (' + esc(x.nSrc['4320']) + ')'));
-  add('warn', 'Норми', 'Клей: на S11.2 / S13 / R3 у «Нормах» — клей 326; Надя 29.11 писала, що клей змінюється — яка назва, норма і на якому кроці? (REF_vyrobnychi-kroky, розд. 11, п. 1)');
+  const g326 = R.I['MAT-GLUE-326'];
+  add('bad', 'Норми', 'Клей: у «Нормах» на S11.2, S13 і R3 — клей 326' + (g326 ? ', а у Вулику його ' + nf(g326.stock) + ' ' + esc(g326.unit) + ' на всіх локаціях' : '') + '. Надя 29.11 писала, що клей змінюється — яким клеєм клеять зараз, яка норма і на якому кроці? (REF_vyrobnychi-kroky, розд. 11, п. 1)');
   add('warn', 'Норми', 'Ложемент і гофроящик 4320 на K2 — норм немає: пакування 4320 у потребу не входить');
   add('info', 'Норми', 'Провід для 4320 KV310 — той самий 0,425 (46,3 г)? Частка KV310 у плані — Параметри');
   add('info', 'Модель', 'Брак не враховано: статори й ротори з браку повертаються після переробки; печі (OV1–OV3) за замовчуванням не обмежують; термін поставки за замовчуванням ' + M.P.lt + ' р.д. — уточнити в Голощапова за позиціями');
