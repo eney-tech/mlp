@@ -779,7 +779,7 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v192 · 30.11.2026';   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
+const PAGE_VERSION = 'index.html v193 · 02.12.2026';   // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
 //   // v191   // v191 (30.11): Р-15 цех — дата інвентаризації з першого рядка, де вона є.
 //   // v190   // v190 (30.11): Р-15 — колонки локацій: склади → цехи → віртуальні.
 //   // v189   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
@@ -6290,7 +6290,7 @@ function skBalTDraw() {
   const xcell = () => ed ? (mv ? td('') : td('') + td('') + td('')) : td('');
   const pals = (SKBT.pals[loc] || []).filter(p => !skFOn() || p.boxes.some(skFOk)),
     ships = (SKBT.ships[loc] || []).filter(v => !skFOn() || (v.totals || []).some(t => skFOk(skAttrTxt(t.mark))) || (v.items || []).some(i => skFOk(skAttrTxt(i.pos))));   // v176: фільтр — і на партії покупцю
-  const xGroup = (gn, list, rowFn) => { if (!list.length) return; gi++; const gOpen = SKBT.og[gn] !== false;
+  const xGroup = (gn, list, rowFn) => { if (!list.length) return; gi++; const gOpen = SKBT.og[gn] === true;
     rows += '<tr class="btg" data-g="' + gi + '" data-gn="' + esc(gn) + '" style="cursor:pointer"><td colspan="' + cols + '" style="padding:10px 0 4px;font-weight:bold;color:#2A78D6">' +
       '<span class="btgi">' + (gOpen ? '▾' : '▸') + '</span> ' + esc(gn) + ' <span class="muted" style="font-weight:400">· ' + list.length + '</span></td></tr>';
     list.forEach(x => { const r = rowFn(x), uOpen = !!SKBT.ou[r.key];
@@ -6310,7 +6310,7 @@ function skBalTDraw() {
       .concat(v.lines.some(l => l.auto) ? v.totals.filter(t => v.lines.some(l => l.auto && l.mark === t.mark)).map(t => [esc(t.mark), t.qty, 'шт']) : [])
       .concat((v.items || []).map(i => [esc(i.pos), i.qty, i.unit])) }));
   groups.filter(g => by[g]).forEach(g => { gi++;
-    const gOpen = SKBT.og[g] !== false, list = by[g].sort((a, b) => a.localeCompare(b, 'uk'));
+    const gOpen = SKBT.og[g] === true, list = by[g].sort((a, b) => a.localeCompare(b, 'uk'));
     rows += '<tr class="btg" data-g="' + gi + '" data-gn="' + esc(g) + '" style="cursor:pointer"><td colspan="' + cols + '" style="padding:10px 0 4px;font-weight:bold;color:#2A78D6">' +
       '<span class="btgi">' + (gOpen ? '▾' : '▸') + '</span> ' + esc(g) + ' <span class="muted" style="font-weight:400">· ' + list.length + '</span></td></tr>';
     list.forEach(n => { const b = bal[n], boxes = byU[n] || [];
@@ -6391,20 +6391,20 @@ function skBalTDraw() {
     (mv && !(d.ctrl || {})[loc] ? '<div id="btAddM"></div><button type="button" class="btn btn2" id="btAddMB" style="margin-top:8px">+ Позиція, якої немає в таблиці</button>' : '') +   // v152: локація без контролю балансу (напр. Ж2.2)
     (mv ? '<label>Коментар</label><input type="text" id="btMc"><button class="btn" id="btMv">Перемістити</button>' : '') + '</details>';
   const vis = () => { const w = SKBT.q.toLowerCase().trim().split(/\s+/).filter(Boolean), srch = w.length > 0;
-    box.querySelectorAll('tr.btg').forEach(gr => { const g = gr.dataset.g, gn = gr.dataset.gn, gOpen = srch || SKBT.og[gn] !== false; let any = false;
+    box.querySelectorAll('tr.btg').forEach(gr => { const g = gr.dataset.g, gn = gr.dataset.gn, gOpen = srch || SKBT.og[gn] === true; let any = false;
       gr.querySelector('.btgi').textContent = gOpen ? '▾' : '▸';
       box.querySelectorAll('tr.btr[data-g="' + g + '"]').forEach(r => { const typed = [...r.querySelectorAll('input')].some(i => i.value) || [...box.querySelectorAll('tr.btt[data-g="' + g + '"]')].some(t => t.dataset.p === r.dataset.pos && [...t.querySelectorAll('input')].some(i => i.type === 'checkbox' ? i.checked : i.value));
         const hit = !srch || w.every(x => r.dataset.k.indexOf(x) >= 0), show = (gOpen && hit) || typed; r.style.display = show ? '' : 'none'; if (hit || typed) any = true;
         const uOpen = !!SKBT.ou[r.dataset.pos] || (typed && mv), ui = r.querySelector('.btui'); if (ui) ui.textContent = uOpen ? '▾' : '▸';
         box.querySelectorAll('tr.btt[data-g="' + g + '"]').forEach(t => { if (t.dataset.p === r.dataset.pos) t.style.display = show && uOpen ? '' : 'none'; }); });
       gr.style.display = any ? '' : 'none'; }); };
-  box.querySelectorAll('tr.btg').forEach(gr => gr.onclick = () => { SKBT.og[gr.dataset.gn] = SKBT.og[gr.dataset.gn] === false; vis(); });
+  box.querySelectorAll('tr.btg').forEach(gr => gr.onclick = () => { SKBT.og[gr.dataset.gn] = SKBT.og[gr.dataset.gn] !== true; vis(); });
   box.querySelectorAll('.btui').forEach(u => u.onclick = e => { e.stopPropagation(); const p = u.closest('tr').dataset.pos; SKBT.ou[p] = !SKBT.ou[p]; vis(); });
   box.querySelectorAll('.btn2l').forEach(u => u.onclick = e => { e.stopPropagation(); const p = u.closest('tr').dataset.pos; SKBT.sel = SKBT.sel === p ? '' : p;
     box.querySelectorAll('tr.btr').forEach(r => r.style.background = r.dataset.pos === SKBT.sel ? '#EAF2FC' : ''); skHistLoad(); });
   const gns = [...box.querySelectorAll('tr.btg')].map(r => r.dataset.gn), pss = [...box.querySelectorAll('.btui')].map(u => u.closest('tr').dataset.pos);
   $('btLvM').onclick = () => { if (pss.some(p => SKBT.ou[p])) pss.forEach(p => SKBT.ou[p] = false); else gns.forEach(g => SKBT.og[g] = false); vis(); };
-  $('btLvP').onclick = () => { if (gns.some(g => SKBT.og[g] === false)) gns.forEach(g => SKBT.og[g] = true); else pss.forEach(p => SKBT.ou[p] = true); vis(); };
+  $('btLvP').onclick = () => { if (gns.some(g => SKBT.og[g] !== true)) gns.forEach(g => SKBT.og[g] = true); else pss.forEach(p => SKBT.ou[p] = true); vis(); };
   $('btQ').oninput = () => { SKBT.q = $('btQ').value; vis(); }; vis();
   document.querySelectorAll('input[name=btMode]').forEach(r => r.onchange = () => { SKBT.mode = r.value; skBalTDraw(); });
   box.querySelectorAll('.btX').forEach(c => c.onchange = vis);
@@ -6584,7 +6584,7 @@ function skPanelDraw() {
   if (a === 'adj') return skAdjDraw();   // v147
   if (a === 'rcv') {
     if (skLocOf(SKS.loc).kind === 'virt') { p.innerHTML = '<button type="button" class="btn" style="margin-top:12px" onclick="skRcvOpen()">📦 Від постачальника</button><p class="muted">Прихід одразу на ' + esc(skLocLab(skLocOf(SKS.loc))) + ': документ, кількість по тарах і наліпки.</p>'; return; }   // v151
-    p.innerHTML = '<label>Що приймаємо</label><div class="seg">' + [['gp', 'ГП з цеху'], ['sup', 'Від постачальника']].map(x => '<label><input type="radio" name="skRcv" value="' + x[0] + '"' + (SKS.rcv === x[0] ? ' checked' : '') + '><span>' + x[1] + '</span></label>').join('') + '</div><div id="skRcvP"></div>';   // v152: другий рівень
+    p.innerHTML = '<label>Що приймаємо</label><div class="seg">' + [['gp', 'ГП з цеху'], ['sup', 'Від постачальника'], ['ret', 'Повернення від покупця']].map(x => '<label><input type="radio" name="skRcv" value="' + x[0] + '"' + (SKS.rcv === x[0] ? ' checked' : '') + '><span>' + x[1] + '</span></label>').join('') + '</div><div id="skRcvP"></div>';   // v152: другий рівень
     document.querySelectorAll('input[name=skRcv]').forEach(r => r.onchange = () => { SKS.rcv = r.value; skRcvDraw(); });
     return skRcvDraw();
   }
@@ -6602,6 +6602,8 @@ function skRcvDraw() {   // v152
   const p = $('skRcvP'); if (!p) return;
   if (SKS.rcv === 'sup') { p.innerHTML = '<button type="button" class="btn" style="margin-top:12px" onclick="skRcvOpen()">📦 Від постачальника</button>' +
     '<p class="muted">Документ (фото, PDF або «прийде пізніше»), кількість по тарах і наліпки на кожну тару.</p>'; return; }
+  if (SKS.rcv === 'ret') { p.innerHTML = '<button type="button" class="btn" style="margin-top:12px" onclick="skRcvOpen(\'ret\')">↩ Повернення від покупця</button>' +   // v193
+    '<p class="muted">Двигуни, які повернув покупець, — на перевірку. Наліпка на кожну палету; далі — переміщення в цех і партія одразу на тестування.</p>'; return; }
   if (SKS.rcv === 'gp') { p.innerHTML = skGpHtml('Ящик ГП з цеху (неповні ящики свого корпусу)') +
     '<p class="muted">Повні ящики після пакування Вулик кладе на склад сам — їх треба лише підтвердити (блок «Ящики ГП чекають прийняття» вгорі). Переміщення з інших складів і цехів — «Прийміть на …» вгорі.</p>';
     return skGpWire(); }
@@ -7505,16 +7507,18 @@ function skTrSave() {
 // =============================================================== v108: ПРИЙМАННЯ ВІД ПОСТАЧАЛЬНИКА (Sklad.gs v12): прихід ПР-…, партії ПП-…, документ, наліпки 100 × 100
 let RCV = { files: [], up: 0, n: 0 };
 function skNfmt(v) { const x = Math.round((Number(v) || 0) * 1000) / 1000; const s = String(Math.trunc(Math.abs(x))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); const f = String(x).split('.')[1]; return (x < 0 ? '-' : '') + s + (f ? ',' + f : ''); }
-function skRcvOpen() {
-  const d = SKD; RCV = { files: [], up: 0, n: 0 };
-  const vl = skLocOf(SKS.loc), wh = (d.whLocs || []).concat(vl.kind === 'virt' && vl.code !== 'ВЯ' ? [vl] : []), site = String((d.me && d.me.site) || '').charAt(0);   // v151: + віртуальна, з якої відкрили
+function skRcvOpen(mode) {
+  const d = SKD, ret = mode === 'ret'; RCV = { files: [], up: 0, n: 0, ret: ret };   // v193: ret — повернення від покупця (лише склад)
+  const vl = skLocOf(SKS.loc), wh = (d.whLocs || []).concat(!ret && vl.kind === 'virt' && vl.code !== 'ВЯ' ? [vl] : []), site = String((d.me && d.me.site) || '').charAt(0);   // v151: + віртуальна, з якої відкрили
   const cur = wh.some(l => l.code === SKS.loc) ? SKS.loc : d.loc && wh.some(l => l.code === d.loc.code) ? d.loc.code : ((wh.find(l => site && l.code.charAt(0) === site) || {}).code || '');   // склад своєї будівлі
   const lab = l => l.code + (l.name && l.name !== l.code ? ' · ' + l.name : '');
   const seg = (name, list, on) => '<div class="seg wrap">' + list.map(x => '<label><input type="radio" name="' + name + '" value="' + esc(x[0]) + '"' + (x[0] === on ? ' checked' : '') + '><span>' + x[1] + '</span></label>').join('') + '</div>';
-  openModal('<div class="card"><div class="mid">Приймання від постачальника</div>' +
-    '<div class="muted">Один прихід = одна машина / накладна. Кожна позиція отримає номер партії приймання ПП-…, кожна тара (коробка, котушка, пакет) — наліпку.</div>' +
+  openModal('<div class="card"><div class="mid">' + (ret ? 'Повернення від покупця' : 'Приймання від постачальника') + '</div>' +
+    (ret ? '<div class="muted">Порахуйте штуки. Кожна палета (ящик) отримає наліпку «… · повернення» — не відвантажувати до перевірки.</div>'
+      : '<div class="muted">Один прихід = одна машина / накладна. Кожна позиція отримає номер партії приймання ПП-…, кожна тара (коробка, котушка, пакет) — наліпку.</div>') +
     '<label>На склад</label><select id="rvLoc" data-nocbx>' + (cur ? '' : '<option value="">— оберіть —</option>') + wh.map(l => '<option value="' + esc(l.code) + '"' + (l.code === cur ? ' selected' : '') + '>' + esc(lab(l)) + '</option>').join('') + '</select>' +
-    '<label>Постачальник</label><input type="text" id="rvSup" list="rvSupL" placeholder="назва з накладної"><datalist id="rvSupL">' + (d.suppliers || []).map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
+    (ret ? '<label>Покупець</label><input type="text" id="rvSup" placeholder="хто повернув"><datalist id="rvSupL"></datalist>' :
+    '<label>Постачальник</label><input type="text" id="rvSup" list="rvSupL" placeholder="назва з накладної"><datalist id="rvSupL">') + (ret ? [] : d.suppliers || []).map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
     '<label>Документ</label>' + seg('rvDoc', [['є', 'Є<br><small>фото / PDF</small>'], ['очікується', 'Прийде<br>пізніше'], ['без документа', 'Без<br>документа']], '') +
     '<div id="rvDocYes" style="display:none"><div class="grid" style="margin-top:8px"><button type="button" class="btn btn2" style="margin:0" id="rvCamB" onclick="$(\'rvCam\').click()">📷 Фото сторінки</button>' +
       '<button type="button" class="btn btn2" style="margin:0" onclick="$(\'rvPdf\').click()">📎 Файл / PDF</button></div>' +
@@ -7561,7 +7565,7 @@ function skRcvKnown(pos) {
   Object.keys(o).forEach(k => o[k].sort((a, b) => a - b)); return o;
 }
 function skRcvLine() {
-  const d = SKD, n = ++RCV.n;
+  const d = RCV.ret ? Object.assign({}, SKD, { positions: SKD.positions.filter(p => p.ret), groups: ['Двигуни'] }) : SKD, n = ++RCV.n;   // v193: повернення — лише «… · повернення»
   const div = document.createElement('div'); div.className = 'rvl'; div.dataset.n = n;
   div.style.cssText = 'border-top:1px solid #E7EDF1;margin-top:12px;padding-top:4px';
   div.innerHTML = '<label>Позиція ' + n + '</label><select id="rvP' + n + '">' + skPosOpts(d, '', '— оберіть —') + '</select>' +
@@ -7571,7 +7575,7 @@ function skRcvLine() {
     '<div class="row" style="align-items:flex-end;margin-top:8px"><div style="flex:1;min-width:0"><span class="muted">Усього</span><input type="text" inputmode="decimal" id="rvQ' + n + '" style="font-size:20px;font-weight:600;margin:0"></div>' +
     '<div style="flex:0 0 auto;min-width:0;padding-bottom:4px"><select id="rvU' + n + '" data-nocbx style="display:none;margin:0">' + opts(d.units, 'шт') + '</select><span id="rvUl' + n + '"></span></div></div>' +
     '<div id="rvH' + n + '" class="muted" style="margin-top:4px;min-height:18px"></div>' +
-    '<input type="text" id="rvL' + n + '" placeholder="партія постачальника (lot, batch, P/N)" style="margin-top:6px">';
+    '<input type="text" id="rvL' + n + '" placeholder="партія постачальника (lot, batch, P/N)" style="margin-top:6px' + (RCV.ret ? ';display:none' : '') + '">';
   $('rvLines').appendChild(div);
   const unitSet = () => { const v = $('rvP' + n).value, p = d.positions.find(x => x.name === v), oth = !p || v === d.other;
     if (p && p.unit) $('rvU' + n).value = p.unit; $('rvU' + n).style.display = oth && v ? 'block' : 'none';
@@ -7651,7 +7655,7 @@ function skRcvSave() {
   const d = SKD, err = t => { $('merr').textContent = t; };
   const loc = $('rvLoc').value, sup = $('rvSup').value.trim(), st = (document.querySelector('input[name=rvDoc]:checked') || {}).value;
   if (!loc) return err('Оберіть склад');
-  if (!sup) return err('Вкажіть постачальника');
+  if (!sup) return err(RCV.ret ? 'Вкажіть покупця' : 'Вкажіть постачальника');
   if (!st) return err('Документ: оберіть «Є», «Прийде пізніше» або «Без документа»');
   if (RCV.up) return err('Зачекайте — файли ще надсилаються');
   const files = RCV.files.filter(x => x.id).map(x => x.id);
@@ -7673,9 +7677,9 @@ function skRcvSave() {
   }
   if (!lines.length) return err('Додайте хоча б одну позицію');
   b.disabled = true; b._t = b.textContent; b.textContent = 'Приймаю…';
-  post('skladReceive', { code: CODE, loc: loc, supplier: sup, doc: { st: st, no: st === 'без документа' ? '' : $('rvNo').value, why: $('rvWhy').value, files: files },
+  post('skladReceive', { code: CODE, loc: loc, supplier: sup, kind: RCV.ret ? 'ret' : '', buyer: RCV.ret ? sup : '', doc: { st: st, no: st === 'без документа' ? '' : $('rvNo').value, why: $('rvWhy').value, files: files },
     comment: $('rvCm').value, pallet: false, lines: lines }).then(r => {
-    skIn(r); if (r.card && d.suppliers && d.suppliers.indexOf(sup) < 0) d.suppliers.unshift(sup);
+    skIn(r); if (r.card && !RCV.ret && d.suppliers && d.suppliers.indexOf(sup) < 0) d.suppliers.unshift(sup);
     skPpShow(r.card, { msg: r.msg, pdf: r.pdf, url: r.url, file: r.file });
   }).catch(e => skErr(e, b));
 }
