@@ -109,6 +109,8 @@ svg text{font-family:"IBM Plex Sans",Arial,sans-serif}
 .msg{padding:40px;text-align:center;color:var(--mute)}
 .toast{position:fixed;right:16px;bottom:16px;background:#22211f;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;z-index:20;display:none;max-width:420px}
 .spark{display:block}
+.node.offr{opacity:.38}
+.node.asm{border-style:dashed}
 @media(max-width:980px){.split{grid-template-columns:1fr}.side{position:static;max-height:none}}
 </style>
 </head>
@@ -119,6 +121,7 @@ svg text{font-family:"IBM Plex Sans",Arial,sans-serif}
     <p class="sub" id="sub">Завантаження даних Вулика…</p>
   </div>
   <div class="acts">
+    <span class="small muted">Типорозмір</span><span class="seg" id="typSeg" role="group" aria-label="Типорозмір"><button data-typ="all">усі</button><button data-typ="4320">4320</button><button data-typ="3115">3115</button></span>
     <span class="small muted" id="dirty"></span>
     <button id="bLoad" title="Перерахувати дані Вулика зараз (без кешу 10 хв)">Оновити дані</button>
     <button id="bReset" title="Повернути збережені налаштування">Скинути зміни</button>
@@ -142,6 +145,7 @@ svg text{font-family:"IBM Plex Sans",Arial,sans-serif}
 </main>
 <div class="toast" id="toast" role="status"></div>
 <script>
+/* engine v5 · 02.12.2026: бази з підшипниками по цехах (RBP → S11.2), нестача бази як дефіцит; черги за типорозміром */
 /* plan engine — модель потужностей, випуску й закупівель (по днях). Чисті функції: build(D, S) → M; run(M) → R; orders(M, R) → O.
    D — дані сервера (Plan.gs apiPlan); S — налаштування (станції, розширення, параметри, закупівлі). */
 const PE = (() => {
@@ -150,7 +154,7 @@ const ZONES = [
   { z: 'Ж2.2', name: 'Жуляни · В2', flows: ['ST', 'RT', 'BRG'] },
   { z: 'Ж2.1', name: 'Жуляни · В1', flows: ['RTP', 'MT'] }
 ];
-const FLOW_NAME = { ST: 'Статор', RT: 'Ротор', BRG: 'База з підшипниками (робота без партії)', RTP: 'Гравіювання покупних роторів', MT: 'Двигун' };
+const FLOW_NAME = { ST: 'Статор', RT: 'Ротор', BRG: 'Підшипники в базу (робота без партії → S11.2)', RTP: 'Гравіювання покупних роторів (F4п, в11)', MT: 'Двигун' };
 const TYPS = ['3115', '4320'];
 const VERS = ['в11', 'в22', 'в12', 'в21'];
 const DEF = {
@@ -250,6 +254,8 @@ function build(D, S) {
       have: ob ? ob.max : 0, plan: ob ? ob.max : 0, n: nrm, nDef: Object.assign({}, nrm), nSrc: nsrc, free: info.type === 'П' || SCAL.indexOf(step) >= 0, scal: SCAL.indexOf(step) >= 0, note: '', saved: !!sv };
     if (sv) { if (sv.have !== null) x.have = sv.have; if (sv.plan !== null) x.plan = sv.plan; if (sv.n3115) x.n['3115'] = sv.n3115; if (sv.n4320) x.n['4320'] = sv.n4320; x.free = !!sv.free; x.note = sv.note || ''; }
     TYPS.forEach(t => { const o = OI.nm[Z.z + '|' + step + '|' + t]; x['o' + t] = o || null; });
+    // v5: S11.2 у цеху є, а «Встановлення підшипника» (робота без партії) не записано — припускаємо 1 станцію (видно в «Питаннях»)
+    if (step === 'RBP' && !sv && !x.obsMax && OI.st[Z.z + '|S11.2']) { x.have = x.plan = 1; x.assumedSt = true; x.note = 'припущення: S11.2 тут роблять, а «Встановлення підшипника» не записано'; }
     ST[key] = x;
   })));
   const EXP = ((S && S.exp) || []).filter(e => e.on !== false && e.zone && e.flow).map(e => Object.assign({}, e, { lines: Number(e.lines) || 0 }));
@@ -326,8 +332,9 @@ function run(M, opt) {
   const push = (z, f, lot) => { const r = routes[lot.r]; if (lot.i >= r.length) return finish(z, f, lot); const a = q0(z, f, r[lot.i]), l = a[a.length - 1];
     if (l && l.t === lot.t && l.kv === lot.kv && l.c === lot.c && l.v === lot.v && l.r === lot.r && l.i === lot.i && l.hd === lot.hd && l.h === lot.h) l.q += lot.q; else a.push(lot); };
   const pool = { own: {}, ownR: {}, pST: {}, pRraw: {}, pR: {}, base: {} }; TYPS.forEach(t => { Object.keys(pool).forEach(k => pool[k][t] = 0); });
-  const out = { mt: [], own: [], f1: [], idle: [], lack: [], lackStep: [], arrP: [], cons: {}, proc: {}, cap: {}, que: {}, pools: [], t3115: '', stuck: [] };
-  for (let i = 0; i < T; i++) out.mt.push({}), out.f1.push({}), out.idle.push({}), out.lack.push({}), out.lackStep.push({}), out.arrP.push({}), out.own.push({ ST3115: 0, ST4320: 0, RT3115: 0, RT4320: 0 }), out.pools.push(null);
+  pool.base = {}; ZONES.forEach(Z => { if (Z.flows.indexOf('BRG') >= 0) TYPS.forEach(t => pool.base[Z.z + '|' + t] = 0); });   // v5: бази з підшипниками — у кожному цеху свої
+  const out = { mt: [], own: [], f1: [], idle: [], lack: [], lackStep: [], arrP: [], cons: {}, proc: {}, cap: {}, que: {}, queT: {}, pools: [], t3115: '', stuck: [], bMade: [], bUsed: [], bShort: [], lackSI: [] };
+  for (let i = 0; i < T; i++) out.mt.push({}), out.f1.push({}), out.idle.push({}), out.lack.push({}), out.lackStep.push({}), out.arrP.push({}), out.own.push({ ST3115: 0, ST4320: 0, RT3115: 0, RT4320: 0 }), out.pools.push(null), out.bMade.push({}), out.bUsed.push({}), out.bShort.push({}), out.lackSI.push({});
   let DAY = -1;
   function finish(z, f, lot) {
     if (f === 'ST') pool.own[lot.t] += lot.q;
@@ -357,7 +364,7 @@ function run(M, opt) {
       push(z === 'Ж2.1' ? 'Ж2.2' : z, 'RT', { t: p.t, kv: '', c: p.c, v: '', q: q, r: R(r), i: 0, hd: -1, h: 0 }); }
     else if (p.k === 'MT') { const mr = M.MTR[p.t]; push(z === 'Ж2.2' ? 'Ж2.1' : z, 'MT', { t: p.t, kv: p.kv, c: p.c, v: '', q: q, r: R(mr.slice(mr.indexOf(p.stage) + 1)), i: 0, hd: -1, h: 0 }); }
     else if (p.k === 'MTF') { const mr = M.MTR[p.t]; push(z === 'Ж2.2' ? 'Ж2.1' : z, 'MT', { t: p.t, kv: p.kv, c: p.c, v: p.v, q: q, r: R(mr.slice(mr.indexOf('K2'))), i: 0, hd: -1, h: 0 }); }
-    else if (p.k === 'BASE') pool.base[p.t] += q;
+    else if (p.k === 'BASE') { const bz = z === 'Ж2.1' ? 'Ж2.2' : z; if (pool.base[bz + '|' + p.t] !== undefined) pool.base[bz + '|' + p.t] += q; }
     else if (p.k === 'STF') pool.own[p.t] += q;
     else if (p.k === 'RTF') pool.ownR[p.t] += q;
     else if (p.k === 'RTU') push(z === 'Ж2.1' ? 'Ж2.2' : z, 'RT', { t: p.t, kv: '', c: p.c, v: '', q: q, r: R(['F4']), i: 0, hd: -1, h: 0 });
@@ -369,7 +376,8 @@ function run(M, opt) {
   pool.pST['3115'] = pv('ST-3115-P-YE') + pv('ST-3115-P-BK') + pv('ST-3115-P-900') + pv('ST-3115-P-700');
   pool.pST['4320'] = pv('ST-4320-P');
   pool.pRraw['3115'] = pv('RT-3115-P-BL') + pv('RT-3115-P-BK'); pool.pRraw['4320'] = pv('RT-4320-P-BL') + pv('RT-4320-P-BK');
-  const init = { pools: JSON.parse(JSON.stringify(pool)), que: {} }; Object.keys(Q).forEach(k => init.que[k] = Q[k].reduce((s, l) => s + l.q, 0));
+  const qt = k => { const o = {}; TYPS.forEach(t => o[t] = 0); Q[k].forEach(l => o[l.t] = (o[l.t] || 0) + l.q); return o; };
+  const init = { pools: JSON.parse(JSON.stringify(pool)), que: {}, queT: {} }; Object.keys(Q).forEach(k => { init.que[k] = Q[k].reduce((s, l) => s + l.q, 0); init.queT[k] = qt(k); });
   // --- компоненти
   const avail = {}; Object.keys(I).forEach(c => avail[c] = I[c].stock + I[c].itr + I[c].tr);
   const NM = {}; (D.norms || []).forEach(n => { if (n.cond.toLowerCase() === 'вихід') return; (NM[n.step + '|' + n.typ] = NM[n.step + '|' + n.typ] || []).push(n); });
@@ -405,22 +413,27 @@ function run(M, opt) {
     const d = days[DAY];
     Object.keys(ARR).forEach(c => { const q = ARR[c][DAY]; if (!q) return; if (avail[c] !== undefined) avail[c] += q; out.arrP[DAY][c] = q;   // прихід замовлень (HARD)
       if (c === 'ST-4320-P') pool.pST['4320'] += q; if (c === 'RT-4320-P-BL') pool.pRraw['4320'] += q; });
-    ZONES.forEach(Z => Z.flows.forEach(f => {
+    ZONES.forEach(Z => Z.flows.slice().sort((a, b) => (a === 'BRG' ? -1 : 0) - (b === 'BRG' ? -1 : 0)).forEach(f => {   // v5: бази з підшипниками — до S11.2 того ж дня
       const steps = M.flowSteps[f];
       steps.forEach(step => {
         const x = M.ST[Z.z + '|' + f + '|' + step]; if (!x) return;
         const st = stations(M, x, d) * P.shifts, free = !!x.free;
         let cap = free ? Infinity : st;   // станціє-дні
         const capKey = x.key; const ck = out.cap[capKey] = out.cap[capKey] || new Array(T).fill(0); ck[DAY] = free ? 0 : st;
-        const used0 = cap;
+        const used0 = cap; let lk = 0;   // v5: нестача, уже записана на цьому кроці сьогодні (не більше за вільну потужність)
         const proc = (lot, want) => {   // обробити want шт партії lot на цьому кроці; повертає оброблено
           const n = x.n[lot.t] || P.lineRate, byCap = Math.min(want, free ? want : cap * n), byC = maxBy(step, lot); let q = Math.min(byCap, byC);
-          if (byC < byCap - 0.5 && LIM) { const L = out.lack[DAY]; L[LIM] = (L[LIM] || 0) + Math.floor(byCap - byC); const ls = out.lackStep[DAY]; ls[x.key] = (ls[x.key] || 0) + Math.floor(byCap - byC); }
-          if (step === 'S11.2' && f === 'ST') q = Math.min(q, pool.base[lot.t]);
+          if (byC < byCap - 0.5 && LIM) { let miss = Math.floor(byCap - byC); if (!free) miss = Math.min(miss, Math.max(0, Math.floor(cap * n - lk)));
+            if (miss > 0) { lk += miss; const L = out.lack[DAY]; L[LIM] = (L[LIM] || 0) + miss; const ls = out.lackStep[DAY]; ls[x.key] = (ls[x.key] || 0) + miss;
+              const si = out.lackSI[DAY][x.key] = out.lackSI[DAY][x.key] || {}; si[LIM] = (si[LIM] || 0) + miss; } }
+          if (step === 'S11.2' && f === 'ST') { const bk = x.zone + '|' + lot.t, b = Math.max(0, pool.base[bk] || 0);
+            if (q > b + 0.5) { const sh = Math.min(Math.floor(q - b), Math.max(0, Math.floor(cap * n - lk))), L = out.lack[DAY], ls = out.lackStep[DAY], bs = out.bShort[DAY]; const c = 'SFG-BASEBRG-' + lot.t;
+              if (sh > 0) { lk += sh; L[c] = (L[c] || 0) + sh; ls[x.key] = (ls[x.key] || 0) + sh; bs[bk] = (bs[bk] || 0) + sh; } }
+            q = Math.min(q, b); }
           q = Math.floor(q + 1e-9); if (q <= 0) return 0;
           if (!free) cap -= q / n;
           lineNorms(step, lot).forEach(nm => use(nm, q));
-          if (step === 'S11.2' && f === 'ST') pool.base[lot.t] -= q;
+          if (step === 'S11.2' && f === 'ST') { const bk = x.zone + '|' + lot.t; pool.base[bk] -= q; out.bUsed[DAY][bk] = (out.bUsed[DAY][bk] || 0) + q; }
           pr(capKey, lot.t, q);
           return q;
         };
@@ -456,9 +469,9 @@ function run(M, opt) {
             const q = proc(lot, Math.floor(room * pp[1])); if (q > 0) { advance(lot, q); done += q; } });
           budget -= done / bn; }); }
         // 3) робота без партії: база з підшипниками — до запасу на 3 дні S11.2
-        if (f === 'BRG') SEQ.forEach(t => { if (!startOk(t) && pool.base[t] <= 0 && !hasQ(t, 'S11.2')) return;
-          const need = 3 * s112cap(t, d) - pool.base[t]; if (need <= 0) return;
-          const lot = { t: t, kv: '', c: '', v: '', q: 0 }; const q = proc(lot, Math.floor(need)); if (q > 0) pool.base[t] += q; });
+        if (f === 'BRG') SEQ.forEach(t => { const bk = Z.z + '|' + t; if (!startOk(t) && !(pool.base[bk] > 0) && !hasQ(t, 'S11.2', Z.z)) return;
+          const need = 3 * s112cap(t, d, Z.z) - (pool.base[bk] || 0); if (need <= 0) return;
+          const lot = { t: t, kv: '', c: '', v: '', q: 0 }; const q = proc(lot, Math.floor(need)); if (q > 0) { pool.base[bk] += q; out.bMade[DAY][bk] = (out.bMade[DAY][bk] || 0) + q; } });
         // 4) гравіювання покупних роторів — до запасу на 2 дні збирання
         if (f === 'RTP') SEQ.forEach(t => {
           const rawOk = !HARD && I[t === '4320' ? 'RT-4320-P-BL' : 'RT-3115-P-BL'] && I[t === '4320' ? 'RT-4320-P-BL' : 'RT-3115-P-BL'].re;
@@ -498,7 +511,8 @@ function run(M, opt) {
       });
     }));
     // черги на кінець дня
-    Object.keys(Q).forEach(k => { const s = Q[k].reduce((a, l) => a + l.q, 0); const a = out.que[k] = out.que[k] || new Array(T).fill(0); a[DAY] = s; });
+    Object.keys(Q).forEach(k => { const s = Q[k].reduce((a, l) => a + l.q, 0); const a = out.que[k] = out.que[k] || new Array(T).fill(0); a[DAY] = s;
+      const o = qt(k), b = out.queT[k] = out.queT[k] || {}; TYPS.forEach(t => (b[t] = b[t] || new Array(T).fill(0))[DAY] = o[t]); });
     out.pools[DAY] = JSON.parse(JSON.stringify(pool));
     let any3115 = false; Object.keys(out.proc).forEach(k => { const a = out.proc[k]['3115']; if (a && a[DAY] > 0) any3115 = true; });
     if (any3115) out.t3115 = d;
@@ -506,12 +520,12 @@ function run(M, opt) {
   function flowQ(z, f, t) { let s = 0; Object.keys(Q).forEach(k => { if (k.indexOf(z + '|' + f + '|') === 0) Q[k].forEach(l => { if (!t || l.t === t) s += l.q; }); }); return s; }
   function bottleneck(z, f, route, t, d) { let m = Infinity; route.forEach(c => { const x = M.ST[z + '|' + f + '|' + c]; if (!x || x.free) return;
     const sh = branchShare(M, t, c); if (sh <= 0) return; m = Math.min(m, stations(M, x, d) * P.shifts * (x.n[t] || P.lineRate) / sh); }); return m === Infinity ? 0 : m; }
-  function hasQ(t, step) { return Object.keys(Q).some(k => k.split('|')[2] === step && Q[k].some(l => l.t === t)); }
-  function s112cap(t, d) { let s = 0; ZONES.forEach(Z => { const x = M.ST[Z.z + '|ST|S11.2']; if (x && M.RS[t].steps.indexOf('S11.2') >= 0) s += stations(M, x, d) * P.shifts * (x.n[t] || 0); }); return s; }
+  function hasQ(t, step, z) { return Object.keys(Q).some(k => (!z || k.split('|')[0] === z) && k.split('|')[2] === step && Q[k].some(l => l.t === t)); }
+  function s112cap(t, d, z) { let s = 0; ZONES.forEach(Z => { if (z && Z.z !== z) return; const x = M.ST[Z.z + '|ST|S11.2']; if (x && M.RS[t].steps.indexOf('S11.2') >= 0) s += stations(M, x, d) * P.shifts * (x.n[t] || 0); }); return s; }
   function f1cap(t, d) { let s = 0; ZONES.forEach(Z => { const x = M.ST[Z.z + '|MT|' + M.flowSteps.MT[0]]; if (x) s += stations(M, x, d) * P.shifts * (x.n[t] || 0); }); return s; }
   // застрягле: черги на кінець, де немає станцій
-  Object.keys(Q).forEach(k => { const s = Q[k].reduce((a, l) => a + l.q, 0); if (s > 0) { const x = M.ST[k]; out.stuck.push({ key: k, q: s, st: x ? stations(M, x, days[T - 1]) : 0 }); } });
-  out.final = { pools: pool, que: {} }; Object.keys(Q).forEach(k => out.final.que[k] = Q[k].reduce((a, l) => a + l.q, 0));
+  Object.keys(Q).forEach(k => { const s = Q[k].reduce((a, l) => a + l.q, 0); if (s > 0) { const x = M.ST[k]; out.stuck.push({ key: k, q: s, qt: qt(k), st: x ? stations(M, x, days[T - 1]) : 0 }); } });
+  out.final = { pools: pool, que: {}, queT: {} }; Object.keys(Q).forEach(k => { out.final.que[k] = Q[k].reduce((a, l) => a + l.q, 0); out.final.queT[k] = qt(k); });
   out.init = init; out.I = I; out.avail = avail;
   return out;
 }
@@ -561,7 +575,7 @@ return { ZONES: ZONES, FLOW_NAME: FLOW_NAME, TYPS: TYPS, VERS: VERS, DEF: DEF, b
 <script>
 /* plan.html — сторінка планування Вулика. Дані: сервер (Plan.gs, запит plan) або вбудований знімок (window.PLAN_DATA).
    Налаштування моделі: станції, розширення, параметри, закупівлі — зберігаються на сервері (planSave); незбережене — у чернетці браузера. */
-const PAGE_VERSION = 'plan.html v4 · 02.12.2026';   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
+const PAGE_VERSION = 'plan.html v5 · 02.12.2026';   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const store = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -579,7 +593,15 @@ const DIRS = { ST: 'v22', RT: 'v22', BRG: 'v22', RTP: 'v11', MT: '' };
 const toast = (t, ms) => { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => e.style.display = 'none', ms || 3500); };
 
 let D = null, S = null, S0 = null, M = null, R = null, O = null, RH = null, ISS = [];
-const UI = { tab: 'lines', sel: '', item: '', filt: 'all', grp: 'week' };
+const UI = { tab: 'lines', sel: '', item: '', filt: 'all', grp: 'week', typ: ['all', '4320', '3115'].indexOf(store('plan-typ')) >= 0 ? store('plan-typ') : 'all' };
+/* v5: фільтр типорозміру — усі / 4320 / 3115 */
+const TY = () => UI.typ === 'all' ? PE.TYPS : [UI.typ];
+const inTy = t => UI.typ === 'all' || t === UI.typ;
+const T0 = () => UI.typ === '3115' ? '3115' : '4320';   // типорозмір для потужностей ліній
+const TYTXT = () => UI.typ === 'all' ? '' : ' · лише ' + UI.typ;
+const itemTy = (c, x) => { if (UI.typ === 'all') return true; if (/^SFG-BASEBRG-/.test(c)) return c.slice(-4) === UI.typ; if (!x) return true;
+  if (x.purch) return c.indexOf(UI.typ) >= 0; return !!(x.used[UI.typ] || x.used['*']); };
+const nameOf = c => { const m = /^SFG-BASEBRG-(\d{4})$/.exec(c); if (m) return 'база з підшипниками ' + m[1] + ' (робота без партії)'; return RH && RH.I[c] ? RH.I[c].name : R && R.I[c] ? R.I[c].name : c; };
 const LIVE = typeof window.PLAN_DATA === 'undefined';
 
 /* ---------- завантаження ---------- */
@@ -622,43 +644,45 @@ function recalc() {
   const t0 = performance.now();
   M = PE.build(D, sForEngine()); R = PE.run(M); O = PE.orders(M, R);
   const arr = {}; Object.keys(O).forEach(c => { if (!O[c].list.length) return; const a = arr[c] = new Array(M.days.length).fill(0); O[c].list.forEach(l => { if (l.arrive < a.length) a[l.arrive] += l.q; }); });
-  RH = PE.run(M, { hard: 1, arr: arr }); ISS = issues();
+  RH = PE.run(M, { hard: 1, arr: arr });
   $('#sub').innerHTML = 'Дані Вулика на ' + esc(D.at) + ' · горизонт ' + dfull(M.days[0]) + ' – ' + dfull(M.days[M.days.length - 1]) + ' (' + M.days.length + ' р.д.)' +
     (LIVE ? (D.cached ? ' · з кешу' : '') : ' · <b>знімок</b>') + ' · модель ' + Math.round(performance.now() - t0) + ' мс';
-  $('#issN').textContent = ISS.filter(i => i.lvl !== 'info').length;
-  kpis(); render();
+  refresh();
 }
+function refresh() { ISS = issues(); $('#issN').textContent = ISS.filter(i => i.lvl !== 'info' && (!i.typ || inTy(i.typ))).length;
+  document.querySelectorAll('#typSeg [data-typ]').forEach(b => b.setAttribute('aria-pressed', b.dataset.typ === UI.typ)); kpis(); render(); }
 function render() { ({ lines: rLines, out: rOut, buy: rBuy, iss: rIss, par: rPar })[UI.tab](); }
 
 /* ---------- підсумки ---------- */
 function totals(X) {
-  X = X || RH; const v = {}, t = {}; X.mt.forEach(o => Object.keys(o).forEach(k => { const [ty, ver] = k.split('|'); v[ver] = (v[ver] || 0) + o[k]; t[ty] = (t[ty] || 0) + o[k]; }));
+  X = X || RH; const v = {}, t = {}; X.mt.forEach(o => Object.keys(o).forEach(k => { const [ty, ver] = k.split('|'); if (!inTy(ty)) return; v[ver] = (v[ver] || 0) + o[k]; t[ty] = (t[ty] || 0) + o[k]; }));
   const own = { ST4320: 0, RT4320: 0, ST3115: 0, RT3115: 0 }; X.own.forEach(o => Object.keys(o).forEach(k => own[k] += o[k]));
   return { v: v, t: t, own: own, all: Object.keys(t).reduce((s, k) => s + t[k], 0) };
 }
 function kpis() {
   const T = totals(), TP = totals(R), days = M.days.length, mix = (T.v['в12'] || 0) + (T.v['в21'] || 0);
   const soon = M.days[Math.min(days - 1, 9)];
-  const due = Object.keys(O).filter(c => O[c].list.length && M.days[O[c].list[0].day] <= soon);
-  const urg = Object.keys(O).filter(c => O[c].short >= 0 || (O[c].list[0] && O[c].list[0].day === 0 && O[c].runOut >= 0 && O[c].runOut < R.I[c].lt));
-  const ln = linesSummary(); const lsum = f => ln.filter(x => x.flow === f).reduce((s, x) => s + x.lines, 0);
+  const due = Object.keys(O).filter(c => itemTy(c, R.I[c]) && O[c].list.length && M.days[O[c].list[0].day] <= soon);
+  const urg = Object.keys(O).filter(c => itemTy(c, R.I[c]) && (O[c].short >= 0 || (O[c].list[0] && O[c].list[0].day === 0 && O[c].runOut >= 0 && O[c].runOut < R.I[c].lt)));
+  const ln = linesSummary(); const lsum = f => ln.filter(x => x.flow === f).reduce((s, x) => s + x.lines, 0), t0 = T0();
   $('#kpis').innerHTML = [
     ['Двигунів за горизонт', nk(T.all), TP.all - T.all > 0.01 * TP.all ? '<span style="color:var(--bad)">без дефіциту було б ' + nk(TP.all) + '</span>' : nk(T.all / days) + ' за р.д. у середньому'],
     ['в11 — з покупних', nk(T.v['в11'] || 0), 'в22 — ' + nk(T.v['в22'] || 0) + (mix ? ' · змішані ' + nk(mix) : '') + ' · з НЗВ ' + nk(T.v['НЗВ'] || 0)],
-    ['4320', nk(T.t['4320'] || 0), '3115 — ' + nk(T.t['3115'] || 0) + (R.t3115 ? ', остання операція ' + dfull(R.t3115) : '')],
-    ['Власних статорів 4320', nk(T.own.ST4320), 'роторів — ' + nk(T.own.RT4320) + ' · ' + unpairedTxt()],
-    ['Ліній статорів', nf(lsum('ST'), 1), 'роторів ' + nf(lsum('RT'), 1) + ' · збирання ' + nf(lsum('MT'), 1) + ' · гравіювання в1 ' + nf(lsum('RTP'), 1)],
+    UI.typ === 'all' ? ['4320', nk(T.t['4320'] || 0), '3115 — ' + nk(T.t['3115'] || 0) + (R.t3115 ? ', остання операція ' + dfull(R.t3115) : '')]
+      : ['Доробка НЗВ ' + UI.typ, nk(T.v['НЗВ'] || 0), UI.typ === '3115' ? (R.t3115 ? 'остання операція 3115 — ' + dfull(R.t3115) : 'операцій 3115 немає') : 'двигунів із незавершених партій'],
+    ['Власних статорів ' + t0, nk(T.own['ST' + t0]), 'роторів — ' + nk(T.own['RT' + t0]) + ' · ' + unpairedTxt(t0)],
+    ['Ліній статорів' + (UI.typ === 'all' ? '' : ' ' + t0), nf(lsum('ST'), 1), 'роторів ' + nf(lsum('RT'), 1) + ' · збирання ' + nf(lsum('MT'), 1) + ' · гравіювання в1 ' + nf(lsum('RTP'), 1) + ' · підшипники в базу ' + nf(lsum('BRG'), 1)],
     ['Замовити за 2 тижні', String(due.length), urg.length ? '<span style="color:var(--bad)">дефіцит до приходу: ' + urg.length + '</span>' : 'дефіциту до приходу немає']
   ].map(k => '<div class="kpi"><span>' + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>').join('');
 }
-function unpairedTxt() { const p = RH.final.pools; const a = Math.round(p.own['4320'] || 0), b = Math.round(p.ownR['4320'] || 0);
+function unpairedTxt(t) { t = t || '4320'; const p = RH.final.pools; const a = Math.round(p.own[t] || 0), b = Math.round(p.ownR[t] || 0);
   return a > 500 ? 'без пари наприкінці: статорів ' + nk(a) : b > 500 ? 'без пари наприкінці: роторів ' + nk(b) : 'власні статори й ротори в парі'; }
 
 /* ---------- лінії ---------- */
 function stepUse(x) {   // середнє завантаження за горизонт: оброблено / можливо (станціє-дні)
   const cap = R.cap[x.key] || [], pr = R.proc[x.key] || {}; let used = 0, av = 0;
-  cap.forEach((c, i) => { av += c; PE.TYPS.forEach(t => { const a = pr[t]; if (a && a[i]) used += a[i] / (x.n[t] || M.P.lineRate); }); });
-  const out = PE.TYPS.reduce((s, t) => s + (pr[t] ? pr[t].reduce((a, b) => a + b, 0) : 0), 0);
+  cap.forEach((c, i) => { av += c; PE.TYPS.forEach(t => { const a = pr[t]; if (a && a[i]) used += a[i] / (x.n[t] || M.P.lineRate); }); });   // завантаження — завжди за обома типорозмірами
+  const out = TY().reduce((s, t) => s + (pr[t] ? pr[t].reduce((a, b) => a + b, 0) : 0), 0);
   return { u: av ? used / av : 0, out: out, perDay: out / M.days.length };
 }
 function flowNodes(z, f) { return M.flowSteps[f].map(s => M.ST[z + '|' + f + '|' + s]).filter(Boolean); }
@@ -666,13 +690,14 @@ function flowTypsSteps(f, t) { return f === 'ST' ? M.RS[t].steps : f === 'RT' ? 
 function linesSummary() {
   const out = [];
   PE.ZONES.forEach(Z => Z.flows.forEach(f => {
-    const xs = flowNodes(Z.z, f), t = '4320', rs = flowTypsSteps(f, t);
+    const xs = flowNodes(Z.z, f), t = T0(), rs = flowTypsSteps(f, t);
     const ec = (x, d) => PE.stations(M, x, d) * M.P.shifts * (x.n[t] || 0) / Math.max(0.01, PE.branchShare(M, t, x.step));
     let bn = null, cap = Infinity; xs.forEach(x => { if (x.free || rs.indexOf(x.step) < 0) return; const c = ec(x, M.days[0]); if (c < cap) { cap = c; bn = x; } });
     let capE = Infinity; xs.forEach(x => { if (x.free || rs.indexOf(x.step) < 0) return; capE = Math.min(capE, ec(x, M.days[M.days.length - 1])); });
     if (xs.length < 2) bn = null;
     const have = xs.filter(x => !x.free).reduce((s, x) => s + (Number(x.have) || 0), 0), plan = xs.filter(x => !x.free).reduce((s, x) => s + (Number(x.plan) || 0), 0);
     const last = xs[xs.length - 1], use = last ? stepUse(last) : { perDay: 0 };
+    if (f === 'BRG' && M.RS[t].steps.indexOf('S11.2') < 0) { cap = 0; capE = 0; }   // типорозмір іде через S11.1 — бази з підшипниками не потрібні
     out.push({ zone: Z.z, zname: Z.name, flow: f, bn: bn, one: xs.length < 2, cap: cap === Infinity ? 0 : cap, capE: capE === Infinity ? 0 : capE, lines: (cap === Infinity ? 0 : cap) / M.P.lineRate,
       linesE: (capE === Infinity ? 0 : capE) / M.P.lineRate, have: have, plan: plan, perDay: use.perDay });
   }));
@@ -684,7 +709,7 @@ function rLines() {
   const LS = linesSummary(), ex = {}; LS.forEach(l => ex[l.zone + '|' + l.flow] = l);
   let h = '<div class="split"><div>';
   h += '<div class="legend"><span><i style="background:var(--acc)"></i>станція в плані</span><span><i style="border:1.5px solid #b9b6ac;background:#fff"></i>є, не в плані</span>' +
-    '<span><i style="border:1.5px dashed var(--v11);background:#fff"></i>нова лінія (з дати)</span><span><i style="background:var(--bad)"></i>вузьке місце (4320)</span><span>смужка — завантаження за горизонт</span><span>черга — НЗВ зараз</span></div>';
+    '<span><i style="border:1.5px dashed var(--v11);background:#fff"></i>нова лінія (з дати)</span><span><i style="background:var(--bad)"></i>вузьке місце (' + T0() + ')</span><span>смужка — завантаження за горизонт</span><span>черга — НЗВ зараз</span></div>';
   PE.ZONES.forEach(Z => {
     h += '<section class="zone"><h2>' + esc(Z.name) + ' <small>' + esc(Z.z) + '</small></h2>';
     Z.flows.forEach(f => {
@@ -696,14 +721,15 @@ function rLines() {
         ' · випуск у середньому ' + nk(L.perDay) + '/р.д.</span></div><div class="chain">';
       xs.forEach((x, i) => {
         const st = Number(x.plan) || 0, hv = Math.max(st, Number(x.have) || 0), e = PE.expAdd(M, x), u = stepUse(x);
-        const q0 = (R.init.que[x.key] || 0), isBn = L.bn && L.bn.key === x.key;
+        const qt0 = R.init.queT[x.key] || {}, q0 = TY().reduce((a, t) => a + (qt0[t] || 0), 0), isBn = L.bn && L.bn.key === x.key;
+        const onR = TY().some(t => f === 'BRG' ? M.RS[t].steps.indexOf('S11.2') >= 0 : flowTypsSteps(f, t).indexOf(x.step) >= 0);
         let dots = ''; for (let k = 0; k < hv; k++) dots += '<span class="dot ' + (k < st ? 'on' : 'off') + '"></span>'; for (let k = 0; k < e.add; k++) dots += '<span class="dot exp" title="з ' + dfull(e.from) + '"></span>';
-        const cap4 = st * M.P.shifts * (x.n['4320'] || 0);
-        h += (i ? '<span class="arr"></span>' : '') + '<div class="node T-' + esc(x.type) + (isBn ? ' bn' : '') + (!x.free && !st && !e.add ? ' zero' : '') + (UI.sel === x.key ? ' sel' : '') +
+        const cap4 = st * M.P.shifts * (x.n[T0()] || 0);
+        h += (i ? '<span class="arr"></span>' : '') + '<div class="node T-' + esc(x.type) + (isBn ? ' bn' : '') + (!x.free && !st && !e.add ? ' zero' : '') + (UI.sel === x.key ? ' sel' : '') + (onR ? '' : ' offr') + (x.assumedSt ? ' asm' : '') +
           '" data-k="' + esc(x.key) + '" title="' + esc(x.step + ' · ' + x.name) + '"><div class="hd"><b>' + esc(x.step) + '</b><span class="ty">' + (x.free ? 'не обмежує' : st + (e.add ? '+' + e.add : '') + ' ст.') + '</span></div>' +
           '<div class="nm">' + esc(x.name) + '</div><div class="dots">' + (x.free ? '<span class="small muted">піч / без обмеження</span>' : dots) + '</div>' +
           '<div class="cap">' + (x.free ? '∞' : nk(cap4) + '/день') + '</div><div class="bar"><i class="' + (u.u > 0.9 ? 'hot' : '') + '" style="width:' + Math.round(Math.min(1, u.u) * 100) + '%"></i></div>' +
-          '<div class="q">' + (q0 > 0 ? 'черга <b>' + nk(q0) + '</b>' : '') + '</div></div>';
+          '<div class="q">' + (q0 > 0 ? 'черга <b>' + nk(q0) + '</b>' : '') + (x.assumedSt ? ' <span class="chip warn" title="' + esc(x.note) + '">припущення</span>' : '') + (onR ? '' : ' <span class="small muted">не в маршруті ' + esc(UI.typ) + '</span>') + '</div></div>';
       });
       h += '</div></div>';
     });
@@ -717,7 +743,8 @@ function rLines() {
 function linesTable(LS) {
   let h = '<div class="card"><h3>Лінії</h3><table><thead><tr><th>Цех · потік</th><th class="r">≈ ліній</th><th class="r">станцій</th><th class="r">шт/р.д.</th></tr></thead><tbody>';
   LS.forEach(l => { h += '<tr><td>' + esc(l.zone) + ' · ' + esc(PE.FLOW_NAME[l.flow].split(' (')[0]) + '</td><td class="r num">' + nf(l.lines, 1) + (Math.abs(l.linesE - l.lines) > 0.05 ? '→' + nf(l.linesE, 1) : '') + '</td><td class="r num">' + l.plan + '/' + l.have + '</td><td class="r num">' + nk(l.perDay) + '</td></tr>'; });
-  return h + '</tbody></table><p class="small muted">Лінія — умовно ' + M.P.lineRate + ' шт за зміну на кожному кроці; ≈ ліній = вузьке місце потоку (4320) / ' + M.P.lineRate + '.</p></div>';
+  return h + '</tbody></table><p class="small muted">Лінія — умовно ' + M.P.lineRate + ' шт за зміну на кожному кроці; ≈ ліній = вузьке місце потоку (' + T0() + ') / ' + M.P.lineRate + '.</p>' +
+    '<p class="small muted"><b>Підшипники в базу</b> (BRG) — робота без партії «Встановлення підшипника»: база статора + підшипники → база з підшипниками, яку бере S11.2 (маршрут В). <b>Гравіювання покупних роторів</b> (RTP) — F4п на Ж2.1 перед збиранням в11.</p></div>';
 }
 function editorHtml() {
   const x = M.ST[UI.sel];
@@ -733,7 +760,8 @@ function editorHtml() {
     '<label>Норма 3115, шт/зміну <input type="number" min="0" step="10" data-n="3115" value="' + Math.round(x.n['3115']) + '"></label><div class="small muted">' + ob('3115') + '</div>' +
     '<label><span>Не обмежує (піч, контроль без людей)</span><input type="checkbox" id="eFree"' + (x.free ? ' checked' : '') + '></label>' +
     '<label>Примітка <input type="text" id="eNote" value="' + esc(x.note) + '" style="max-width:190px"></label>' +
-    '<p class="small" style="margin:8px 0 0">Завантаження за горизонт: <b>' + Math.round(u.u * 100) + '%</b> · оброблено ' + nk(u.out) + ' · черга зараз ' + nk(R.init.que[x.key] || 0) + ', наприкінці ' + nk(R.final.que[x.key] || 0) + '</p>' +
+    '<p class="small" style="margin:8px 0 0">Завантаження за горизонт: <b>' + Math.round(u.u * 100) + '%</b> · оброблено' + esc(TYTXT()) + ' ' + nk(u.out) + ' · черга зараз ' + nk(R.init.que[x.key] || 0) + ', наприкінці ' + nk(R.final.que[x.key] || 0) + '</p>' +
+    (x.assumedSt ? '<p class="small" style="margin:4px 0 0;color:var(--warn)">' + esc(x.note) + '</p>' : '') +
     (x.saved ? '<p class="small muted" style="margin:4px 0 0">Збережено в налаштуваннях</p>' : '<p class="small muted" style="margin:4px 0 0">Зі спостережень (ще не збережено)</p>') +
     '<button id="eDef" style="margin-top:8px">Повернути до спостережень</button></div>';
 }
@@ -804,7 +832,8 @@ function combo(cats, pos, neg, lns, opt) {   // pos / neg: [{name, color, vals, 
   let mx = Math.max(1, ...up, ...lns.map(l => Math.max(...l.vals))), mn = -Math.max(0, ...dn, ...lns.map(l => -Math.min(...l.vals)));
   mx *= 1.08; mn *= 1.08; const y = v => Tp + (H - Tp - B) * (mx - v) / (mx - mn || 1), bw = (W - L - 8) / n, xc = i => L + i * bw + bw / 2;
   let g = '<defs><pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FDECEA"/><line x1="0" y1="0" x2="0" y2="6" stroke="#B42318" stroke-width="2"/></pattern></defs>';
-  for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4, yy = y(v); g += '<line x1="' + L + '" x2="' + (W - 4) + '" y1="' + yy + '" y2="' + yy + '" stroke="#ebe9e2"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" font-size="11" text-anchor="end" fill="#6b6a64">' + nk(v) + '</text>'; }
+  const rg = (mx - mn) / 4, p10 = Math.pow(10, Math.floor(Math.log10(rg || 1))), stp = [1, 2, 2.5, 5, 10].map(m => m * p10).find(v => v >= rg) || rg;   // v5: «круглі» поділки з нулем
+  for (let v = Math.ceil(mn / stp) * stp; v <= mx + 1e-9; v += stp) { const yy = y(v); g += '<line x1="' + L + '" x2="' + (W - 4) + '" y1="' + yy + '" y2="' + yy + '" stroke="#ebe9e2"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" font-size="11" text-anchor="end" fill="#6b6a64">' + nk(Math.abs(v) < 1e-9 ? 0 : v) + '</text>'; }
   g += '<line x1="' + L + '" x2="' + (W - 4) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#8C8A83"/>';
   const stack = (ser, sign) => cats.forEach((c, i) => { let acc = 0; ser.forEach(s => { const v = Math.max(0, s.vals[i] || 0); if (v <= 0) return; const a = y(sign * acc), b2 = y(sign * (acc + v)); acc += v;
     g += '<rect x="' + (L + i * bw + bw * 0.14) + '" y="' + Math.min(a, b2) + '" width="' + (bw * 0.72) + '" height="' + Math.max(0.5, Math.abs(a - b2)) + '" fill="' + (s.hatch ? 'url(#ht)' : s.color) + '"' + (s.hatch ? ' stroke="#B42318" stroke-width=".6"' : '') +
@@ -823,31 +852,40 @@ function weekly(by) {   // групування днів: індекси дні�
 }
 function rOut() {
   const by = UI.grp, G = weekly(by), sum = f => G.idx.map(ix => ix.reduce((s, i) => s + (f(i) || 0), 0)), last = f => G.idx.map(ix => f(ix[ix.length - 1]) || 0);
-  const f1 = (X, t, v) => i => { const o = X.f1[i]; let s = 0; Object.keys(o).forEach(k => { const p = k.split('|'); if ((!t || p[0] === t) && (!v || v.indexOf(p[1]) >= 0)) s += o[k]; }); return s; };
+  const f1 = (X, t, v) => i => { const o = X.f1[i]; let s = 0; Object.keys(o).forEach(k => { const p = k.split('|'); if ((t ? p[0] === t : inTy(p[0])) && (!v || v.indexOf(p[1]) >= 0)) s += o[k]; }); return s; };
+  const ty = TY(), tsum = f => ty.reduce((a, t) => a + (f(t) || 0), 0);
   const P3115 = 'cc';   // прозорість 3115
   // 1) двигуни
   const motor = [
     { name: '4320 в11', color: VHEX['в11'], vals: sum(f1(RH, '4320', ['в11'])) }, { name: '4320 в22', color: VHEX['в22'], vals: sum(f1(RH, '4320', ['в22'])) },
     { name: '4320 змішані (в12, в21)', color: VHEX['в12'], vals: sum(f1(RH, '4320', ['в12', 'в21'])) },
     { name: '3115 в11', color: VHEX['в11'] + '77', vals: sum(f1(RH, '3115', ['в11'])) }, { name: '3115 в22', color: VHEX['в22'] + '77', vals: sum(f1(RH, '3115', ['в22'])) },
-    { name: '3115 змішані', color: VHEX['в12'] + '77', vals: sum(f1(RH, '3115', ['в12', 'в21'])) }];
+    { name: '3115 змішані', color: VHEX['в12'] + '77', vals: sum(f1(RH, '3115', ['в12', 'в21'])) }].filter(sr => inTy(sr.name.slice(0, 4)));
   const pot = sum(f1(R)), real = sum(f1(RH)), gap = pot.map((v, i) => Math.max(0, v - real[i]));
-  const why = G.idx.map(ix => { const L = {}, Z = {}; ix.forEach(i => { Object.keys(RH.lack[i]).forEach(c => L[c] = (L[c] || 0) + RH.lack[i][c]); Object.keys(RH.idle[i]).forEach(z => Z[z + ': ' + RH.idle[i][z].why] = 1); });
-    const top = Object.keys(L).sort((a, b) => L[b] - L[a]).slice(0, 4).map(c => (RH.I[c] ? RH.I[c].name : c) + ' (' + nk(L[c]) + ' шт не оброблено)');
+  const why = G.idx.map(ix => { const L = {}, Z = {}; ix.forEach(i => { Object.keys(RH.lack[i]).forEach(c => { if (itemTy(c, RH.I[c])) L[c] = (L[c] || 0) + RH.lack[i][c]; }); Object.keys(RH.idle[i]).forEach(z => Z[z + ': ' + RH.idle[i][z].why] = 1); });
+    const top = Object.keys(L).sort((a, b) => L[b] - L[a]).slice(0, 4).map(c => nameOf(c) + ' (≈ ' + nk(L[c] / ix.length) + ' шт/р.д. не оброблено)');
     return { top: top, idle: Object.keys(Z) }; });
   motor.push({ name: 'недобір через дефіцит', hatch: 1, vals: gap, tips: why.map(w => w.top.concat(w.idle).join('\n')) });
   // 2) статори
-  const ownS = i => RH.own[i].ST4320 + RH.own[i].ST3115, pS = i => (RH.arrP[i]['ST-4320-P'] || 0);
+  const ownS = i => tsum(t => RH.own[i]['ST' + t]), pS = i => inTy('4320') ? (RH.arrP[i]['ST-4320-P'] || 0) : 0;
   const st = { pos: [{ name: 'власні вироблено (в2)', color: VHEX['в22'], vals: sum(ownS) }, { name: 'покупні: прихід замовлень', color: VHEX['в11'], vals: sum(pS) }],
     neg: [{ name: 'у збирання в22 / в21 (власні)', color: '#8E86D6', vals: sum(f1(RH, '', ['в22', 'в21'])) }, { name: 'у збирання в11 / в12 (покупні)', color: '#E3B06A', vals: sum(f1(RH, '', ['в11', 'в12'])) }],
-    lns: [{ name: 'запас власних готових статорів', color: VHEX['в22'], vals: last(i => RH.pools[i].own['4320'] + RH.pools[i].own['3115']) },
-      { name: 'запас покупних статорів', color: VHEX['в11'], vals: last(i => Math.max(0, RH.pools[i].pST['4320']) + Math.max(0, RH.pools[i].pST['3115'])), dash: 1 }] };
+    lns: [{ name: 'запас власних готових статорів', color: VHEX['в22'], vals: last(i => tsum(t => RH.pools[i].own[t])) },
+      { name: 'запас покупних статорів', color: VHEX['в11'], vals: last(i => tsum(t => Math.max(0, RH.pools[i].pST[t]))), dash: 1 }] };
   // 3) ротори
-  const ownR = i => RH.own[i].RT4320 + RH.own[i].RT3115, pR = i => (RH.arrP[i]['RT-4320-P-BL'] || 0);
+  const ownR = i => tsum(t => RH.own[i]['RT' + t]), pR = i => inTy('4320') ? (RH.arrP[i]['RT-4320-P-BL'] || 0) : 0;
   const rt = { pos: [{ name: 'власні вироблено (в2)', color: VHEX['в22'], vals: sum(ownR) }, { name: 'покупні: прихід замовлень', color: VHEX['в11'], vals: sum(pR) }],
     neg: [{ name: 'у збирання в22 / в12 (власні)', color: '#8E86D6', vals: sum(f1(RH, '', ['в22', 'в12'])) }, { name: 'у збирання в11 / в21 (покупні)', color: '#E3B06A', vals: sum(f1(RH, '', ['в11', 'в21'])) }],
-    lns: [{ name: 'запас власних готових роторів', color: VHEX['в22'], vals: last(i => RH.pools[i].ownR['4320'] + RH.pools[i].ownR['3115']) },
-      { name: 'запас покупних роторів (з гравійованими)', color: VHEX['в11'], vals: last(i => Math.max(0, RH.pools[i].pRraw['4320']) + RH.pools[i].pR['4320'] + Math.max(0, RH.pools[i].pRraw['3115']) + RH.pools[i].pR['3115']), dash: 1 }] };
+    lns: [{ name: 'запас власних готових роторів', color: VHEX['в22'], vals: last(i => tsum(t => RH.pools[i].ownR[t])) },
+      { name: 'запас покупних роторів (з гравійованими)', color: VHEX['в11'], vals: last(i => tsum(t => Math.max(0, RH.pools[i].pRraw[t]) + RH.pools[i].pR[t])), dash: 1 }] };
+  // 4) бази з підшипниками (робота без партії) → S11.2, по цехах
+  const BZ = Object.keys(RH.pools[0] ? RH.pools[0].base : {}).filter(k => inTy(k.split('|')[1]) && M.RS[k.split('|')[1]].steps.indexOf('S11.2') >= 0);
+  const bz = (arr, k) => i => arr[i][k] || 0, ZC = { 'П3': VHEX['в22'], 'Ж2.2': '#185FA5' }, ZCn = { 'П3': '#8E86D6', 'Ж2.2': '#7FA8D6' };
+  const bs = { pos: BZ.map(k => ({ name: 'зроблено ' + k.replace('|', ' · '), color: ZC[k.split('|')[0]] || '#534AB7', vals: sum(bz(RH.bMade, k)) })),
+    neg: BZ.map(k => ({ name: 'взяв S11.2 ' + k.replace('|', ' · '), color: ZCn[k.split('|')[0]] || '#8E86D6', vals: sum(bz(RH.bUsed, k)) }))
+      .concat([{ name: 'S11.2 чекав базу', hatch: 1, vals: sum(i => BZ.reduce((a, k) => a + (RH.bShort[i][k] || 0), 0)) }]),
+    stop: sum(i => BZ.map(k => k.split('|')[0]).filter((z, j, a) => a.indexOf(z) === j).reduce((a, z) => a + (RH.lackStep[i][z + '|ST|S11.2'] || 0), 0) - BZ.reduce((a, k) => a + (RH.bShort[i][k] || 0), 0)),
+    lns: BZ.map(k => ({ name: 'запас ' + k.replace('|', ' · '), color: ZC[k.split('|')[0]] || '#534AB7', vals: last(i => Math.max(0, RH.pools[i].base[k] || 0)) })) };
   const TT = totals(), TP = totals(R);
   let h = '<div class="split"><div>';
   h += '<div class="bar2"><span class="seg"><button data-g="week" aria-pressed="' + (by === 'week') + '">тижні</button><button data-g="month" aria-pressed="' + (by === 'month') + '">місяці</button></span>' +
@@ -859,6 +897,11 @@ function rOut() {
     '<p class="small muted" style="margin:2px 0 0">Червона точка на лінії — запас закінчився.</p></div>';
   h += '<div class="card" style="margin-top:12px"><h3>Ротори — вироблено / прийшло (вгору) і пішло в збирання (вниз)</h3>' + combo(G.cats, rt.pos, rt.neg, rt.lns, { label: 'Ротори' }) +
     lg([['власні вироблено', VHEX['в22']], ['покупні прийшли', VHEX['в11']], ['у збирання з власних', '#8E86D6'], ['у збирання з покупних', '#E3B06A'], ['запас власних', VHEX['в22'], 'line'], ['запас покупних', VHEX['в11'], 'line']]) + '</div>';
+  h += '<div class="card" style="margin-top:12px"><h3>Підшипники в базу (робота без партії) → S11.2</h3>' + (BZ.length ? combo(G.cats, bs.pos, bs.neg, bs.lns, { label: 'Бази з підшипниками' }) +
+    lg(BZ.map(k => ['зроблено ' + k.split('|')[0], ZC[k.split('|')[0]] || '#534AB7']).concat(BZ.map(k => ['взяв S11.2 ' + k.split('|')[0], ZCn[k.split('|')[0]] || '#8E86D6'])).concat([['S11.2 чекав базу', '', 'hatch'], ['запас баз', VHEX['в22'], 'line']])) +
+    '<p class="small muted" style="margin:2px 0 0">Вгору — бази, у які запресували підшипники («Встановлення підшипника», без партії), вниз — скільки взяв S11.2. Штрихування — S11.2 стояв, бо баз не вистачило. ' +
+    'Модель тримає запас баз на 3 дні S11.2 у кожному цеху.</p>' + s112Txt(G, bs.stop)
+    : '<p class="muted small">' + esc(UI.typ) + ' іде через S11.1 (підшипники ставлять на S13) — бази з підшипниками не потрібні.</p>') + '</div>';
   h += dipsTable(G, pot, real, why);
   h += '</div><aside class="side"><div class="card"><h3>Підсумок</h3><table><tbody>' +
     '<tr><td>Двигунів (реально)</td><td class="r num"><b>' + nk(TT.all) + '</b></td></tr><tr><td>Без дефіциту компонентів</td><td class="r num">' + nk(TP.all) + '</td></tr>' +
@@ -867,16 +910,25 @@ function rOut() {
   $('#p-out').innerHTML = h;
   document.querySelectorAll('#p-out [data-g]').forEach(b => b.onclick = () => { UI.grp = b.dataset.g; rOut(); });
 }
+function s112Txt(G, stop) {   // коли S11.2 стоїть через компоненти (не базу)
+  const w = G.cats.map((c, i) => [c, stop[i] / Math.max(1, G.idx[i].length), i]).filter(x => x[1] > 50);
+  if (!w.length) return '';
+  const cs = {}; RH.lackSI.forEach(o => Object.keys(o).forEach(k => { if (/\|ST\|S11\.2$/.test(k)) Object.keys(o[k]).forEach(c => cs[c] = (cs[c] || 0) + o[k][c]); }));
+  let d0 = '', d1 = ''; RH.lackSI.forEach((o, i) => { if (Object.keys(o).some(k => /\|ST\|S11\.2$/.test(k))) { if (!d0) d0 = M.days[i]; d1 = M.days[i]; } });
+  const mx = Math.max(...w.map(x => x[1]));
+  return '<p class="small" style="margin:4px 0 0;color:var(--bad)">S11.2 стоїть не через бази, а через ' + (Object.keys(cs).sort((a, b) => cs[b] - cs[a]).map(nameOf).join(', ') || 'компоненти') +
+    ': з ' + dfull(d0) + ' до ' + dfull(d1) + ', до ≈ ' + nk(mx) + ' шт/р.д. (' + w.length + ' ' + (UI.grp === 'month' ? 'міс.' : 'тиж.') + ').</p>';
+}
 function totalsKeys() { const order = ['4320|в11', '4320|в22', '4320|в12', '4320|в21', '4320|НЗВ', '3115|в11', '3115|в22', '3115|в12', '3115|в21', '3115|НЗВ'], o = {};
   RH.mt.forEach(x => Object.keys(x).forEach(k => o[k] = 1)); const r = {}; Object.keys(o).sort((a, b) => order.indexOf(a) - order.indexOf(b)).forEach(k => r[k] = 1); return r; }
 function dipsTable(G, pot, real, why) {
   const rows = G.cats.map((c, i) => ({ c: c, gap: Math.max(0, pot[i] - real[i]), w: why[i] })).filter(r => r.gap > 0.01 * Math.max(1, ...pot) || r.w.top.length);
   if (!rows.length) return '<div class="card" style="margin-top:12px"><h3>Просадки</h3><p class="muted">Немає — компонентів вистачає з урахуванням приходів.</p></div>';
-  return '<div class="card" style="margin-top:12px"><h3>Просадки й причини</h3><table><thead><tr><th>Період</th><th class="r">Недобір двигунів</th><th>Чого бракує (скільки штук не оброблено на кроках)</th></tr></thead><tbody>' +
+  return '<div class="card" style="margin-top:12px"><h3>Просадки й причини</h3><table><thead><tr><th>Період</th><th class="r">Недобір двигунів</th><th>Чого бракує (скільки штук за робочий день кроки могли б обробити, але не було компонента)</th></tr></thead><tbody>' +
     rows.map(r => '<tr><td>' + esc(r.c) + '</td><td class="r num" style="color:var(--bad)">' + (r.gap ? nk(r.gap) : '') + '</td><td class="small">' + esc(r.w.top.join('; ')) + (r.w.idle.length ? '<div class="muted">' + esc(r.w.idle.join('; ')) + '</div>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
 }
 function monthTable(keys) {
-  const mc = groupDays(M.days.map(() => 0), 'month').cats; const RR = RH;
+  const mc = groupDays(M.days.map(() => 0), 'month').cats; const RR = RH; keys = keys.filter(k => inTy(k.split('|')[0]));
   const k1 = x => nf(x / 1000, x >= 10000 ? 0 : 1);
   let h = '<p class="small muted" style="margin:-4px 0 6px">тис. шт</p><table><thead><tr><th></th>' + mc.map(c => '<th class="r">' + c + '</th>').join('') + '<th class="r">разом</th></tr></thead><tbody>';
   const tot = new Array(mc.length).fill(0);
@@ -886,7 +938,8 @@ function monthTable(keys) {
 }
 function leftoverCard() {
   const p = RH.final.pools, rows = [];
-  PE.TYPS.forEach(t => { [['own', 'власні статори'], ['ownR', 'власні ротори'], ['pR', 'покупні ротори після F4п'], ['base', 'бази з підшипниками']].forEach(k => { const v = p[k[0]][t]; if (v > 50) rows.push([t + ' · ' + k[1], v]); });
+  TY().forEach(t => { [['own', 'власні статори'], ['ownR', 'власні ротори'], ['pR', 'покупні ротори після F4п']].forEach(k => { const v = p[k[0]][t]; if (v > 50) rows.push([t + ' · ' + k[1], v]); });
+    Object.keys(p.base).filter(k => k.split('|')[1] === t && p.base[k] > 50).forEach(k => rows.push([t + ' · бази з підшипниками (' + k.split('|')[0] + ')', p.base[k]]));
     if (t === '3115') { if (p.pST[t] > 50) rows.push(['3115 · покупні статори', p.pST[t]]); if (p.pRraw[t] > 50) rows.push(['3115 · покупні ротори', p.pRraw[t]]); } });
   return '<div class="card"><h3>Лишиться наприкінці горизонту</h3>' + (rows.length ? '<table><tbody>' + rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td class="r num">' + nk(r[1]) + '</td></tr>').join('') + '</tbody></table>' : '<p class="muted small">Нічого суттєвого.</p>') + '</div>';
 }
@@ -894,7 +947,7 @@ function leftoverCard() {
 /* ---------- запаси й замовлення ---------- */
 function rowsBuy() {
   return Object.keys(O).map(c => { const o = O[c], x = R.I[c]; return { c: c, o: o, x: x }; })
-    .filter(r => r.o.tot > 0 || r.x.tr > 0 || r.x.purch)
+    .filter(r => r.o.tot > 0 || r.x.tr > 0 || r.x.purch).filter(r => itemTy(r.c, r.x))
     .filter(r => UI.filt === 'all' || (UI.filt === 're' && r.x.re && !r.x.assumed) || (UI.filt === '3115' && !r.x.re) || (UI.filt === 'prob' && (r.x.assumed || r.x.unitBad || r.o.short >= 0)))
     .sort((a, b) => (a.o.runOut < 0 ? 1e9 : a.o.runOut) - (b.o.runOut < 0 ? 1e9 : b.o.runOut) || b.o.tot - a.o.tot);
 }
@@ -943,7 +996,7 @@ function bindItem() {
   const as = $('#bAs'); if (as) as.onchange = () => { const L = String(S.par.assume !== undefined ? S.par.assume : M.P.assume || '').split(/[\s,;]+/).filter(Boolean).filter(z => z !== c); if (as.value === 'так') L.push(c); S.par.assume = L.join(', '); change(); }; on('#bSs', 'ss', 1); on('#bCyc', 'cyc', 1); on('#bMult', 'mult', 1);
 }
 function calendarHtml() {
-  const all = []; Object.keys(O).forEach(c => O[c].list.forEach(l => all.push({ c: c, l: l })));
+  const all = []; Object.keys(O).forEach(c => { if (itemTy(c, R.I[c])) O[c].list.forEach(l => all.push({ c: c, l: l })); });
   if (!all.length) return '';
   all.sort((a, b) => a.l.day - b.l.day || R.I[a.c].name.localeCompare(R.I[b.c].name, 'uk'));
   let h = '<div class="card" style="margin-top:12px"><h3>Календар замовлень</h3><div class="tbl" style="max-height:420px"><table><thead><tr><th>Тиждень</th><th>Замовити</th><th>Позиція</th><th class="r">Кількість</th><th>Прихід</th></tr></thead><tbody>';
@@ -954,19 +1007,19 @@ function calendarHtml() {
 
 /* ---------- питання ---------- */
 function issues() {
-  const L = [], add = (lvl, grp, t, list) => L.push({ lvl: lvl, grp: grp, t: t, list: list || [] });
+  const L = [], add = (lvl, grp, t, list, typ) => L.push({ lvl: lvl, grp: grp, t: t, list: list || [], typ: typ || (grp === '3115' ? '3115' : '') });
   const tr = (D.transit || []);
   const unk = tr.filter(r => r.match === 'не розпізнано'), may = tr.filter(r => r.match === 'ймовірно'), np = tr.filter(r => r.match === 'не для плану');
   if (unk.length) add('bad', 'Товари в дорозі', 'Не вдалося зіставити з каталогом — у плані не враховано (' + unk.length + ')', unk.map(r => esc(r.sup) + ' — ' + nf(r.q) + ' ' + esc(r.unit) + (r.note ? ' · <span class="muted">' + esc(r.note) + '</span>' : '')));
   if (may.length) add('warn', 'Товари в дорозі', 'Зіставлено ймовірно — підтвердіть (у плані враховано' + (M.P.transitMaybe === 'так' ? '' : ' — ні, вимкнено в параметрах') + ')', may.map(r => esc(r.sup) + ' → <b>' + esc(r.name) + '</b> · ' + nf(r.q) + (r.note ? ' · <span class="muted">' + esc(r.note) + '</span>' : '')));
   if (np.length) add('info', 'Товари в дорозі', 'Не для виробничого плану (обладнання, зразки)', np.map(r => esc(r.sup) + ' — ' + nf(r.q)));
-  const asm = Object.keys(R.I).filter(c => R.I[c].assumed && O[c] && O[c].tot > 0);
+  const asm = Object.keys(R.I).filter(c => R.I[c].assumed && O[c] && O[c].tot > 0 && itemTy(c, R.I[c]));
   if (asm.length) add('bad', 'Дані запасів', 'Немає в обліку Вулика, але потрібно для доробки 3115 — модель вважає, що є', asm.map(c => esc(R.I[c].name) + ' — потреба ' + nf(O[c].tot) + ' ' + esc(R.I[c].unit)));
-  const ub = Object.keys(R.I).filter(c => R.I[c].unitBad);
+  const ub = Object.keys(R.I).filter(c => R.I[c].unitBad && itemTy(c, R.I[c]));
   if (ub.length) add('warn', 'Дані запасів', 'Залишок в одиниці, що не зводиться до одиниці позиції — не враховано', ub.map(c => esc(R.I[c].name) + ' (' + esc(R.I[c].unit) + '): ' + esc(R.I[c].unitBad)));
-  const sh = Object.keys(O).filter(c => O[c].short >= 0);
+  const sh = Object.keys(O).filter(c => O[c].short >= 0 && itemTy(c, R.I[c]));
   if (sh.length) add('bad', 'Закупівлі', 'Закінчиться раніше, ніж може прийти нове замовлення — у реальному сценарії це просадки виробництва (вкладка «Випуск»)', sh.map(c => esc(R.I[c].name) + ' — з ' + dfull(M.days[O[c].short]) + ' (поставка ' + R.I[c].lt + ' днів)'));
-  const stuck = R.stuck.filter(s => s.q > 200 && s.st === 0);
+  const stuck = R.stuck.filter(s => s.q > 200 && s.st === 0 && TY().some(t => (s.qt[t] || 0) > 0));
   if (stuck.length) add('bad', 'Лінії', 'НЗВ стоїть на кроці без станцій у плані', stuck.map(s => esc(s.key.replace(/\|/g, ' · ')) + ' — ' + nf(s.q) + ' шт'));
   const p = R.final.pools; if (p.own['4320'] > 1000) add('warn', 'Лінії', 'Власних статорів 4320 без пари наприкінці: ' + nk(p.own['4320']) + ' — роторів в2 менше. Варіанти: більше станцій роторів, нова лінія роторів або змішування в21 (Параметри)');
   if (p.ownR['4320'] > 1000) add('warn', 'Лінії', 'Власних роторів 4320 без пари наприкінці: ' + nk(p.ownR['4320']) + ' — статорів в2 менше. Варіанти: більше станцій статорів або змішування в12');
@@ -977,18 +1030,35 @@ function issues() {
   if (out.length) add('warn', 'Станції', 'Найбільше людей за день набагато більше за медіану — схоже на записи за кількох (тімлід) або разову роботу; перевірте кількість станцій', out.map(x => esc(x.zone + ' · ' + x.step) + ': найбільше ' + x.obsMax + ', медіана ' + x.obsMed));
   const fb = Object.keys(M.ST).map(k => M.ST[k]).filter(x => !x.free && (Number(x.plan) > 0 || PE.expAdd(M, x).add > 0) && x.nSrc['4320'] !== 'спостереження' && flowTypsSteps(x.flow, '4320').indexOf(x.step) >= 0);
   if (fb.length) add('info', 'Станції', 'Норма 4320 не спостерігалась на цьому цеху — взято з іншого цеху / типорозміру', fb.map(x => esc(x.zone + ' · ' + x.step) + ': ' + nf(x.n['4320']) + ' (' + esc(x.nSrc['4320']) + ')'));
+  // v5: підшипники в базу (робота без партії) → S11.2
+  const asmSt = Object.keys(M.ST).map(k => M.ST[k]).filter(x => x.assumedSt);
+  if (asmSt.length) add('warn', 'Станції', 'Підшипники в базу: у цеху роблять S11.2, а «Встановлення підшипника» (робота без партії) не записано жодного разу — у моделі прийнято 1 станцію. Скільки людей насправді ставить підшипники в базу?',
+    asmSt.map(x => esc(x.zone) + ' · S11.2 — ' + (M.ST[x.zone + '|ST|S11.2'] ? M.ST[x.zone + '|ST|S11.2'].obsMax : 0) + ' ст. за спостереженнями; RBP — 0 записів'), '4320');
+  const negB = (D.semi || []).filter(r => /^SFG-BASEBRG-/.test(r.code) && Number(r.q) < 0);
+  if (negB.length) add('bad', 'Дані запасів', 'Бази з підшипниками в мінусі: S11.2 списує бази, яких у Вулику не створювали — «Встановлення підшипника» роблять без запису (робота без партії). У моделі такий залишок = 0',
+    negB.map(r => esc(r.shop) + ' · ' + esc(r.name) + ': ' + nf(r.q)), '');
+  PE.ZONES.forEach(Z => PE.TYPS.forEach(t => { if (M.RS[t].steps.indexOf('S11.2') < 0) return; const b = M.ST[Z.z + '|BRG|RBP'], s2 = M.ST[Z.z + '|ST|S11.2']; if (!b || !s2) return;
+    const d = M.days[M.days.length - 1], cb = PE.stations(M, b, d) * M.P.shifts * (b.n[t] || 0), cs = PE.stations(M, s2, d) * M.P.shifts * (s2.n[t] || 0);
+    if (cs > 0 && cb < cs) add(cb < 0.95 * cs ? 'warn' : 'info', 'Лінії', Z.z + ' · ' + t + ': підшипники в базу ' + nk(cb) + '/день — менше, ніж може взяти S11.2 (' + nk(cs) + '/день). Поки S11.2 не завантажений повністю, вистачає; коли статорів більше — S11.2 стоятиме без баз. Варіант: ще станція RBP', [], t); }));
+  const bsh = {}; RH.bShort.forEach((o, i) => Object.keys(o).forEach(k => { if (!bsh[k]) bsh[k] = { q: 0, d: M.days[i] }; bsh[k].q += o[k]; }));
+  if (Object.keys(bsh).length) add('bad', 'Лінії', 'S11.2 стоїть без баз з підшипниками (реальний сценарій)', Object.keys(bsh).map(k => esc(k.replace('|', ' · ')) + ': не оброблено ' + nk(bsh[k].q) + ' шт, вперше ' + dfull(bsh[k].d)), '4320');
+  // v5: гвинти (відповідь Антона 02.12: М3×8 не використовуємо, у K2 базово М3×10; М3×9 — під замовника Вирій)
+  const nm = (st, ty, c) => (D.norms || []).some(n => n.step === st && String(n.typ) === ty && n.code === c);
+  if (nm('K2', '3115', 'CMP-BOLT-M3x8')) add('warn', 'Норми', 'K2 3115: у нормі ще 4 гвинти М3×8 — Антон 02.12: М3×8 не видаємо, базово М3×10 (норму закриває оновлення 148)', [], '3115');
+  if (nm('F2', '4320', 'CMP-BOLT-M3x8')) add('bad', 'Норми', 'F2 4320 «Скрутка»: у нормі 1 гвинт М3×8 на двигун (кришка торця вала). Антон 02.12: «М3×8 не використовуємо, базово М3×10». Яким гвинтом кріплять кришку на F2 4320? Від цього залежить дефіцит М3×8 і просадка в січні', [], '4320');
+  add('info', 'Норми', 'Гвинти М3×9 — під замовника Вирій (за запитом можна іншим); у плані не використовуємо', [], '3115');
   const g326 = R.I['MAT-GLUE-326'];
   add('bad', 'Норми', 'Клей: у «Нормах» на S11.2, S13 і R3 — клей 326' + (g326 ? ', а у Вулику його ' + nf(g326.stock) + ' ' + esc(g326.unit) + ' на всіх локаціях' : '') + '. Надя 29.11 писала, що клей змінюється — яким клеєм клеять зараз, яка норма і на якому кроці? (REF_vyrobnychi-kroky, розд. 11, п. 1)');
   add('info', 'Норми', 'Провід для 4320 KV310 — той самий 0,425 (46,3 г)? Частка KV310 у плані — Параметри');
-  add('info', 'Модель', 'Брак не враховано: статори й ротори з браку повертаються після переробки; печі (OV1–OV3) за замовчуванням не обмежують; термін поставки за замовчуванням ' + M.P.lt + ' р.д. — уточнити в Голощапова за позиціями');
+  add('info', 'Модель', 'Брак не враховано: статори й ротори з браку повертаються після переробки; печі (OV1–OV3) за замовчуванням не обмежують; термін поставки за замовчуванням ' + M.P.lt + ' календ. днів — уточнити в Голощапова за позиціями');
   if (D.warn && D.warn.length) add('warn', 'Дані', 'Сервер повідомив', D.warn.map(esc));
   return L;
 }
 function rIss() {
   const ORD = ['Закупівлі', 'Лінії', 'Товари в дорозі', 'Дані запасів', '3115', 'Станції', 'Норми', 'Модель', 'Дані'], LV = { bad: 0, warn: 1, info: 2 }, keys = [], g = {};
-  ISS.forEach(i => { if (!g[i.grp]) { g[i.grp] = []; keys.push(i.grp); } g[i.grp].push(i); });
+  ISS.filter(i => !i.typ || inTy(i.typ)).forEach(i => { if (!g[i.grp]) { g[i.grp] = []; keys.push(i.grp); } g[i.grp].push(i); });
   keys.sort((a, b) => (ORD.indexOf(a) + 99) % 99 - (ORD.indexOf(b) + 99) % 99);
-  let h = '<div style="max-width:980px">'; keys.forEach(k => { h += '<h3 style="margin:14px 0 8px;font-size:15px">' + esc(k) + '</h3>';
+  let h = '<div style="max-width:980px">' + (UI.typ === 'all' ? '' : '<p class="small muted">Показано питання для ' + esc(UI.typ) + ' і спільні.</p>'); keys.forEach(k => { h += '<h3 style="margin:14px 0 8px;font-size:15px">' + esc(k) + '</h3>';
     g[k].sort((a, b) => LV[a.lvl] - LV[b.lvl]).forEach(i => { h += '<div class="issue ' + i.lvl + '"><b>' + i.t + '</b>' + (i.list.length ? '<ul>' + i.list.slice(0, 40).map(x => '<li>' + x + '</li>').join('') + (i.list.length > 40 ? '<li>… ще ' + (i.list.length - 40) + '</li>' : '') + '</ul>' : '') + '</div>'; }); });
   $('#p-iss').innerHTML = h + '</div>';
 }
@@ -1037,6 +1107,7 @@ function rPar() {
 document.querySelectorAll('.tabs [data-tab]').forEach(b => b.onclick = () => {
   UI.tab = b.dataset.tab; document.querySelectorAll('.tabs [data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + UI.tab)); if (M) render(); });
+document.querySelectorAll('#typSeg [data-typ]').forEach(b => b.onclick = () => { UI.typ = b.dataset.typ; put('plan-typ', UI.typ); UI.item = ''; if (M) refresh(); });
 $('#bLoad').onclick = () => { if (!LIVE) return toast('Знімок без сервера'); load(true, d => { D = d; recalc(); toast('Дані оновлено'); }); };
 $('#bReset').onclick = () => { if (!S0) return; S = JSON.parse(JSON.stringify(S0)); put(DRAFT, ''); markDirty(false); recalc(); toast('Повернуто збережені налаштування'); };
 $('#bSave').onclick = () => {
