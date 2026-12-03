@@ -784,7 +784,7 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v197 · 02.12.2026';   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
+const PAGE_VERSION = 'index.html v198 · 03.12.2026';   // v198 (03.12, Андрій): додаткові права понад роль (Code.gs v217) — у кабінеті зав. виробництва й адміністратора «Дод. права» біля працівника (старт з кроку, одразу готові статори, відокремлення), позначка «+ права»; «Нова партія»: кроки старту — право startAt, «Готовий статор» — право startDone   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
 //   // v191   // v191 (30.11): Р-15 цех — дата інвентаризації з першого рядка, де вона є.
 //   // v190   // v190 (30.11): Р-15 — колонки локацій: склади → цехи → віртуальні.
 //   // v189   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
@@ -2120,7 +2120,7 @@ function drawNew() {
     if (st === 'RT') h += '<label>Походження</label><div class="seg wrap"><label><input type="radio" name="org" value="" checked><span style="font-size:15px">Наші · з R1</span></label>' +
       '<label><input type="radio" name="org" value="v1"><span style="font-size:15px">Покупні в1 · одразу на ' + esc(S.v1Start || 'F4') + '</span></label></div>';   // v27
     h += lotField('lot', 'Партія постачальника (якщо є)') + '<label>Кількість на старті</label>' + numInput('qty', qty);   // v17: + 📷 етикетки
-    if (S.perms.startAt) h += '<div id="satW"><label>Почати з кроку</label><select id="sat"></select>' +   // v27: тімлід — партія з переробки тощо
+    if (S.perms.startAt || (st === 'ST' && S.perms.startDone)) h += '<div id="satW"><label>Почати з кроку</label><select id="sat"></select>' +   // v27: тімлід — партія з переробки тощо
       (S.perms.histPhoto ? '<div id="hpW" style="display:none">' + histField() + '</div>' : '') + '</div>';   // v42: фото паперового листа попередніх кроків
     h += '<label id="ncmL">Коментар <span class="muted">(необов\'язково)</span></label><input type="text" id="ncm">';
   }
@@ -2145,8 +2145,8 @@ function drawNew() {
         const r = (S.routesNew || {})[st + '|' + $('typ').value] || [];
         const keep = $('sat').value;
         $('satW').style.display = v1 || !r.length ? 'none' : 'block';
-        $('sat').innerHTML = r.map((x, k) => '<option value="' + (k ? esc(x[0]) : '') + '">' + esc(x[0] + ' · ' + x[1]) + (k ? '' : ' — з початку') + '</option>').join('') +
-          (st === 'ST' && r.length ? '<option value="' + START_DONE + '">✔ Готовий статор — до збирання (усі кроки пройдено)</option>' : '');
+        $('sat').innerHTML = r.filter((x, k) => !k || S.perms.startAt).map((x, k) => '<option value="' + (k ? esc(x[0]) : '') + '">' + esc(x[0] + ' · ' + x[1]) + (k ? '' : ' — з початку') + '</option>').join('') +   // v198: кроки — право startAt
+          (st === 'ST' && r.length && S.perms.startDone ? '<option value="' + START_DONE + '">✔ Готовий статор — до збирання (усі кроки пройдено)</option>' : '');
         const lost = keep && ![...$('sat').options].some(o => o.value === keep);
         if (keep && !lost) $('sat').value = keep;
         $('sat').dataset.lost = lost ? keep : '';
@@ -3317,6 +3317,13 @@ function loadCabinet(rebuild) {
     })
     .apiCabinet({ code: CODE, rebuild: rebuild ? 1 : 0 });
 }
+/** v198: додаткові права працівника понад роль (Code.gs v217, «Працівники» → «Дод. права») — зав. виробництва й адміністратор */
+function extraCtl(p, all) {
+  const on = p.extra || [], id = 'xr' + Math.random().toString(36).slice(2, 8);
+  return '<details style="margin-top:6px;display:inline-block;text-align:left"><summary class="ic" style="list-style:none;cursor:pointer">Дод. права' + (on.length ? ' · ' + on.length : '') + '</summary>' +
+    '<div id="' + id + '" style="padding:6px 0">' + all.map(n => '<label style="display:block;font-size:14px;margin:4px 0;white-space:nowrap"><input type="checkbox" value="' + esc(n) + '"' + (on.indexOf(n) >= 0 ? ' checked' : '') +
+      ' onchange="wset(\'' + esc(p.email) + '\',\'extra\',[...document.querySelectorAll(\'#' + id + ' input:checked\')].map(x => x.value).join(\', \'))"> ' + esc(n) + '</label>').join('') + '</div></details>';
+}
 function wset(email, op, value) {
   const payload = { action: 'workerSet', email: email, op: op, value: value || '', code: CODE };
   google.script.run.withSuccessHandler(r => { toast(r.msg); loadCabinet(); }).withFailureHandler(e => toast(e.message, true)).apiAct(payload);
@@ -3370,11 +3377,12 @@ function renderCabinet() {
     const on = p.active === 'так';
     let ctl = '<button class="ic" onclick="wset(\'' + esc(p.email) + '\',\'' + (on ? 'off' : 'on') + '\')">' + (on ? 'Вимкнути' : 'Увімкнути') + '</button>';
     if (!p.skladByRole && d.skladAttr) ctl += '<br><button class="ic" style="margin-top:6px;' + (p.sklad ? 'background:#DFF3E7' : '') + '" onclick="wset(\'' + esc(p.email) + '\',\'sklad\',\'' + (p.sklad ? 'ні' : 'так') + '\')">Склад: ' + (p.sklad ? 'так' : 'ні') + '</button>';
+    if (d.big && !p.lead && (d.extraRights || []).length) ctl += '<br>' + extraCtl(p, d.extraRights);   // v198: додаткові права (Code.gs v217)
     if (d.big) ctl += '<br><select style="font-size:14px;padding:6px;margin-top:6px;width:auto" onchange="wset(\'' + esc(p.email) + '\',\'role\',this.value)">' + opts(d.roles, p.role) + '</select>' + (p.worker ? '' :   // v83: місце — лише тімлідам і вище (їхній поверх за замовчуванням)
       '<select style="font-size:14px;padding:6px;margin-top:6px;width:auto" onchange="wset(\'' + esc(p.email) + '\',\'site\',this.value)"><option value="">— місце —</option>' +
         d.sites.map(x => '<option value="' + esc(x.code) + '"' + (x.code === p.site ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>');
     const wh = (p.fl || []).length ? 'працював(ла): ' + p.fl.join(', ') : (p.worker ? 'за 7 дн. кроків немає' : (p.siteName || '—'));
-    return '<div class="li"><div class="' + (on ? '' : 'x') + '"><b>' + esc(p.name || p.email) + '</b>' + (p.here ? ' <span class="pill ok" style="margin:0">мій поверх</span>' : '') + (p.skladByRole || (d.skladAttr && p.sklad) ? ' <span class="pill" style="margin:0">склад</span>' : '') + '<br><span class="muted">' + esc(p.role) + ' · ' + esc(wh) +
+    return '<div class="li"><div class="' + (on ? '' : 'x') + '"><b>' + esc(p.name || p.email) + '</b>' + (p.here ? ' <span class="pill ok" style="margin:0">мій поверх</span>' : '') + (p.skladByRole || (d.skladAttr && p.sklad) ? ' <span class="pill" style="margin:0">склад</span>' : '') + (!p.lead && (p.extra || []).length ? ' <span class="pill" style="margin:0" title="' + esc(p.extra.join(', ')) + '">+ права</span>' : '') + '<br><span class="muted">' + esc(p.role) + ' · ' + esc(wh) +
       (p.last ? ' · останній запис ' + esc(p.last) : '') + '</span></div><div class="r">' + ctl + '</div></div>';
   }).join('') + '</div></details>';
   if (d.adj) h += adjCard(d.adj);   // v132: премії й штрафи
