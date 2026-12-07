@@ -787,6 +787,11 @@
   .tbsel{font-size:12.5px;padding:1px 2px;margin:0;width:auto;height:24px}.tbrate{width:66px;font-size:12.5px;padding:1px 5px;margin:0;text-align:right;height:24px}
   td.tbx{color:#A7B3BA;text-decoration:line-through}td.tbS{background:#E2E8FB;color:#2a52be}td.tbout{background:#E9EDF0;color:#A7B3BA;cursor:not-allowed}.tbend{background:#FDE3E1;color:#B3261E}table.tbt .tbpay{border-right:2px solid #C5D0D7;padding-right:10px}
   table.tbt td.tbfz,table.tbt th.tbfz{position:sticky;background:#fff;z-index:1}table.tbt th.tbfz{z-index:3}table.tbt tfoot td.tbfz{background:#F7FAFC;z-index:3}
+  /* v208: кабінет «Люди» */
+  table.lyt td{height:34px}table.lyt tbody tr:hover td{background:#F1F5F8}
+  .lycard{max-width:860px}.lygrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.lyrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:700px){.lygrid{grid-template-columns:1fr}}
+  .lyex label{display:block;font-size:14px;margin:3px 0;font-weight:400}.lyph div{margin:4px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lyph code{font-size:14px;background:#EEF2F5;padding:2px 6px;border-radius:5px}
 </style>
 </head>
 <body>
@@ -806,7 +811,7 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v207 · 04.12.2026';   // v207 (04.12, Андрій): Р-14 — ✖ / ↩ і для «Крок без партії» (Code.gs v227)   // v206 (04.12, Андрій): Р-14 — «мої дії над чужими записами» (скасування / виправлення) і ↩ «Повернути» скасований запис «Робота без партії» (Code.gs v226 restoreNb)   // v205 (04.12, Андрій): Р-14 — ✖ «Скасувати» на записі «Робота без партії» (тімлід і вище, з причиною; Code.gs v225 cancelNb)   // v204 (04.12, Андрій): ✖ «Скасувати запис кроку» в історії партії для додаткового права «скасування кроків» (Code.gs v222)   // v203 (04.12, Антон через Андрія): табель — схема «змішана» (день «С» на ставці / ✓ відрядна), період роботи людини (дні поза ним сірі, мітки «з …» / «до …») (Tabel.gs v2)   // v202 (04.12): «Нова партія із запасу цеху» і «Перемістити на склад» — позиція в полі item (act() перезаписував code кодом працівника; Code.gs v220)   // v201 (03.12, Андрій): «Табель і ставки» — прибрано «✓ За записами»; клік по дню лише ✓ ↔ порожньо (½ — у вікні «✎ Коментар»); «↺ Скасувати» незбережене   // v200 (03.12, Андрій): «Табель і ставки» — панель в один рядок, фільтри й підказка згортаються (⚙ Фільтри); таблиця на всю висоту вікна; рядки в один рядок (ім'я + локація значком)   // v199 (03.12, Андрій): «Табель і ставки» (?zp=1, Tabel.gs v1) — дні ✓ / ½, причина й коментар, ставка на місяць (схема «ставка» / «відрядна»), ЗП за місяць, закриття місяця, Excel; плитка в кабінеті зав. виробництва, пункт меню звітів (і бухгалтеру)   // v198 (03.12, Андрій): додаткові права понад роль (Code.gs v217) — у кабінеті зав. виробництва й адміністратора «Дод. права» біля працівника (старт з кроку, одразу готові статори, відокремлення), позначка «+ права»; «Нова партія»: кроки старту — право startAt, «Готовий статор» — право startDone   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
+const PAGE_VERSION = 'index.html v208 · 07.12.2026';   // v208 (07.12, Андрій): кабінет «Люди» (?lu=1, Lyudy.gs v1) — картки, ролі й дод. права, період роботи, e-mail, телефони з кодами й «Відв'язати», додати вручну; плитка в кабінеті зав. виробництва й адміністратора   // v207 (04.12, Андрій): Р-14 — ✖ / ↩ і для «Крок без партії» (Code.gs v227)   // v206 (04.12, Андрій): Р-14 — «мої дії над чужими записами» (скасування / виправлення) і ↩ «Повернути» скасований запис «Робота без партії» (Code.gs v226 restoreNb)   // v205 (04.12, Андрій): Р-14 — ✖ «Скасувати» на записі «Робота без партії» (тімлід і вище, з причиною; Code.gs v225 cancelNb)   // v204 (04.12, Андрій): ✖ «Скасувати запис кроку» в історії партії для додаткового права «скасування кроків» (Code.gs v222)   // v203 (04.12, Антон через Андрія): табель — схема «змішана» (день «С» на ставці / ✓ відрядна), період роботи людини (дні поза ним сірі, мітки «з …» / «до …») (Tabel.gs v2)   // v202 (04.12): «Нова партія із запасу цеху» і «Перемістити на склад» — позиція в полі item (act() перезаписував code кодом працівника; Code.gs v220)   // v201 (03.12, Андрій): «Табель і ставки» — прибрано «✓ За записами»; клік по дню лише ✓ ↔ порожньо (½ — у вікні «✎ Коментар»); «↺ Скасувати» незбережене   // v200 (03.12, Андрій): «Табель і ставки» — панель в один рядок, фільтри й підказка згортаються (⚙ Фільтри); таблиця на всю висоту вікна; рядки в один рядок (ім'я + локація значком)   // v199 (03.12, Андрій): «Табель і ставки» (?zp=1, Tabel.gs v1) — дні ✓ / ½, причина й коментар, ставка на місяць (схема «ставка» / «відрядна»), ЗП за місяць, закриття місяця, Excel; плитка в кабінеті зав. виробництва, пункт меню звітів (і бухгалтеру)   // v198 (03.12, Андрій): додаткові права понад роль (Code.gs v217) — у кабінеті зав. виробництва й адміністратора «Дод. права» біля працівника (старт з кроку, одразу готові статори, відокремлення), позначка «+ права»; «Нова партія»: кроки старту — право startAt, «Готовий статор» — право startDone   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
 //   // v191   // v191 (30.11): Р-15 цех — дата інвентаризації з першого рядка, де вона є.
 //   // v190   // v190 (30.11): Р-15 — колонки локацій: склади → цехи → віртуальні.
 //   // v189   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
@@ -1138,6 +1143,7 @@ function load(extra) {
   if ((PARAMS.s || PARAMS.sklad || PARAMS.pp || PARAMS.pr || PARAMS.vp) && CODE) return loadSklad();   // v108: + QR наліпки приходу; v110: + палета відвантаження   // v108: + QR наліпки приходу
   if (PARAMS.rh && CODE) return loadRetro();   // v53
   if (PARAMS.ai && CODE) return loadAssist();   // v65: помічник МЛП
+  if (PARAMS.lu && CODE) return loadLyudy();   // v208: кабінет «Люди» (Lyudy.gs)
   if (PARAMS.zp && CODE) return loadTabel();   // v199: табель і ставки (Tabel.gs)
   if (PARAMS.pg && CODE && PGS[PARAMS.pg]) return renderPg();   // v196: схема, доступ до запасів, планування — у рамці з меню
   loadPage(extra);
@@ -1564,7 +1570,7 @@ function whoHtml(me, perms, unknown) {
 // =============================================================== v33: ОБОЛОНКА — меню, шапка, Головна, сканер QR, довідка
 /** Роль і права для меню. Сторінки кабінету, звітів і складу не викликають apiPage, тож меню бере роль з пристрою (останнє відоме) */
 let NAV = (() => { try { return JSON.parse(store('mlp_nav') || '{}') || {}; } catch (e) { return {}; } })();
-const NAV_KEYS = ['step', 'separate', 'noBatch', 'sklad', 'dashStan', 'dashTare', 'dashMy', 'history', 'cabinet', 'dashOut', 'dashScrap', 'dashBatches', 'dashControl', 'retro', 'dashBoxes', 'assist', 'dashRecs', 'dashSklad', 'baMode', 'dashPay', 'dashProd', 'tabel'];   // v199: + tabel (табель і ставки)   // v196: + dashProd (Р-17)   // v65: + assist (помічник); v122: + baMode (індекси пунктів меню)
+const NAV_KEYS = ['step', 'separate', 'noBatch', 'sklad', 'dashStan', 'dashTare', 'dashMy', 'history', 'cabinet', 'dashOut', 'dashScrap', 'dashBatches', 'dashControl', 'retro', 'dashBoxes', 'assist', 'dashRecs', 'dashSklad', 'baMode', 'dashPay', 'dashProd', 'tabel', 'people'];   // v208: + people   // v199: + tabel (табель і ставки)   // v196: + dashProd (Р-17)   // v65: + assist (помічник); v122: + baMode (індекси пунктів меню)
 function navSave(me, perms) {
   const n = { role: me.role, name: me.name, perms: NAV.perms || {} };
   if (perms) { n.perms = {}; NAV_KEYS.forEach(k => n.perms[k] = !!perms[k]); }
@@ -3418,6 +3424,7 @@ function renderCabinet() {
     return '<div class="li"><div class="' + (on ? '' : 'x') + '"><b>' + esc(p.name || p.email) + '</b>' + (p.here ? ' <span class="pill ok" style="margin:0">мій поверх</span>' : '') + (p.skladByRole || (d.skladAttr && p.sklad) ? ' <span class="pill" style="margin:0">склад</span>' : '') + (!p.lead && (p.extra || []).length ? ' <span class="pill" style="margin:0" title="' + esc(p.extra.join(', ')) + '">+ права</span>' : '') + '<br><span class="muted">' + esc(p.role) + ' · ' + esc(wh) +
       (p.last ? ' · останній запис ' + esc(p.last) : '') + '</span></div><div class="r">' + ctl + '</div></div>';
   }).join('') + '</div></details>';
+  if ((NAV.perms || {}).people) h += '<a class="tile" style="margin:12px" href="' + esc(link('lu=1')) + '"><div class="tn">👥 Люди</div><div class="td">картки людей, ролі й права, період роботи, телефони, додати вручну</div></a>';   // v208
   if ((NAV.perms || {}).tabel) h += '<a class="tile" style="margin:12px" href="' + esc(link('zp=1')) + '"><div class="tn">🗓 Табель і ставки</div><div class="td">хто працював по днях, ставка за день, ЗП за місяць, Excel</div></a>';   // v199
   if (d.adj) h += adjCard(d.adj);   // v132: премії й штрафи
   if (d.sums) h += '<div class="card"><div class="mid">Підсумки для звітів</div><div class="muted">Рахуються щоночі о 02:30; сьогоднішні записи — одразу. Зміни за минулі дні, внесені сьогодні, — після перерахунку.</div>' +   // v37: етап 4
@@ -3691,6 +3698,84 @@ function tbXlsx(btn) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = r.name; document.body.appendChild(a); a.click(); a.remove(); btn.disabled = false; toast('Excel завантажено');
   }).catch(e => { btn.disabled = false; toast(e.message, true); });
+}
+
+// =============================================================== v208: КАБІНЕТ «ЛЮДИ» (Lyudy.gs v1) — ?lu=1, зав. виробництва й адміністратор
+let LY = null;
+const LYF = { st: 'активні', q: '' };
+function loadLyudy() {
+  document.body.classList.remove('nonav'); document.body.classList.add('rwide');
+  setView('', 'Люди', 'cab');
+  if (!LY) $('app').innerHTML = '<div class="center muted">Завантаження…</div>';
+  post('people', { code: CODE }).then(d => { LY = d; if (d.me) navSave(d.me, d.perms); setView('', 'Люди', 'cab'); renderLyudy(); })
+    .catch(e => { if (/не зареєстровано/.test(e.message)) { forgetCode(); return loadPage(); } $('app').innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; });
+}
+const lyDm = s => s ? s.split('-').reverse().join('.') : '';
+function lyPill(p) {
+  const c = { 'активний': 'ok', 'звільнений': 'bad', 'вимкнений': 'bad' }[p.status] || 'warn';
+  return '<span class="pill ' + c + '" style="margin:0">' + esc(p.status) + '</span>';
+}
+function renderLyudy() {
+  const chip = (v, t) => '<button class="' + (LYF.st === v ? 'on' : '') + '" onclick="LYF.st=\'' + v + '\';lyBody()">' + t + '</button>';
+  $('app').innerHTML = '<div class="tbbar"><div class="tbrow"><div class="chips">' + chip('активні', 'Активні') + chip('звільнені', 'Звільнені') + chip('усі', 'Усі') + '</div>' +
+    '<input type="search" class="tbq" placeholder="Пошук: ім\'я, e-mail, посада, код" value="' + esc(LYF.q) + '" oninput="LYF.q=this.value;lyBody()" style="max-width:260px">' +
+    '<button class="ic tbsave" onclick="lyCard(\'\')">＋ Додати людину</button></div></div><div id="lyBody"></div>' +
+    '<p class="muted" style="text-align:center;margin:6px 0 0;font-size:12px">' + esc(PAGE_VERSION) + ' · ' + esc(LY.version) + '</p>';
+  lyBody();
+}
+function lyBody() {
+  const q = LYF.q.trim().toLowerCase();
+  const ppl = LY.people.filter(p => !p.test && (LYF.st === 'усі' || (LYF.st === 'звільнені' ? p.status === 'звільнений' || p.status === 'вимкнений' : p.status !== 'звільнений' && p.status !== 'вимкнений')) &&
+    (!q || [p.name, p.email, p.mails, p.post, p.id, p.role].concat(p.phones.map(x => x.code)).join(' ').toLowerCase().indexOf(q) >= 0));
+  const site = c => (LY.sites.find(s => s.code === c) || {}).name || c;
+  let h = '<div class="tw tbw"><table class="tbt lyt"><thead><tr><th class="tbn">Працівник</th><th>Посада</th><th>Роль</th><th>Місце</th><th>Період роботи</th><th>Статус</th><th>E-mail</th><th class="r">Телефонів</th><th>Дод. права</th></tr></thead><tbody>';
+  ppl.forEach(p => {
+    h += '<tr onclick="lyCard(\'' + esc(p.id || p.email) + '\')" style="cursor:pointer"><td class="tbn"><b class="tbnm">' + esc(surFirst(p.name || p.email)) + '</b> <span class="tbloc">' + esc(p.id) + '</span></td>' +
+      '<td>' + esc(p.post) + '</td><td>' + esc(p.role) + '</td><td>' + esc(p.site ? site(p.site) : '') + '</td>' +
+      '<td>' + (p.from || p.to ? esc((p.from ? 'з ' + lyDm(p.from) : '') + (p.to ? ' до ' + lyDm(p.to) : '')) : '') + '</td><td>' + lyPill(p) + '</td>' +
+      '<td>' + esc(p.email) + (p.mails ? ' <span class="muted" title="' + esc(p.mails) + '">+' + p.mails.split(/[\s,;]+/).filter(Boolean).length + '</span>' : '') + '</td>' +
+      '<td class="r">' + (p.phones.length || '<span class="muted">—</span>') + '</td><td>' + esc(p.extra.join(', ')) + '</td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td class="tbn" colspan="9"><b>' + ppl.length + ' ' + plural(ppl.length, 'людина', 'людини', 'людей') + '</b></td></tr></tfoot></table></div>';
+  $('lyBody').innerHTML = h; tbFitEl(document.querySelector('#lyBody .tbw'));
+}
+/** Таблиця — на всю висоту вікна (як у табелі) */
+function tbFitEl(w) { if (!w) return; const top = w.getBoundingClientRect().top + window.scrollY, tb = $('tabbar'), bot = tb && tb.offsetHeight && getComputedStyle(tb).display !== 'none' ? tb.offsetHeight : 0;
+  w.style.height = Math.max(320, window.innerHeight - top - bot - 26) + 'px'; }
+function surFirst(n) { const a = String(n || '').trim().split(/\s+/); return a.length === 2 ? a[1] + ' ' + a[0] : String(n || ''); }
+function lyCard(key) {
+  const p = key ? LY.people.find(x => (x.id || x.email) === key) : null, me = LY.me;
+  const lockAdm = p && p.role === 'адміністратор' && !LY.admin, self = p && p.id === me.id;
+  const dis = lockAdm ? ' disabled' : '';
+  const roles = LY.roles.filter(r => r !== 'адміністратор' || LY.admin || (p && p.role === r));
+  const inp = (id, lab, v, extra) => '<label>' + lab + '</label><input type="text" id="' + id + '" value="' + esc(v || '') + '"' + dis + (extra || '') + '>';
+  let h = '<div class="card lycard"><div class="mid">' + (p ? esc(p.name || p.email) + ' <span class="tbloc">' + esc(p.id) + '</span> ' + lyPill(p) : 'Нова людина') + '</div>' +
+    (lockAdm ? '<p class="muted">Картку адміністратора змінює лише адміністратор.</p>' : '') +
+    '<div class="lygrid"><div>' + inp('lyName', 'Ім\'я Прізвище', p && p.name) + inp('lyPost', 'Посада', p && p.post, ' placeholder="напр. сервіс-менеджер"') +
+    '<label>Роль</label><select id="lyRole"' + dis + (self ? ' disabled title="Свою роль змінювати не можна"' : '') + '>' + roles.map(r => '<option' + ((p ? p.role : 'працівник') === r ? ' selected' : '') + '>' + esc(r) + '</option>').join('') + '</select>' +
+    '<label>Місце (для тімлідів)</label><select id="lySite"' + dis + '><option value="">—</option>' + LY.sites.map(s => '<option value="' + esc(s.code) + '"' + (p && p.site === s.code ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select>' +
+    '<div class="lyrow"><div><label>Дата початку</label><input type="date" id="lyFrom" value="' + esc(p && p.from || '') + '"' + dis + '></div>' +
+    '<div><label>Дата звільнення</label><input type="date" id="lyTo" value="' + esc(p && p.to || '') + '"' + dis + (self ? ' disabled' : '') + '></div></div>' +
+    '<p class="muted" style="margin:2px 0 0;font-size:12.5px">Доступ закінчується з наступного дня після дати звільнення; у табелі людина — лише в місяцях свого періоду.</p></div>' +
+    '<div>' + inp('lyMail', 'E-mail (основний)', p && p.email) + inp('lyMails', 'Інші e-mail (через кому)', p && p.mails) +
+    '<label>Доступ</label><select id="lyAct"' + dis + (self ? ' disabled' : '') + '>' + ['так', 'ні', 'на перевірці', 'відхилено'].map(a => '<option value="' + a + '"' + ((p ? p.active || 'так' : 'так') === a ? ' selected' : '') + '>' + { 'так': 'увімкнено', 'ні': 'вимкнено', 'на перевірці': 'на перевірці', 'відхилено': 'відхилено' }[a] + '</option>').join('') + '</select>' +
+    '<label>Дод. права</label><div id="lyEx" class="lyex">' + LY.extraRights.map(n => '<label><input type="checkbox" value="' + esc(n) + '"' + (p && p.extra.indexOf(n) >= 0 ? ' checked' : '') + dis + '> ' + esc(n) + '</label>').join('') + '</div>' +
+    inp('lyNote', 'Примітка', p && p.note) + '</div></div>';
+  if (p) h += '<label>Телефони (коди входу)</label>' + (p.phones.length ? '<div class="lyph">' + p.phones.map(x => '<div><code>' + esc(x.code) + '</code> <span class="muted">' + esc(x.email) + (x.at ? ' · з ' + esc(x.at) : '') + '</span>' +
+    (lockAdm || x.code === CODE ? (x.code === CODE ? ' <span class="pill" style="margin:0">цей пристрій</span>' : '') : ' <button class="ic" onclick="lyDrop(\'' + esc(x.code) + '\',this)">Відв\'язати</button>') + '</div>').join('') + '</div>' :
+    '<p class="muted" style="margin:4px 0">Немає — людина без телефону (записи за неї вносить тімлід).</p>');
+  h += '<div class="grid" style="margin-top:10px"><button class="btn btn2" onclick="closeModal()">Закрити</button>' + (lockAdm ? '<span></span>' : '<button class="btn" id="lyGo" onclick="lySave(\'' + esc(p ? p.id : '') + '\')">' + (p ? 'Зберегти' : 'Додати') + '</button>') + '</div></div>';
+  openModal(h);
+}
+function lySave(id) {
+  const f = { name: $('lyName').value, post: $('lyPost').value, role: $('lyRole').value, site: $('lySite').value, from: $('lyFrom').value, to: $('lyTo').value,
+    email: $('lyMail').value, mails: $('lyMails').value, active: $('lyAct').value, note: $('lyNote').value, extra: [...document.querySelectorAll('#lyEx input:checked')].map(x => x.value) };
+  const b = $('lyGo'); b.disabled = true;
+  post('personSave', { code: CODE, id: id, f: f }).then(r => { toast(r.msg); closeModal(); loadLyudy(); }).catch(e => { b.disabled = false; toast(e.message, true); });
+}
+function lyDrop(code, btn) {
+  btn.disabled = true;
+  post('phoneDrop', { code: CODE, phone: code }).then(r => { toast(r.msg); closeModal(); loadLyudy(); }).catch(e => { btn.disabled = false; toast(e.message, true); });
 }
 
 // =============================================================== ДАШБОРДИ: «Стан зараз» (Р-2а), «Тара» (Р-5), «Мій виробіток» (Р-3а)
