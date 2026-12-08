@@ -50,6 +50,37 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .note{color:var(--mute);font-size:12px;padding:0 max(3vw,16px) 24px;max-width:120ch}
 .msg{padding:40px;color:#6b6a64}
 @media(max-width:600px){h1{font-size:21px}.sheet{height:72vh}.legend{display:none}}
+/* v10: KV поза довідником, режим редагування (панель кроку, нижня смуга чернетки, вікна) */
+.kvout{padding:0 max(3vw,16px) 8px;font-size:12px;color:#854F0B}
+.kvout summary{cursor:pointer}
+.tg.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#edbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#2C2A5E;color:#fff;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(3vw,16px);font-size:14px}
+#edbar b{font-weight:600}#edbar .sp{flex:1}
+#edbar button{font:inherit;font-size:14px;border:1px solid #8A84D6;border-radius:8px;background:transparent;color:#fff;padding:6px 12px;min-height:36px;cursor:pointer}
+#edbar button.pri{background:#fff;color:#2C2A5E;border-color:#fff;font-weight:600}
+#edbar button:disabled{opacity:.45;cursor:default}
+body.ed .sheet{height:calc(100vh - 250px)}
+#edp{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:30;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);overflow:auto;padding:16px 18px 90px}
+#edp h2{font-size:18px;margin:0 0 2px;font-weight:600}#edp h3{font-size:14px;margin:18px 0 6px;font-weight:600}
+#edp .x{position:absolute;top:10px;right:12px}
+.mu{color:var(--mute);font-size:12px}
+.nr{display:grid;grid-template-columns:1fr 78px 64px 34px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.nr.chg{background:light-dark(#FFF7E0,#3a3320)}.nr.add{background:light-dark(#E8F6EF,#1f3a2e)}.nr.del>span:first-child{text-decoration:line-through;color:var(--mute)}
+.nr input,.nr select,.fm input,.fm select{font:inherit;font-size:14px;min-height:34px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--chip);color:var(--ink);width:100%}
+.nr button,.lnk{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--chip);color:var(--ink);min-height:34px;cursor:pointer}
+.lnk{padding:4px 10px;margin:6px 6px 0 0}
+.kvh{display:flex;gap:8px;align-items:baseline;margin-top:10px;font-size:14px}
+.fm{display:grid;grid-template-columns:1fr 78px 64px 34px;gap:6px;margin-top:8px}
+.pr{display:grid;grid-template-columns:1fr 84px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pr label{font-size:12px;color:var(--mute);display:flex;gap:4px;align-items:center}
+.md{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;overflow:auto}
+.md>div{background:var(--bg);border-radius:12px;max-width:620px;width:100%;padding:18px 20px}
+.md h2{font-size:18px;margin:0 0 10px}.md ul{padding-left:18px;margin:6px 0;font-size:14px}.md li{margin:3px 0}
+.md .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.md input[type=date],.md input[type=text]{font:inherit;min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--chip);color:var(--ink)}
+.md .err{color:#B42318;font-size:14px;margin-top:8px}
+.btnp{font:inherit;font-weight:600;border:0;border-radius:8px;background:var(--acc);color:#fff;padding:8px 16px;min-height:38px;cursor:pointer}
+.btns{font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);padding:8px 14px;min-height:38px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -72,18 +103,22 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
       <div class="seg" id="rts"><button data-rt="А" title="Маршрут А: база → піч 3 → термоусадка → КЗ">А</button><button data-rt="Б" title="Маршрут Б: термоусадка → база → піч 3 → КЗ">Б</button><button data-rt="В" title="Маршрут В: база → КЗ → піч 3 → термоусадка">В</button><button data-rt="Г" title="Маршрут Г: термоусадка → опір → база → КЗ → піч 3">Г</button></div></div>
     <div class="grp zoom"><span>Масштаб</span>
       <button class="tg ic" id="zOut" aria-label="Зменшити">−</button><output id="zVal">100%</output><button class="tg ic" id="zIn" aria-label="Збільшити">+</button><button class="tg" id="zFit">По ширині</button></div>
+    <div class="grp" id="edGrp" hidden><button class="tg" id="tEdit">✎ Редагувати норми й ціни</button></div>
   </div>
   <div class="legend" id="legend"></div>
+  <div class="kvout" id="kvout" hidden></div>
 </div>
 
 <div class="sheet" id="sheet"><div id="chart"><p class="msg">Завантаження схеми…</p></div></div>
-<p class="note"><span id="upd"></span> Джерело: MLP_Дані («Маршрути», «ЗП_Ціни»), Склад_Журнал («Норми» — що діють сьогодні) (норми — з 25.11: S11.2 списує базу із запресованими підшипниками, провід 0,38 для 3115 — усі KV, крім 900, прокладка 3115). Статор 3115 — маршрут «Б» (діє з 15.11); старий маршрут (база до термоусадки) — перемикачем «Старий маршрут 3115», для партій, що в «Б» не вкладаються. Ціни показано лише для оплачуваних кроків. На S11.2 показано пропоноване списання: база із запресованими підшипниками приходить напівфабрикатом із роботи без партії. Описи кроків — чернетка, звірити з Антоном Пустоваловим.</p>
+<p class="note"><span id="upd"></span> Джерело: MLP_Дані («Маршрути», «ЗП_Ціни», «KV»), Склад_Журнал («Норми» — що діють сьогодні). Норма з позначкою KV — лише для цього KV; KV без своєї норми бере норму KV за замовчуванням (★). Ціни показано лише для оплачуваних кроків. Описи кроків — чернетка, звірити з Антоном Пустоваловим.</p>
+<div id="edp" hidden></div><div id="edbar" hidden></div><div id="md"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@viz-js/viz@3.31.0/dist/viz-global.js"></script>
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v9 · 01.12.2026';   // v9: перемикач типорозміру скидає KV на «усі» (і для «обидва»).
+const PAGE_VERSION = 'skhema.html v10 · 08.12.2026';   // v10: явні KV (Schema.gs v7): компоненти — об'єкти; KV — з довідника, ★ — за замовчуванням (його норму беруть KV без своєї); KV партій поза довідником; режим редагування норм, цін і KV (право normEdit) — панель кроку, чернетка, «Переглянути й зберегти» з датою «Діє з»
+//   // v9: перемикач типорозміру скидає KV на «усі» (і для «обидва»).
 //   // v8: фільтр KV зверху (Schema.gs v5, DATA.KV): обраний KV — компоненти лише цієї специфікації, без позначок « · KV310» / « · не KV310»; KV обирає й типорозмір.
 //   // v7: маршрути статора А Б В Г (Schema.gs v4, Code.gs v192) — кнопки «Маршрути статора», обрані показано поруч; однакові для 3115 і 4320; «Старий маршрут 3115» прибрано.
 //   // v6: крок гілки поділу ширший — до правої лінії (¾ колонки); v5: поділ партії (R2 4320 → R1.1, R5 → R6) — у кроці поділу дві зони напівфабрикатів, крок гілки вузький під лівою зоною, лінії: ліва → гілка → крок, де сходяться; права — одразу туди, повз гілку; v4: крок поділу (R2 4320, R5) — два напівфабрикати: одразу далі і в гілку (Schema.gs v3, semiBr); v3:   // v3: ротор 4320 — R1.1 «Допресування вала» після R2 (Schema.gs v2, DATA.RT4320), поділ R2: готові → R3 / на допресування → R1.1
@@ -129,14 +164,17 @@ function price(code, tl) {
 }
 const locRows = (code, tl) => (DATA.prices[code] || []).filter(r => r.loc !== '*' && r.p > 0 && (r.t === '*' || tl.includes(r.t)));
 const locNote = (code, tl) => locRows(code, tl).map(r => '* ' + r.t + ', ' + r.loc + ': ' + num(r.p) + ' грн');
-/* v8: фільтр KV — рядок компонента з умовою « · KV310» / « · не KV310»: обрано KV цього типорозміру — лишаємо потрібні рядки без позначки; «усі» — як є */
-const KVRE = /\s·\s(не\s+)?KV\s*(\d+)$/i;
+/* v10: компоненти — об'єкти { c, n, q, u, kv, cond } (Schema.gs v7). Рядки з kv — лише для цього KV; KV без своїх рядків бере рядки KV за замовчуванням.
+   Обрано KV — його рядки (або за замовчуванням, з позначкою); «усі» — рядки всіх KV з позначкою KV. */
 const kvSel = t => S.kv && S.kv.split('|')[0] === t ? S.kv.split('|')[1] : '';
-function kvPick(c, t) {
-  const m = KVRE.exec(c), k = kvSel(t); if (!m || !k) return c;
-  return (m[1] ? m[2] !== k : m[2] === k) ? c.replace(KVRE, '') : null;
+const q4 = x => num(Math.round(Number(x) * 10000) / 10000);
+const cTxt = c => c.n + ' — ' + q4(c.q) + ' ' + c.u + (c.u === 'шт' && c.q > 0 && c.q < 1 ? ' (1 на ' + Math.round(1 / c.q) + ')' : '');
+function kvComps(o, t) {
+  const cs = (o.comps || {})[t] || [], k = kvSel(t), def = (DATA.kvDef || {})[t] || '';
+  const own = k && cs.some(c => c.kv === 'KV' + k), use = k ? (own ? 'KV' + k : 'KV' + def) : '';
+  return cs.filter(c => !c.kv || !k || c.kv === use).map(c => cTxt(c) + (c.cond ? ' · ' + c.cond : '') +
+    (!c.kv ? '' : k ? (own ? '' : ' · норма KV' + def + ' ★') : ' · ' + c.kv + (c.kv === 'KV' + def ? ' ★' : '')));
 }
-const kvComps = (o, t) => ((o.comps || {})[t] || []).map(c => kvPick(c, t)).filter(c => c !== null);
 function descOf(key, tl) { return (tl.length === 1 && DATA.desc[key + '|' + tl[0]]) || DATA.desc[key] || ''; }
 
 /* Вузол: шапка (код, назва, ▸ | ціна праворуч), опис, вхідний напівфабрикат, компоненти, примітки, напівфабрикат після кроку */
@@ -201,13 +239,14 @@ function fin(id, title, sub, wide) {
   return id + ' [label=<' + (wide ? ports(t, false) : t) + '>];';
 }
 
-const KEYS = {}, CLICK = {};
+const KEYS = {}, CLICK = {}, EDK = {};   // v10: EDK — вузол → крок / вид роботи для режиму редагування
 const id = (p, c) => p + '_' + c.replace(/\./g, '_').replace('п', 'p').replace(/\s/g, '');
 function G() {
   const L = ['digraph G {', 'graph [rankdir=TB, fontname="Arial", fontsize=16, nodesep=' + (GAP / 72) + ', ranksep=0.32, newrank=true, pad=0.05, bgcolor="transparent", labeljust=l, splines=ortho];',
     'node [shape=plaintext, fontname="Arial", fontsize=11];', 'edge [color="' + EDGE + '", arrowsize=0.65, fontname="Arial", fontsize=10, fontcolor="#6b6a64"];'];
   const g = {L,
-    N: (nid, o) => { KEYS[nid] = o.key; CLICK[nid] = !!descOf(o.descKey || o.code, o.tl); L.push(nid + ' [label=<' + label(o) + '>];'); },
+    N: (nid, o) => { KEYS[nid] = o.key; if (o.edS) EDK[nid] = { s: o.edS, tl: o.tl, name: o.name, code: o.code || '' };
+      CLICK[nid] = !!descOf(o.descKey || o.code, o.tl) || (S.ed && !!EDK[nid]); L.push(nid + ' [label=<' + label(o) + '>];'); },
     E: (a, b, at) => L.push(a + ' -> ' + b + (at ? ' [' + at + ']' : '') + ';'),
     chain: ids => ids.slice(1).forEach((x, i) => L.push(ids[i] + ' -> ' + x + ';')),
     cl: (n, title, sub, dashed) => L.push('subgraph cluster_' + n + ' { label=<<B>' + esc(title) + '</B>' + (sub ? '<BR ALIGN="LEFT"/><FONT POINT-SIZE="10" COLOR="#6b6a64">' + esc(sub) + '</FONT>' : '') + '<BR ALIGN="LEFT"/>>; style="rounded' + (dashed ? ',dashed' : '') + '"; color="' + (dashed ? '#F0997B' : FRAME) + '"; penwidth=1.2; margin=' + (dashed ? 8 : 14) + ';'),
@@ -217,7 +256,7 @@ function G() {
 function graphRBP(t) {
   const g = G(), r = DATA.RBP.find(x => x.code.endsWith(t));
   g.cl('w' + t, 'Робота без партії', 'для статора ' + t, true);
-  g.N('w' + t, {key: r.code, code: 'РБП', descKey: r.name, name: 'Підшипник у базу ' + t, type: 'Р', semi: r.semi, comps: r.comps, tl: [t], priceKey: r.price, notes: ['облік: шт / год'], dashed: true});
+  g.N('w' + t, {key: r.code, edS: r.name, code: 'РБП', descKey: r.name, name: 'Підшипник у базу ' + t, type: 'Р', semi: r.semi, comps: r.comps, tl: [t], priceKey: r.price, notes: ['облік: шт / год'], dashed: true});
   g.L.push('}');
   return g.end();
 }
@@ -238,7 +277,7 @@ function graphSTR(X) {
     if (s.code === 'S11.1' || s.code === 'S11.2') notes.push('на вибір: S11.1 або S11.2 — одна база на партію');
     if (s.code === 'OV3' && has('3115')) notes.push(tl.length > 1 ? '3115: можна пропустити' : 'можна пропустити');
     if (s.code === 'S13') notes.push('лише шлях S11.1; після S11.2 партія проходить S13 сама');
-    g.N(A(s.code), {key: 'S|' + X + '|' + s.code, descKey: s.code, code: s.code, name: s.name, type: s.type, semi: s.semi, semiAlt: s.semiAlt, ins: s.ins, comps: s.comps, tl, priceKey: s.code,
+    g.N(A(s.code), {key: 'S|' + X + '|' + s.code, edS: s.code, descKey: s.code, code: s.code, name: s.name, type: s.type, semi: s.semi, semiAlt: s.semiAlt, ins: s.ins, comps: s.comps, tl, priceKey: s.code,
       notes, dashed: s.code === 'S13'});
   });
   const blocks = [];
@@ -273,7 +312,7 @@ function graphRT() {
     const lc1 = t => t.charAt(0).toLowerCase() + t.slice(1);
     if (s.split) notes.push((tl.length > 1 && s.code === 'R2' ? 'на 4320 ' : '') + 'партія ділиться: ' + lc1(s.split.b) + ' / ' + lc1(s.split.a));
     if (only4) notes.push(tl.length > 1 ? 'лише 4320' : 'з R2 — те, що не пройшло «8-ку»');
-    g.N(R(s.code), {key: 'R|' + s.code + (only4 ? '|4320' : ''), descKey: s.code, code: s.code, name: s.name, type: s.type, semi: s.semi, semiAlt: s.semiAlt, semiBr: s.semiBr, split: s.split, ins: s.ins, comps: s.comps,
+    g.N(R(s.code), {key: 'R|' + s.code + (only4 ? '|4320' : ''), edS: s.code, descKey: s.code, code: s.code, name: s.name, type: s.type, semi: s.semi, semiAlt: s.semiAlt, semiBr: s.semiBr, split: s.split, ins: s.ins, comps: s.comps,
       tl: only4 ? ['4320'] : tl, priceKey: s.code, notes, dashed: only4, narrow: !!narrow[s.code], w: narrow[s.code] ? NARROW_W : 0});
   });
   g.L.push(fin('finrt', 'Готовий ротор із гравіюванням', tl.join(' / ')));
@@ -291,7 +330,7 @@ function graphMT() {
   if (S.prod.ST || true) g.N('addS', {key: 'addS', descKey: 'addS', name: '+ Статори', bold: 1, fill: '#E1F5EE', color: GR, semi: 'Статори в партії двигунів', tl});
   g.N('addR', {key: 'addR', descKey: 'addR', name: '+ Ротори (наші)', bold: 1, fill: '#E1F5EE', color: GR, semi: 'Ротори з гравіюванням у партії двигунів', tl});
   g.N('addRp', {key: 'addRp', descKey: 'addRp', name: '+ Ротори покупні (в1)', bold: 1, fill: '#F1EFE8', dashed: true, semi: 'Покупний ротор без гравіювання', tl});
-  DATA.MT.forEach(s => g.N(M(s.code), {key: 'M|' + s.code, descKey: s.code, code: s.code, name: s.name, type: s.type, semi: s.semi, semiAlt: s.semiAlt, ins: s.ins, comps: s.comps, tl, priceKey: s.code,
+  DATA.MT.forEach(s => g.N(M(s.code), {key: 'M|' + s.code, edS: s.code, descKey: s.code, code: s.code, name: s.name, type: s.type, semi: s.semi, semiAlt: s.semiAlt, ins: s.ins, comps: s.comps, tl, priceKey: s.code,
     notes: s.code === 'F1' ? ['вхід: 1 статор + 1 ротор із гравіюванням'] : [], dashed: s.code === 'F4п'}));
   g.L.push('{rank=same; addS; addR; addRp;}'); g.E('addS', 'addR', 'style=invis'); g.E('addR', 'addRp', 'style=invis');
   g.L.push('}');
@@ -301,6 +340,7 @@ function graphMT() {
 }
 function graphs() {
   for (const k in KEYS) delete KEYS[k];
+  for (const k in EDK) delete EDK[k];
   const top = [], st = S.prod.ST;
   /* v7: порядок: перший обраний маршрут статора | робота без партії | решта маршрутів | ротор — стрілки РБП → S11.2 короткі */
   RBP_TO = '';
@@ -434,7 +474,7 @@ function render(anchor) {
 function kvBar() {
   const box = document.getElementById('kv'), grp = document.getElementById('kvGrp'), K = (DATA && DATA.KV) || {}, tl = typsOn();
   if (S.kv && !tl.includes(S.kv.split('|')[0])) S.kv = '';
-  const bs = [].concat(...tl.map(t => (K[t] || []).map(k => [t + '|' + k, (tl.length > 1 ? t + ' · ' : '') + k])));
+  const D0 = DATA.kvDef || {}, bs = [].concat(...tl.map(t => (K[t] || []).map(k => [t + '|' + k, (tl.length > 1 ? t + ' · ' : '') + k + (D0[t] === k ? ' ★' : '')])));
   grp.hidden = !bs.length; if (!bs.length) return;
   box.innerHTML = [['', 'усі']].concat(bs).map(([v, l]) => '<button data-kv="' + esc(v) + '" aria-pressed="' + (S.kv === v) + '">' + esc(l) + '</button>').join('');
   box.querySelectorAll('button').forEach(b => b.onclick = () => { S.kv = b.dataset.kv; if (S.kv) S.typ = S.kv.split('|')[0]; render(); });
@@ -472,15 +512,247 @@ window.addEventListener('pointerup', e => {
   if (moved) return;
   const g = e.target.closest && e.target.closest('g.node.click'); if (!g) return;
   const nid = g.querySelector('title').textContent, k = KEYS[nid];
+  if (S.ed && EDK[nid]) { edOpen(EDK[nid]); return; }   // v10: режим редагування — панель кроку
   if (S.all) { S.all = 0; Object.values(KEYS).forEach(x => S.open.add(x)); }
   S.open.has(k) ? S.open.delete(k) : S.open.add(k);
   render(nid);
 });
 
+/* ===================== v10: KV поза довідником і режим редагування норм, цін і KV (Schema.gs v7, право normEdit) ===================== */
+function apiPost(api, q) {
+  return fetch(API, { method: 'POST', body: JSON.stringify({ api: api, q: Object.assign({ code: CODE }, q) }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' })
+    .then(r => r.json(), () => { throw new Error('Немає зв\'язку з сервером. Перевірте інтернет'); }).then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
+}
+function kvOutBar() {
+  const el = document.getElementById('kvout'), L = (DATA && DATA.kvOut) || [];
+  el.hidden = !L.length; if (!L.length) return;
+  const pl = n => n + (n % 10 === 1 && n % 100 !== 11 ? ' партія' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? ' партії' : ' партій');
+  el.innerHTML = '<details><summary>⚠ KV поза довідником: ' + L.map(x => esc(x.t + ' · KV' + x.kv) + ' — ' + pl(x.n)).join('; ') + '</summary>' +
+    '<p style="margin:4px 0">' + L.map(x => '<b>' + esc(x.t + ' · KV' + x.kv) + '</b>: ' + esc(x.nos.join(', ')) + (x.n > x.nos.length ? ' …' : '')).join('<br>') + '</p>' +
+    '<p style="margin:4px 0">Якщо це помилка — тімлід виправляє KV у картці партії («✎ Характеристики»). Поки не виправлено, ці партії списують норму KV за замовчуванням (★).</p></details>';
+}
+const DRK = 'mlp-schema-draft';
+let DR = { n: {}, p: {}, k: [] };
+try { const x = JSON.parse(localStorage.getItem(DRK) || 'null'); if (x && x.n && x.p && x.k) DR = x; } catch (e) {}
+const drSave = () => { try { localStorage.setItem(DRK, JSON.stringify(DR)); } catch (e) {} edBar(); };
+const drN = () => Object.keys(DR.n).length + Object.keys(DR.p).length + DR.k.length;
+const E = () => DATA.edit;
+const nk = (t, s, c, cond) => [t, s, c, cond].join('|');
+const pnum = v => { const x = Number(String(v).replace(',', '.').trim()); return isFinite(x) ? x : NaN; };
+const dmy = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '';
+function kvList(t) {
+  const a = (E().kvAll[t] || []).filter(x => x.on).map(x => x.kv);
+  DR.k.filter(x => x.t === t).forEach(x => { const i = a.indexOf(x.kv); if ((x.op === 'add' || x.op === 'on') && i < 0) a.push(x.kv); if (x.op === 'off' && i >= 0) a.splice(i, 1); });
+  return a.sort((p, q) => p - q);
+}
+function kvDefOf(t) { const d = DR.k.filter(x => x.t === t && x.op === 'def').pop(); return d ? d.kv : (E().kvDef[t] || ''); }
+const baseRows = (t, s) => E().norms.filter(r => r.t === t && r.s === s && !r.out);
+function rowsView(t, s) {
+  const out = baseRows(t, s).map(r => { const cond = r.kv || r.cond, d = DR.n[nk(t, s, r.c, cond)];
+    return { c: r.c, n: r.n, cond: cond, kv: r.kv, q: d && d.op === 'set' ? d.q : r.q, u: d && d.op === 'set' ? d.u : r.u, st: d ? d.op : '', base: r }; });
+  Object.keys(DR.n).map(k => DR.n[k]).filter(d => d.op === 'add' && d.t === t && d.s === s).forEach(d => out.push({ c: d.c, n: d.n, cond: d.cond, kv: /^KV/.test(d.cond) ? d.cond : '', q: d.q, u: d.u, st: 'add' }));
+  return out;
+}
+function setQ(t, s, row, q, u) {
+  const k = nk(t, s, row.c, row.cond);
+  if (row.st === 'add') { DR.n[k].q = q; DR.n[k].u = u; }
+  else if (row.base && Math.abs(q - row.base.q) < 1e-9 && u === row.base.u) delete DR.n[k];
+  else DR.n[k] = { op: 'set', t: t, s: s, c: row.c, n: row.n, cond: row.cond, q: q, u: u, was: q4(row.base.q) + ' ' + row.base.u };
+  drSave();
+}
+function delRow(t, s, row) {
+  const k = nk(t, s, row.c, row.cond);
+  if (row.st === 'add' || row.st === 'del') delete DR.n[k];
+  else DR.n[k] = { op: 'del', t: t, s: s, c: row.c, n: row.n, cond: row.cond, was: q4(row.base.q) + ' ' + row.base.u };
+  drSave(); edDraw();
+}
+function addRow(t, s, cond, txt, qv, u) {
+  const P = E().pos, v = String(txt || '').trim(), p = P.find(x => x.n + ' · ' + x.c === v) || P.find(x => x.c === v) || P.find(x => x.n === v);
+  if (!p) return 'Оберіть позицію зі списку (склад має спершу завести її в «Позиції»)';
+  const q = pnum(qv); if (!(q > 0)) return 'Норма — число більше 0';
+  const k = nk(t, s, p.c, cond);
+  if (rowsView(t, s).some(r => r.c === p.c && r.cond === cond && r.st !== 'del')) return '«' + p.n + '» уже є в цьому кроці — змініть кількість';
+  if (DR.n[k] && DR.n[k].op === 'del') { const b = baseRows(t, s).find(r => r.c === p.c && (r.kv || r.cond) === cond); delete DR.n[k];
+    if (b && (Math.abs(b.q - q) > 1e-9 || b.u !== u)) DR.n[k] = { op: 'set', t: t, s: s, c: p.c, n: p.n, cond: cond, q: q, u: u, was: q4(b.q) + ' ' + b.u }; }
+  else DR.n[k] = { op: 'add', t: t, s: s, c: p.c, n: p.n, cond: cond, q: q, u: u || p.u };
+  drSave(); return '';
+}
+function copyKv(t, s, from, to) {
+  rowsView(t, s).filter(r => r.kv === 'KV' + from && r.st !== 'del').forEach(r => {
+    const k = nk(t, s, r.c, 'KV' + to); if (!DR.n[k]) DR.n[k] = { op: 'add', t: t, s: s, c: r.c, n: r.n, cond: 'KV' + to, q: r.q, u: r.u }; });
+  drSave();
+}
+let ED = null;
+function edOpen(o) {
+  const tl = o.tl || [], t = tl.length === 1 ? tl[0] : (S.typ !== 'both' && tl.includes(S.typ) ? S.typ : tl[0]);
+  ED = { s: o.s, tl: tl, t: t, name: o.name, code: o.code, kvOpen: false };
+  edDraw();
+}
+function edClose() { ED = null; const p = document.getElementById('edp'); p.hidden = true; p.innerHTML = ''; }
+function edDraw() {
+  const p = document.getElementById('edp'); if (!ED) return; p.hidden = false;
+  const t = ED.t, s = ED.s, V = rowsView(t, s), kvs = kvList(t), def = kvDefOf(t), units = E().units;
+  const uSel = (u, id) => '<select data-u="' + id + '">' + units.concat(units.includes(u) ? [] : [u]).map(x => '<option' + (x === u ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>';
+  const row = (r, i) => '<div class="nr ' + (r.st === 'add' ? 'add' : r.st === 'set' ? 'chg' : r.st === 'del' ? 'del' : '') + '"><span>' + esc(r.n) + (r.cond && !r.kv ? ' <span class="mu">· ' + esc(r.cond) + '</span>' : '') +
+    (r.st === 'set' ? ' <span class="mu">було ' + esc(DR.n[nk(t, s, r.c, r.cond)].was) + '</span>' : '') + '</span>' +
+    (r.st === 'del' ? '<span class="mu">прибрати</span><span></span>' : '<input inputmode="decimal" data-q="' + i + '" value="' + esc(q4(r.q)) + '">' + uSel(r.u, i)) +
+    '<button data-del="' + i + '" title="' + (r.st === 'del' || r.st === 'add' ? 'Скасувати' : 'Прибрати компонент') + '">' + (r.st === 'del' || r.st === 'add' ? '↺' : '✕') + '</button></div>';
+  const P = E().pos.filter(x => !x.t || x.t === t);
+  const form = cond => '<div class="fm" data-cond="' + esc(cond) + '"><input list="posdl" placeholder="+ компонент: почніть вводити назву" data-f="p"><input inputmode="decimal" placeholder="на 1 шт" data-f="q">' +
+    '<select data-f="u">' + units.map(x => '<option>' + esc(x) + '</option>').join('') + '</select><button data-f="go" title="Додати">+</button></div><div class="mu" data-ferr></div>';
+  let h = '<button class="btns x" id="edX">Готово</button><h2>' + esc((ED.code ? ED.code + ' · ' : '') + (ED.name || s)) + '</h2>' +
+    '<p class="mu" style="margin:0">Зміни йдуть у чернетку; у таблиці — лише після «Переглянути й зберегти».</p>';
+  if (ED.tl.length > 1) h += '<div class="seg" style="margin-top:10px">' + ED.tl.map(x => '<button data-t="' + x + '" aria-pressed="' + (x === t) + '">' + x + '</button>').join('') + '</div>';
+  h += '<h3>Компоненти на 1 шт · ' + esc(t) + (V.some(r => r.kv) || ED.kvOpen ? ' — для всіх KV' : '') + '</h3>';
+  const idx = []; const put = r => { idx.push(r); return row(r, idx.length - 1); };
+  const com = V.filter(r => !r.kv);
+  h += (com.length ? com.map(put).join('') : '<p class="mu">Немає.</p>') + form('');
+  if (V.some(r => r.kv) || ED.kvOpen) {
+    h += '<h3>Лише для свого KV</h3><p class="mu" style="margin:0">KV без своєї норми бере норму KV за замовчуванням ★ (KV' + esc(def) + ').</p>';
+    kvs.forEach(k => {
+      const own = V.filter(r => r.kv === 'KV' + k);
+      h += '<div class="kvh"><b>KV' + esc(k) + '</b>' + (k === def ? '<span class="mu">★ за замовчуванням</span>' : '') + '</div>';
+      if (own.length) h += own.map(put).join('') + form('KV' + k);
+      else if (k !== def) h += '<p class="mu" style="margin:2px 0">береться норма KV' + esc(def) + ' ★</p><button class="lnk" data-copy="' + esc(k) + '">Задати свою (копія KV' + esc(def) + ')</button>';
+      else h += '<p class="mu" style="margin:2px 0">Немає — KV без своєї норми не отримають нічого.</p>' + form('KV' + k);
+    });
+  } else h += '<button class="lnk" id="kvOpen">+ Норма лише для одного KV</button>';
+  const outs = E().norms.filter(r => r.t === t && r.s === s && r.out);
+  if (outs.length) h += '<p class="mu" style="margin-top:10px">Створює: ' + outs.map(r => esc(r.n + ' — ' + q4(r.q) + ' ' + r.u)).join('; ') + '</p>';
+  // ціни
+  const PR = (DATA.prices[s] || []).filter(r => r.t === t || r.t === '*'), byLoc = {};
+  PR.forEach(r => { const b = byLoc[r.loc]; if (!b || (b.t === '*' && r.t !== '*')) byLoc[r.loc] = r; });
+  h += '<h3>Ціна, грн за 1 шт</h3>';
+  const locs = Object.keys(byLoc).sort((a, b) => (a === '*') ? -1 : (b === '*') ? 1 : a.localeCompare(b));
+  if (!locs.length) h += '<p class="mu">У «ЗП_Ціни» ціни немає — новий крок або вид роботи додає Андрій.</p>';
+  locs.forEach(l => {
+    const r = byLoc[l], all = r.t === '*', kA = s + '|*|' + l, kT = s + '|' + t + '|' + l, d = DR.p[kA] || DR.p[kT];
+    h += '<div class="pr" data-loc="' + esc(l) + '"><div>' + (l === '*' ? 'усі локації' : esc(l)) + ': <b>' + num(r.p) + ' грн</b>' + (r.st === 'чекає' ? ' <span class="mu">(чекає)</span>' : '') +
+      ' <span class="mu">з ' + esc(dmy(r.d) || '—') + (all ? ', для всіх типорозмірів' : ', лише ' + esc(t)) + '</span>' +
+      '<label><select data-pm><option value="new"' + (!d || d.mode === 'new' ? ' selected' : '') + '>новий тариф — з дати збереження</option><option value="fix"' + (d && d.mode === 'fix' ? ' selected' : '') + '>виправлення помилки — з ' + esc(dmy(r.d) || '01.10.2026') + ' (перерахує ЗП)</option></select></label>' +
+      (all ? '<label><input type="checkbox" data-pa' + (DR.p[kA] ? ' checked' : '') + '> і для інших типорозмірів</label>' : '') +
+      '</div><input inputmode="decimal" placeholder="нова" data-pp value="' + (d ? esc(num(d.p)) : '') + '"></div>';
+  });
+  h += '<datalist id="posdl">' + P.map(x => '<option value="' + esc(x.n + ' · ' + x.c) + '">').join('') + '</datalist>';
+  p.innerHTML = h;
+  // події
+  p.querySelector('#edX').onclick = edClose;
+  p.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { ED.t = b.dataset.t; edDraw(); });
+  const ko = p.querySelector('#kvOpen'); if (ko) ko.onclick = () => { ED.kvOpen = true; edDraw(); };
+  p.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { copyKv(t, s, def, b.dataset.copy); edDraw(); });
+  p.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delRow(t, s, idx[+b.dataset.del]));
+  const onQ = i => { const r = idx[i], qi = p.querySelector('[data-q="' + i + '"]'), ui = p.querySelector('[data-u="' + i + '"]'), q = pnum(qi.value);
+    if (!(q > 0)) { qi.style.borderColor = '#B42318'; return; } qi.style.borderColor = ''; setQ(t, s, r, q, ui.value); edDraw(); };
+  p.querySelectorAll('[data-q]').forEach(x => x.onchange = () => onQ(x.dataset.q));
+  p.querySelectorAll('[data-u]').forEach(x => x.onchange = () => onQ(x.dataset.u));
+  p.querySelectorAll('.fm').forEach(f => {
+    const g = k => f.querySelector('[data-f="' + k + '"]'), err = f.nextElementSibling;
+    g('p').onchange = () => { const pp = E().pos.find(x => x.n + ' · ' + x.c === g('p').value); if (pp && units.includes(pp.u)) g('u').value = pp.u; };
+    g('go').onclick = () => { const e = addRow(t, s, f.dataset.cond, g('p').value, g('q').value, g('u').value); if (e) err.textContent = e; else edDraw(); };
+  });
+  p.querySelectorAll('.pr').forEach(x => {
+    const l = x.dataset.loc, inp = x.querySelector('[data-pp]'), md = x.querySelector('[data-pm]'), pa = x.querySelector('[data-pa]'), r = byLoc[l];
+    const upd = () => { delete DR.p[s + '|*|' + l]; delete DR.p[s + '|' + t + '|' + l];
+      const v = inp.value.trim(); if (v !== '') { const pp = pnum(v); if (!(pp >= 0)) { inp.style.borderColor = '#B42318'; drSave(); return; } inp.style.borderColor = '';
+        const tt = pa && pa.checked ? '*' : t; if (Math.abs(pp - r.p) > 1e-9 || md.value === 'fix') DR.p[s + '|' + tt + '|' + l] = { mode: md.value, s: s, t: tt, loc: l, p: pp, was: num(r.p) + ' грн', d: r.d }; }
+      drSave(); };
+    inp.onchange = upd; md.onchange = upd; if (pa) pa.onchange = upd;
+  });
+}
+function edBar() {
+  const b = document.getElementById('edbar'), te = document.getElementById('tEdit'), n = drN();
+  if (te) { te.textContent = S.ed ? '✎ Редагування увімкнено' : '✎ Редагувати норми й ціни' + (n ? ' (чернетка: ' + n + ')' : ''); te.classList.toggle('on', !!S.ed); }
+  b.hidden = !S.ed; document.body.classList.toggle('ed', !!S.ed); if (!S.ed) return;
+  b.innerHTML = '<span><b>Режим редагування.</b> Натисніть на крок.</span><span>Змін у чернетці: <b>' + n + '</b></span><span class="sp"></span>' +
+    '<button id="ebKv">KV типорозмірів</button><button id="ebClr"' + (n ? '' : ' disabled') + '>Очистити чернетку</button>' +
+    '<button class="pri" id="ebRev"' + (n ? '' : ' disabled') + '>Переглянути й зберегти</button><button id="ebOff">Вийти</button>';
+  b.querySelector('#ebOff').onclick = () => { S.ed = false; edClose(); edBar(); render(); };
+  b.querySelector('#ebKv').onclick = kvMgr;
+  b.querySelector('#ebClr').onclick = () => modal('<h2>Очистити чернетку?</h2><p>Буде скасовано ' + n + ' незбережених змін.</p><div class="row"><button class="btnp" id="mOk">Очистити</button><button class="btns" id="mNo">Ні</button></div>',
+    m => { m.querySelector('#mOk').onclick = () => { DR = { n: {}, p: {}, k: [] }; drSave(); closeModal(); edDraw(); }; m.querySelector('#mNo').onclick = closeModal; });
+  b.querySelector('#ebRev').onclick = review;
+}
+function modal(html, wire) { const m = document.getElementById('md'); m.innerHTML = '<div class="md"><div>' + html + '</div></div>'; wire && wire(m); }
+function closeModal() { document.getElementById('md').innerHTML = ''; }
+function chList() {
+  const L = [], ch = [];
+  DR.k.forEach(x => { ch.push(Object.assign({ k: 'kv' }, x)); L.push(x.t + ' · KV' + x.kv + ': ' + ({ add: 'новий KV', def: 'за замовчуванням ★', off: 'вимкнено', on: 'увімкнено' })[x.op]); });
+  Object.keys(DR.n).map(k => DR.n[k]).forEach(d => {
+    ch.push({ k: 'norm', op: d.op, t: d.t, s: d.s, c: d.c, cond: d.cond, q: d.q, u: d.u });
+    const it = d.t + ' ' + d.s + ' · ' + d.n + (d.cond ? ' · ' + d.cond : '');
+    L.push(d.op === 'del' ? it + ': прибрати (було ' + d.was + ')' : d.op === 'add' ? it + ': додати — ' + q4(d.q) + ' ' + d.u : it + ': ' + d.was + ' → ' + q4(d.q) + ' ' + d.u);
+  });
+  Object.keys(DR.p).map(k => DR.p[k]).forEach(d => {
+    ch.push({ k: 'price', mode: d.mode, s: d.s, t: d.t, loc: d.loc, p: d.p });
+    L.push(d.s + ' · ' + (d.t === '*' ? 'усі типорозміри' : d.t) + ' · ' + (d.loc === '*' ? 'усі локації' : d.loc) + ': ' + d.was + ' → ' + num(d.p) + ' грн' +
+      (d.mode === 'fix' ? ' <b style="color:#B42318">— виправлення з ' + esc(dmy(d.d) || '01.10.2026') + ', ЗП минулих днів перерахується</b>' : ' — новий тариф з дати нижче'));
+  });
+  return { L: L, ch: ch };
+}
+function review() {
+  const x = chList(), today = E().today;
+  modal('<h2>Зберегти зміни</h2><ul>' + x.L.map(l => '<li>' + (l.indexOf('<b') >= 0 ? l.replace(/^([^<]*)/, m => esc(m)) : esc(l)) + '</li>').join('') + '</ul>' +
+    '<div class="row"><label>Норми й нові тарифи діють з <input type="date" id="mFrom" value="' + today + '"' + (E().admin ? '' : ' min="' + today + '"') + '></label></div>' +
+    '<p class="mu">З сьогодні — і записи, вже зроблені сьогодні, спишуться за новою нормою. Минулі дні не змінюються (крім виправлення ціни).' + (E().admin ? '' : ' Минулою датою — через Андрія.') + '</p>' +
+    '<div class="row"><input type="text" id="mNote" placeholder="Коментар (необов\'язково), напр. «зважено 08.12»" style="flex:1;min-width:220px"></div>' +
+    '<div class="err" id="mErr"></div><div class="row"><button class="btnp" id="mOk">Зберегти</button><button class="btns" id="mNo">Ще не зараз</button></div>', m => {
+    m.querySelector('#mNo').onclick = closeModal;
+    m.querySelector('#mOk').onclick = () => {
+      const b = m.querySelector('#mOk'); b.disabled = true; b.textContent = 'Зберігаю…';
+      apiPost('schemaSave', { ch: x.ch, from: m.querySelector('#mFrom').value || today, note: m.querySelector('#mNote').value.trim() }).then(r => {
+        DR = { n: {}, p: {}, k: [] }; drSave();
+        modal('<h2>Збережено</h2><ul>' + (r.done || []).map(l => '<li>' + esc(l) + '</li>').join('') + '</ul><div class="row"><button class="btnp" id="mOk">Добре</button></div>', mm => mm.querySelector('#mOk').onclick = closeModal);
+        return apiGet('schema', {}).then(d => { DATA = d; render(); kvOutBar(); if (ED) edDraw(); edBar(); });
+      }).catch(e => { b.disabled = false; b.textContent = 'Зберегти'; m.querySelector('#mErr').textContent = e.message || String(e); });
+    };
+  });
+}
+let KVT = '';
+function kvMgr() {
+  const typs = E().typs.filter(t => (E().kvAll[t] || []).length || DR.k.some(x => x.t === t));
+  if (!KVT || !typs.includes(KVT)) KVT = S.typ !== 'both' && typs.includes(S.typ) ? S.typ : typs[0] || E().typs[0];
+  const t = KVT, def = kvDefOf(t), base = E().kvAll[t] || [], act = kvList(t);
+  const all = base.map(x => x.kv); DR.k.filter(x => x.t === t && x.op === 'add').forEach(x => { if (!all.includes(x.kv)) all.push(x.kv); }); all.sort((a, b) => a - b);
+  modal('<h2>KV типорозміру</h2><div class="seg">' + typs.map(x => '<button data-kt="' + x + '" aria-pressed="' + (x === t) + '">' + x + '</button>').join('') + '</div>' +
+    '<p class="mu">★ — KV за замовчуванням: його норму беруть KV без своєї норми. Вимкнений KV не пропонується в партіях і на схемі.</p>' +
+    all.map(k => '<div class="pr" style="grid-template-columns:1fr auto auto"><b>KV' + esc(k) + (DR.k.some(x => x.t === t && x.kv === k && x.op === 'add') ? ' <span class="mu">новий</span>' : '') + '</b>' +
+      '<label><input type="radio" name="kvd" value="' + esc(k) + '"' + (k === def ? ' checked' : '') + '> ★ за замовч.</label>' +
+      '<label><input type="checkbox" data-on="' + esc(k) + '"' + (act.includes(k) ? ' checked' : '') + (k === def ? ' disabled' : '') + '> активний</label></div>').join('') +
+    '<div class="row"><input type="text" inputmode="numeric" id="kvNew" placeholder="новий KV, напр. 330" style="width:160px"><button class="btns" id="kvAdd">+ Додати KV</button></div>' +
+    '<p class="mu">Новому KV одразу копіюється норма KV за замовчуванням на кроках, де норма залежить від KV (S1 — провід) — поправте грами в панелі, що відкриється.</p>' +
+    '<div class="err" id="mErr"></div><div class="row"><button class="btnp" id="mOk">Готово</button></div>', m => {
+    m.querySelectorAll('[data-kt]').forEach(b => b.onclick = () => { KVT = b.dataset.kt; kvMgr(); });
+    m.querySelector('#mOk').onclick = () => { closeModal(); edBar(); render(); };
+    m.querySelectorAll('input[name=kvd]').forEach(r => r.onchange = () => { DR.k = DR.k.filter(x => !(x.t === t && x.op === 'def'));
+      if (r.value !== (E().kvDef[t] || '')) DR.k.push({ op: 'def', t: t, kv: r.value }); drSave(); kvMgr(); });
+    m.querySelectorAll('[data-on]').forEach(c => c.onchange = () => { const k = c.dataset.on, wasOn = (base.find(x => x.kv === k) || {}).on;
+      DR.k = DR.k.filter(x => !(x.t === t && x.kv === k && (x.op === 'off' || x.op === 'on')));
+      if (!DR.k.some(x => x.t === t && x.kv === k && x.op === 'add') && c.checked !== !!wasOn) DR.k.push({ op: c.checked ? 'on' : 'off', t: t, kv: k });
+      if (!c.checked) DR.k = DR.k.filter(x => !(x.t === t && x.kv === k && x.op === 'add'));
+      drSave(); kvMgr(); });
+    m.querySelector('#kvAdd').onclick = () => {
+      const k = m.querySelector('#kvNew').value.replace(/\D/g, ''), er = m.querySelector('#mErr');
+      if (!k) { er.textContent = 'KV — лише цифри'; return; }
+      if (all.includes(k)) { er.textContent = 'KV' + k + ' уже є' + (act.includes(k) ? '' : ' — увімкніть його галочкою «активний»'); return; }
+      DR.k.push({ op: 'add', t: t, kv: k });
+      const steps = [...new Set(E().norms.filter(r => r.t === t && r.kv).map(r => r.s))];
+      steps.forEach(s => copyKv(t, s, def, k)); drSave(); closeModal();
+      if (steps.length) { S.ed = true; edBar(); edOpen({ s: steps[0], tl: [t], name: '', code: steps[0] }); ED.kvOpen = true; edDraw(); }
+    };
+  });
+}
+function edInit() {
+  const g = document.getElementById('edGrp'); if (!DATA || !DATA.me || !DATA.me.edit || !DATA.edit) { g.hidden = true; return; }
+  g.hidden = false;
+  document.getElementById('tEdit').onclick = () => { S.ed = !S.ed; if (!S.ed) edClose(); edBar(); render(); };
+  edBar();
+  window.addEventListener('beforeunload', e => { if (drN()) { e.preventDefault(); e.returnValue = ''; } });
+}
+
 syncUI(); legend();
 if (!CODE) chart.innerHTML = '<p class="msg">Цей браузер не зареєстровано в МЛП. Відкрийте <a href="' + MLP_URL + '">МЛП</a> у цьому ж браузері, зареєструйтесь і поверніться сюди.</p>';
 else Promise.all([apiGet('schema', {}), Viz.instance()]).then(([d, v]) => {
-  DATA = d; viz = v; render();
+  DATA = d; viz = v; render(); kvOutBar(); edInit();
   const n = document.getElementById('upd'); if (n) n.textContent = 'Дані наживо з МЛП, оновлено ' + d.at + '.';
 }).catch(e => { chart.innerHTML = '<p class="msg">' + esc(e.message || 'Не вдалося завантажити схему') + '</p>'; });
 }

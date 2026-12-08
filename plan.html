@@ -383,7 +383,11 @@ function run(M, opt) {
   const NM = {}; (D.norms || []).forEach(n => { if (n.cond.toLowerCase() === 'вихід') return; (NM[n.step + '|' + n.typ] = NM[n.step + '|' + n.typ] || []).push(n); });
   const condOk = (cond, lot) => { cond = String(cond || '').trim(); if (!cond) return true; const neg = /^не\s+/i.test(cond), c = cond.replace(/^не\s+/i, '').toUpperCase();
     if (/^KV/.test(c)) { const hit = c === 'KV' + lot.kv; return neg ? !hit : hit; } const cc = colCode(cond.replace(/^не\s+/i, '')); const hit = cc === lot.c; return neg ? !hit : hit; };
-  const lineNorms = (step, lot) => (NM[(step === 'RBP' ? 'Встановлення підшипника ' + lot.t : step) + '|' + lot.t] || []).filter(n => condOk(n.cond, lot) && !/^SFG-/.test(n.code));
+  const kvRow = n => /^KV\d+$/i.test(String(n.cond || '').replace(/\s+/g, ''));
+  const kvEff = (rs, lot) => { const own = 'KV' + lot.kv; if (lot.kv && rs.some(n => kvRow(n) && n.cond.replace(/\s+/g, '').toUpperCase() === own)) return lot;
+    const d = (D.kvDef || {})[lot.t]; return d ? Object.assign({}, lot, { kv: d }) : lot; };   // v7: KV без власних рядків — норма KV за замовчуванням
+  const lineNorms = (step, lot) => { const rs = NM[(step === 'RBP' ? 'Встановлення підшипника ' + lot.t : step) + '|' + lot.t] || [], l2 = kvEff(rs, lot);
+    return rs.filter(n => condOk(n.cond, kvRow(n) ? l2 : lot) && !/^SFG-/.test(n.code)); };
   const use = (n, q) => { const x = I[n.code]; if (!x) return 0; const k = conv(n.unit, x.unit); const amt = q * n.q * (k === null ? 1 : k);
     avail[n.code] -= amt; const c = out.cons[n.code] = out.cons[n.code] || new Array(T).fill(0); c[DAY] += amt; return amt; };
   let LIM = '';
@@ -575,7 +579,7 @@ return { ZONES: ZONES, FLOW_NAME: FLOW_NAME, TYPS: TYPS, VERS: VERS, DEF: DEF, b
 <script>
 /* plan.html — сторінка планування Вулика. Дані: сервер (Plan.gs, запит plan) або вбудований знімок (window.PLAN_DATA).
    Налаштування моделі: станції, розширення, параметри, закупівлі — зберігаються на сервері (planSave); незбережене — у чернетці браузера. */
-const PAGE_VERSION = 'plan.html v6 · 02.12.2026';   // v6: відповіді Антона — K2 без списання, нові клеї, позиції в дорозі; питання про норми клеїв   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
+const PAGE_VERSION = 'plan.html v7 · 08.12.2026';   // v7: явні KV у нормах — KV без власних рядків бере норму KV за замовчуванням (D.kvDef, Plan.gs v5); «не KV…» — лише старі рядки   // v6: відповіді Антона — K2 без списання, нові клеї, позиції в дорозі; питання про норми клеїв   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const store = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
