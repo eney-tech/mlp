@@ -117,7 +117,8 @@ body.ed .sheet{height:calc(100vh - 250px)}
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v11 · 08.12.2026';   // v11 (Андрій 08.12): «Скасувати» в панелі кроку й у «KV типорозмірів» — вийти без змін, зроблених у ній (чернетка — як до відкриття)
+const PAGE_VERSION = 'skhema.html v12 · 08.12.2026';   // v12 (Андрій 08.12): без кнопки «+ Норма лише для одного KV» — блок KV лише на кроках, де норма вже залежить від KV (S1)
+//   // v11:   // v11 (Андрій 08.12): «Скасувати» в панелі кроку й у «KV типорозмірів» — вийти без змін, зроблених у ній (чернетка — як до відкриття)
 //   // v10:   // v10: явні KV (Schema.gs v7): компоненти — об'єкти; KV — з довідника, ★ — за замовчуванням (його норму беруть KV без своєї); KV партій поза довідником; режим редагування норм, цін і KV (право normEdit) — панель кроку, чернетка, «Переглянути й зберегти» з датою «Діє з»
 //   // v9: перемикач типорозміру скидає KV на «усі» (і для «обидва»).
 //   // v8: фільтр KV зверху (Schema.gs v5, DATA.KV): обраний KV — компоненти лише цієї специфікації, без позначок « · KV310» / « · не KV310»; KV обирає й типорозмір.
@@ -617,7 +618,7 @@ function edDraw() {
       else if (k !== def) h += '<p class="mu" style="margin:2px 0">береться норма KV' + esc(def) + ' ★</p><button class="lnk" data-copy="' + esc(k) + '">Задати свою (копія KV' + esc(def) + ')</button>';
       else h += '<p class="mu" style="margin:2px 0">Немає — KV без своєї норми не отримають нічого.</p>' + form('KV' + k);
     });
-  } else h += '<button class="lnk" id="kvOpen">+ Норма лише для одного KV</button>';
+  }
   const outs = E().norms.filter(r => r.t === t && r.s === s && r.out);
   if (outs.length) h += '<p class="mu" style="margin-top:10px">Створює: ' + outs.map(r => esc(r.n + ' — ' + q4(r.q) + ' ' + r.u)).join('; ') + '</p>';
   // ціни
@@ -640,7 +641,6 @@ function edDraw() {
   p.querySelector('#edX').onclick = edClose;
   p.querySelector('#edC').onclick = () => { try { DR = JSON.parse(ED.snap); } catch (e) {} drSave(); edClose(); };   // v11
   p.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { ED.t = b.dataset.t; edDraw(); });
-  const ko = p.querySelector('#kvOpen'); if (ko) ko.onclick = () => { ED.kvOpen = true; edDraw(); };
   p.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { copyKv(t, s, def, b.dataset.copy); edDraw(); });
   p.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delRow(t, s, idx[+b.dataset.del]));
   const onQ = i => { const r = idx[i], qi = p.querySelector('[data-q="' + i + '"]'), ui = p.querySelector('[data-u="' + i + '"]'), q = pnum(qi.value);
