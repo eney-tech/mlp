@@ -474,7 +474,7 @@ function render(anchor) {
 function kvBar() {
   const box = document.getElementById('kv'), grp = document.getElementById('kvGrp'), K = (DATA && DATA.KV) || {}, tl = typsOn();
   if (S.kv && !tl.includes(S.kv.split('|')[0])) S.kv = '';
-  const D0 = DATA.kvDef || {}, bs = [].concat(...tl.map(t => (K[t] || []).map(k => [t + '|' + k, (tl.length > 1 ? t + ' · ' : '') + k + (D0[t] === k ? ' ★' : '')])));
+  const D0 = (DATA && DATA.kvDef) || {}, bs = [].concat(...tl.map(t => (K[t] || []).map(k => [t + '|' + k, (tl.length > 1 ? t + ' · ' : '') + k + (D0[t] === k ? ' ★' : '')])));
   grp.hidden = !bs.length; if (!bs.length) return;
   box.innerHTML = [['', 'усі']].concat(bs).map(([v, l]) => '<button data-kv="' + esc(v) + '" aria-pressed="' + (S.kv === v) + '">' + esc(l) + '</button>').join('');
   box.querySelectorAll('button').forEach(b => b.onclick = () => { S.kv = b.dataset.kv; if (S.kv) S.typ = S.kv.split('|')[0]; render(); });
