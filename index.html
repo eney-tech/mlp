@@ -503,6 +503,7 @@
   .baix{position:absolute;top:6px;right:8px;z-index:3;font:600 11px/1.6 ui-monospace,Menlo,Consolas,monospace;background:#FFF1D6;color:#8A5A00;
     border:1px dashed #8A5A00;border-radius:6px;padding:0 6px;cursor:copy;white-space:nowrap;user-select:none}
   .baix.unk{background:#FDE3E1;color:#B3261E;border-color:#B3261E}
+  .skbaH{position:relative}details.skbaH>summary,.skbaH>.mid:first-child{padding-right:84px}   /* v213: індекси сторінки «Склад» */
   body.ba #app>.zkpis>.baix{top:-19px;right:2px}
   .znav{display:flex;align-items:center;gap:6px}.znav b{font-size:15px;white-space:nowrap}
   .zctl select{width:auto;font-size:15px;padding:7px 9px;min-height:0}
@@ -685,6 +686,7 @@
   .r15lv button:disabled{opacity:.4;cursor:default}.r15lvc{font-size:13px;padding:0 4px;min-width:118px;text-align:center}
   .r15fa{display:flex;gap:8px;justify-content:flex-end;margin:4px 12px 0}.r15fa button{background:none;border:1px solid #C5D0D7;border-radius:8px;padding:4px 10px;font-size:13px;color:#55656E;cursor:pointer}
   .r15tg{display:inline-block;width:18px;color:#2a78d6;cursor:pointer;font-size:13px;user-select:none}.r15g td{background:#F4F7F9;border-top:1px solid #C5D0D7}.r15t1 td{font-size:12.5px;color:#55656E}.r15t1 td.v{opacity:.85}
+  .r15t td.hc{cursor:pointer}.r15t td.hc:hover{outline:1px solid #2E4756;outline-offset:-1px}.r15t td.hsel{outline:2px solid #1D2B33;outline-offset:-2px}   /* v213: клітинка → Р-15_07 */
   .r15lg{display:flex;gap:14px;font-size:13px;color:#66767F}.r15lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
   .kpi{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .kpi .v{font-size:26px;font-weight:700;line-height:1.15}.kpi .v small{font-size:14px;font-weight:500;color:#66767F;margin-left:3px}
@@ -811,7 +813,7 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v212 · 10.12.2026';   // v212 (10.12, Андрій): перекладання між ящиками — версія (в11 / в21 / в22) не перешкода (Labels.gs v21); у списку «У який ящик» — версія ящика   // v211 (10.12, Андрій): Р-12 — колонка й фільтр «Локація» (склад / цех), показник і фільтр «Можна звести» (неповні ящики однієї ГП-назви в одній локації); картка ящика — локація і «⇄ Перекласти в інший ящик» (Code.gs v235 boxMove: зав. відділу якості, зав. виробництва, адміністратор, дод. право)   // v210 (09.12, Андрій): партія з тарою між будівлями (Code.gs v234) — «📦 Партію з тарою на склад» / «📦 На інший склад» знову на картці партії; «↩ Повернути зі складу» з вибором цеху будівлі складу; партія на складі — «✂ Відокремити на склад» (кілька штук на баланс складу); за назвою («📦 Перемістити за назвою») — лише партія без тари   // v209 (08.12, Андрій): KV — лише з довідника свого типорозміру (Code.gs v232, S.dict.kvBy): нова партія, крок без партії, гравіювання F4, «✎ Характеристики»; зміна типорозміру оновлює список KV; KV партії поза довідником лишається в списку «✎ Характеристик», щоб не стерся   // v208 (07.12, Андрій): кабінет «Люди» (?lu=1, Lyudy.gs v1) — картки, ролі й дод. права, період роботи, e-mail, телефони з кодами й «Відв'язати», додати вручну; плитка в кабінеті зав. виробництва й адміністратора   // v207 (04.12, Андрій): Р-14 — ✖ / ↩ і для «Крок без партії» (Code.gs v227)   // v206 (04.12, Андрій): Р-14 — «мої дії над чужими записами» (скасування / виправлення) і ↩ «Повернути» скасований запис «Робота без партії» (Code.gs v226 restoreNb)   // v205 (04.12, Андрій): Р-14 — ✖ «Скасувати» на записі «Робота без партії» (тімлід і вище, з причиною; Code.gs v225 cancelNb)   // v204 (04.12, Андрій): ✖ «Скасувати запис кроку» в історії партії для додаткового права «скасування кроків» (Code.gs v222)   // v203 (04.12, Антон через Андрія): табель — схема «змішана» (день «С» на ставці / ✓ відрядна), період роботи людини (дні поза ним сірі, мітки «з …» / «до …») (Tabel.gs v2)   // v202 (04.12): «Нова партія із запасу цеху» і «Перемістити на склад» — позиція в полі item (act() перезаписував code кодом працівника; Code.gs v220)   // v201 (03.12, Андрій): «Табель і ставки» — прибрано «✓ За записами»; клік по дню лише ✓ ↔ порожньо (½ — у вікні «✎ Коментар»); «↺ Скасувати» незбережене   // v200 (03.12, Андрій): «Табель і ставки» — панель в один рядок, фільтри й підказка згортаються (⚙ Фільтри); таблиця на всю висоту вікна; рядки в один рядок (ім'я + локація значком)   // v199 (03.12, Андрій): «Табель і ставки» (?zp=1, Tabel.gs v1) — дні ✓ / ½, причина й коментар, ставка на місяць (схема «ставка» / «відрядна»), ЗП за місяць, закриття місяця, Excel; плитка в кабінеті зав. виробництва, пункт меню звітів (і бухгалтеру)   // v198 (03.12, Андрій): додаткові права понад роль (Code.gs v217) — у кабінеті зав. виробництва й адміністратора «Дод. права» біля працівника (старт з кроку, одразу готові статори, відокремлення), позначка «+ права»; «Нова партія»: кроки старту — право startAt, «Готовий статор» — право startDone   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
+const PAGE_VERSION = 'index.html v213 · 10.12.2026';   // v213 (10.12, Андрій): Р-15_07 «Історія» — клік на клітинку «Що де лежить» відкриває історію позиції на локації, як у кабінеті складу (skHistBody спільний; Sklad.gs v114 — skladPosHist для Р-15); індекси блоків сторінки «Склад» [МЛП · Склад_NN] (01–11, SKIX), Р-15_04 — цехи   // v212 (10.12, Андрій): перекладання між ящиками — версія (в11 / в21 / в22) не перешкода (Labels.gs v21); у списку «У який ящик» — версія ящика   // v211 (10.12, Андрій): Р-12 — колонка й фільтр «Локація» (склад / цех), показник і фільтр «Можна звести» (неповні ящики однієї ГП-назви в одній локації); картка ящика — локація і «⇄ Перекласти в інший ящик» (Code.gs v235 boxMove: зав. відділу якості, зав. виробництва, адміністратор, дод. право)   // v210 (09.12, Андрій): партія з тарою між будівлями (Code.gs v234) — «📦 Партію з тарою на склад» / «📦 На інший склад» знову на картці партії; «↩ Повернути зі складу» з вибором цеху будівлі складу; партія на складі — «✂ Відокремити на склад» (кілька штук на баланс складу); за назвою («📦 Перемістити за назвою») — лише партія без тари   // v209 (08.12, Андрій): KV — лише з довідника свого типорозміру (Code.gs v232, S.dict.kvBy): нова партія, крок без партії, гравіювання F4, «✎ Характеристики»; зміна типорозміру оновлює список KV; KV партії поза довідником лишається в списку «✎ Характеристик», щоб не стерся   // v208 (07.12, Андрій): кабінет «Люди» (?lu=1, Lyudy.gs v1) — картки, ролі й дод. права, період роботи, e-mail, телефони з кодами й «Відв'язати», додати вручну; плитка в кабінеті зав. виробництва й адміністратора   // v207 (04.12, Андрій): Р-14 — ✖ / ↩ і для «Крок без партії» (Code.gs v227)   // v206 (04.12, Андрій): Р-14 — «мої дії над чужими записами» (скасування / виправлення) і ↩ «Повернути» скасований запис «Робота без партії» (Code.gs v226 restoreNb)   // v205 (04.12, Андрій): Р-14 — ✖ «Скасувати» на записі «Робота без партії» (тімлід і вище, з причиною; Code.gs v225 cancelNb)   // v204 (04.12, Андрій): ✖ «Скасувати запис кроку» в історії партії для додаткового права «скасування кроків» (Code.gs v222)   // v203 (04.12, Антон через Андрія): табель — схема «змішана» (день «С» на ставці / ✓ відрядна), період роботи людини (дні поза ним сірі, мітки «з …» / «до …») (Tabel.gs v2)   // v202 (04.12): «Нова партія із запасу цеху» і «Перемістити на склад» — позиція в полі item (act() перезаписував code кодом працівника; Code.gs v220)   // v201 (03.12, Андрій): «Табель і ставки» — прибрано «✓ За записами»; клік по дню лише ✓ ↔ порожньо (½ — у вікні «✎ Коментар»); «↺ Скасувати» незбережене   // v200 (03.12, Андрій): «Табель і ставки» — панель в один рядок, фільтри й підказка згортаються (⚙ Фільтри); таблиця на всю висоту вікна; рядки в один рядок (ім'я + локація значком)   // v199 (03.12, Андрій): «Табель і ставки» (?zp=1, Tabel.gs v1) — дні ✓ / ½, причина й коментар, ставка на місяць (схема «ставка» / «відрядна»), ЗП за місяць, закриття місяця, Excel; плитка в кабінеті зав. виробництва, пункт меню звітів (і бухгалтеру)   // v198 (03.12, Андрій): додаткові права понад роль (Code.gs v217) — у кабінеті зав. виробництва й адміністратора «Дод. права» біля працівника (старт з кроку, одразу готові статори, відокремлення), позначка «+ права»; «Нова партія»: кроки старту — право startAt, «Готовий статор» — право startDone   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
 //   // v191   // v191 (30.11): Р-15 цех — дата інвентаризації з першого рядка, де вона є.
 //   // v190   // v190 (30.11): Р-15 — колонки локацій: склади → цехи → віртуальні.
 //   // v189   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
@@ -3871,7 +3873,7 @@ const BAIX = {
   'Р-11': { f: { r11_01: 'Р-11_03', r11_leg: 'Р-11_04' }, c: {} },
   'Р-13': { f: { r13map: 'Р-13_03', r13rp: 'Р-13_04' }, c: {} },   // v70
   'Р-12': { f: { r12box: 'Р-12_03' }, c: {} },
-  'Р-15': { f: { r15map: 'Р-15_03', r15gp: 'Р-15_05', r15mv: 'Р-15_06' }, c: {} },   // v112
+  'Р-15': { f: { r15map: 'Р-15_03', r15shop: 'Р-15_04', r15gp: 'Р-15_05', r15mv: 'Р-15_06', r15hist: 'Р-15_07' }, c: {} },   // v112; v213: + Р-15_07 історія, Р-15_04 цехи (r15shop<код>)
   'Р-5': { f: { r5_04: 'Р-5_04', r5idle: 'Р-5_05', r5types: 'Р-5_03' }, c: {} },
   'Р-7': { f: { r7idle: 'Р-7_12', r7lead: 'Р-7_04', r7wait: 'Р-7_05', r7tbl: 'Р-7_06', r7recs: 'Р-7_07', r7c: 'Р-7_03', r7path: 'Р-7_07' }, c: { '': 'Р-7_07' } },
   'Р-8': { f: { r8c: 'Р-8_04', r8s: 'Р-8_05', r8r: 'Р-8_12', r8f: 'Р-8_13', r8m: 'Р-8_06' }, c: {} },
@@ -3893,7 +3895,7 @@ function baIdOf(el, code) {
   if (el.matches('details.zfold')) {
     const k = (el.id || '').replace(/^zf_/, ''), sm = el.querySelector(':scope>summary'), cn = sm && sm.querySelector('.cnt');
     const t = baTxt(sm).replace(cn ? baTxt(cn) : '\u0000', '').trim();
-    return { id: M.f[k] || '', t: t, key: k };
+    return { id: M.f[k] || M.f[k.replace(/^(r15shop).+$/, '$1')] || '', t: t, key: k };   // v213: r15shop<код> — один індекс на всі цехи
   }
   if (el.classList.contains('card')) {
     const t = baTxt(el.querySelector(':scope>.mid'));
@@ -6431,7 +6433,7 @@ function r11() {
 const Z12 = { st: 'open', typ: [], under: false, loc: [], merge: false };   // v68: типорозмір — мультивибір; v211: локація, «можна звести»
 // =============================================================== v111: Р-15 «СКЛАД: ЗАЛИШКИ Й РУХ» (Sklad.gs v16, dashSklad_)
 // Три рівні назв: 1 — технічна (що записано в «Деталях» / назва БАС), 2 — уніфікована (позиція каталогу), 3 — група. Фільтри — на сторінці.
-let Z15 = { lv: 2, locs: null, grp: '', kind: '', q: '', act: '', only: '', ex: {}, by: 'grp' };   // v186: by — групування: grp (група номенклатури) / step (крок виробництва)   // v115: lv — до якого рівня розгорнуто (1 група, 2 + уніфіковані, 3 + технічні); ex — ▸ / ▾ окремих рядків
+let Z15 = { lv: 2, locs: null, grp: '', kind: '', q: '', act: '', only: '', ex: {}, by: 'grp', hs: null };   // v213: hs — Р-15_07 історія {loc, pos, k, d}   // v186: by — групування: grp (група номенклатури) / step (крок виробництва)   // v115: lv — до якого рівня розгорнуто (1 група, 2 + уніфіковані, 3 + технічні); ex — ▸ / ▾ окремих рядків
 const R15C = { in: '#2a78d6', out: '#d6731f' };   // прийшло / пішло (перевірено валідатором палітри, light)
 function r15() {
   const D = Z15, x = DB.sk; if (!x) return '<div class="card err">Немає даних складу</div>';
@@ -6502,10 +6504,13 @@ function r15() {
   const showN = 400; let shown = 0;
   const isOpen = (id, depth) => D.ex && D.ex[id] !== undefined ? D.ex[id] : (D.q ? true : D.lv > depth + 1);   // v143: lv — найглибший видимий рівень (1 — лише групи, 2 — + уніфіковані, 3 — + технічні)
   // v143: заливка — як у Power BI: розгорнутий рядок (група / позиція з відкритими нижчими рівнями) — без заливки, лише цифри
-  const cell = (c, u, r, bold, open) => { const pos = cols.reduce((a, l) => a + Math.max(0, c[l[0]] || 0), 0);
-    return cols.map(l => { const v = c[l[0]]; if (v === undefined || Math.abs(v) < 1e-9) return '<td></td>';
+  // v213 (Андрій 10.12): клітинка позиції (і її деталей) — клік відкриває Р-15_07 «Історія» позиції на цій локації, як у кабінеті складу
+  const hcA = (hp, hk, l) => hp ? ' data-l="' + esc(l[0]) + '" data-p="' + esc(hp) + '" data-k="' + esc(hk) + '" onclick="r15H(this)"' : '';
+  const hcC = (hp, hk, l) => hp ? ' hc' + (Z15.hs && Z15.hs.k === hk && Z15.hs.loc === l[0] ? ' hsel' : '') : '';
+  const cell = (c, u, r, bold, open, hp, hk) => { const pos = cols.reduce((a, l) => a + Math.max(0, c[l[0]] || 0), 0);
+    return cols.map(l => { const v = c[l[0]]; if (v === undefined || Math.abs(v) < 1e-9) return '<td class="' + hcC(hp, hk, l) + '"' + hcA(hp, hk, l) + '></td>';
       const sh = v > 0 && pos ? v / pos : 0, bg = open ? 'transparent' : v < 0 ? '#FDE3E1' : 'rgba(42,120,214,' + (0.08 + 0.55 * sh).toFixed(2) + ')';
-      return '<td class="v" style="background:' + bg + (sh > 0.6 && !open ? ';color:#fff' : v < 0 ? ';color:#9B231A' : '') + (bold ? ';font-weight:700' : '') + '" title="' + esc(l[1] + ': ' + nf(v) + ' ' + u + (r && r.tip[l[0]] ? ' · ' + r.tip[l[0]] : '') + (v < 0 ? ' · від\'ємний: брали більше, ніж записано приходу' : '')) + '">' +
+      return '<td class="v' + hcC(hp, hk, l) + '"' + hcA(hp, hk, l) + ' style="background:' + bg + (sh > 0.6 && !open ? ';color:#fff' : v < 0 ? ';color:#9B231A' : '') + (bold ? ';font-weight:700' : '') + '" title="' + esc(l[1] + ': ' + nf(v) + ' ' + u + (r && r.tip[l[0]] ? ' · ' + r.tip[l[0]] : '') + (v < 0 ? ' · від\'ємний: брали більше, ніж записано приходу' : '')) + '">' +
         (r && r.flag[l[0]] ? '🚩 ' : '') + nf(Math.round(v * 10) / 10) + '</td>'; }).join(''); };
   const tg = (id, open) => '<span class="r15tg" onclick="r15Tg(' + JSON.stringify(id).replace(/"/g, '&quot;') + ',' + (open ? 0 : 1) + ')">' + (open ? '▾' : '▸') + '</span>';
   let body = '';
@@ -6516,8 +6521,8 @@ function r15() {
     if (!go) return;
     T.items.forEach(r => { if (shown++ >= showN) return;
       const ts = Object.keys(r.t).filter(n => nz(r.t[n].c)), io = isOpen(r.id, 1);   // v189: деталі як у кабінеті
-      body += '<tr><td class="n" style="padding-left:26px">' + (ts.length ? tg(r.id, io) : '<span class="r15tg"></span>') + esc(r.nm) + (ts.length > 1 ? ' <span class="muted">· ' + ts.length + '</span>' : '') + (r.tr && cols.some(l => r.tr[l[0]]) ? '<br><span class="muted" style="font-size:11px">в дорозі: ' + cols.filter(l => r.tr[l[0]]).map(l => esc(l[0]) + ' ' + nf(r.tr[l[0]])).join(', ') + '</span>' : '') + '</td>' + cell(r.c, r.u, r, false, io && ts.length > 0) + '<td class="muted">' + esc(r.u) + '</td></tr>';
-      if (io) ts.forEach(n => { body += '<tr class="r15t1"><td class="n" style="padding-left:52px">' + esc(r.t[n].n) + '</td>' + cell(r.t[n].c, r.t[n].u, null) + '<td class="muted">' + esc(r.t[n].u) + '</td></tr>'; });
+      body += '<tr><td class="n" style="padding-left:26px">' + (ts.length ? tg(r.id, io) : '<span class="r15tg"></span>') + esc(r.nm) + (ts.length > 1 ? ' <span class="muted">· ' + ts.length + '</span>' : '') + (r.tr && cols.some(l => r.tr[l[0]]) ? '<br><span class="muted" style="font-size:11px">в дорозі: ' + cols.filter(l => r.tr[l[0]]).map(l => esc(l[0]) + ' ' + nf(r.tr[l[0]])).join(', ') + '</span>' : '') + '</td>' + cell(r.c, r.u, r, false, io && ts.length > 0, r.nm, r.id) + '<td class="muted">' + esc(r.u) + '</td></tr>';
+      if (io) ts.forEach(n => { body += '<tr class="r15t1"><td class="n" style="padding-left:52px">' + esc(r.t[n].n) + '</td>' + cell(r.t[n].c, r.t[n].u, null, false, false, r.nm, r.id + '\u0004' + n) + '<td class="muted">' + esc(r.t[n].u) + '</td></tr>'; });
     });
   });
   h += '<div class="r15fa"><button type="button" onclick="r15FoldAll(false)">▸ Згорнути всі блоки</button><button type="button" onclick="r15FoldAll(true)">▾ Розгорнути всі блоки</button></div>';
@@ -6534,6 +6539,7 @@ function r15() {
     rows.length ? lvBar + '<div class="r15w"><table class="r15t"><thead><tr><th>' + (byStep ? 'Крок' : 'Група') + ' · позиція · деталі</th>' + cols.map(c => '<th title="' + esc(c[1]) + '">' + esc(c[0]) + (c[2] === 'shop' ? ' 🏭' : '') + '</th>').join('') + '<th>Од.</th></tr></thead><tbody>' +
       body + '</tbody></table></div>' + (shown > showN ? '<p class="muted">Показано ' + showN + ' з ' + shown + ' позицій — звузьте фільтри.</p>' : '')
       : '<p class="muted">Нічого не знайдено за фільтрами.</p>');
+  h += r15HistH();   // v213: Р-15_07 «Історія» — після кліку на клітинку
   // 2) цехи: на скільки днів. v186 (рішення Андрія 30.11): у рядку — скільки є і витрата за день, з якої рахуємо дні; за кроками — розбивка витрати по кроках
   x.shops.filter(s => D.locs.indexOf(s.code) >= 0).forEach(s => {
     if (s.noInv) { h += fold('r15shop' + s.code, '🏭 ' + esc(s.name) + ': на скільки днів', 'немає інвентаризації', '', '<p class="muted">Інвентаризації цеху в обліку немає. У таблиці вище для ' + esc(s.code) + ' — лише прийнято − передано, витрата за нормами не віднімається, тому днів і 🚩 немає.</p>'); return; }   // v187
@@ -6597,6 +6603,31 @@ function r15GpPack(g, pb) { pb = pb || 32; if (g[6] === undefined) return g[3] +
 function skLocOf15(x, c) { const l = x.locs.find(z => z[0] === c); return l ? l[2] : ''; }
 function fmtT15(t) { const d = new Date(t), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
 /** v115: ▸ / ▾ рядка матриці Р-15 (група, позиція) */
+/** v213 (Андрій 10.12): Р-15_07 «Історія: позиція · локація» — та сама історія, що в кабінеті складу (skladPosHist), відкривається кліком на клітинку «Що де лежить» */
+function r15HistH() {
+  const H = Z15.hs; if (!H) return '';
+  const l = ((DB.sk || {}).locs || []).find(z => z[0] === H.loc), ln = l ? l[1] : H.loc;
+  return zFold('r15hist', 'Історія: ' + esc(H.pos) + ' <span class="muted" style="font-weight:400">· ' + esc(ln) + '</span>', '',
+    '<div style="text-align:right;margin:-4px 0 4px"><button type="button" class="ic" style="width:auto;padding:4px 10px" title="Закрити" onclick="r15H(null)">✕</button></div>' + skHistBody(H.d || { rows: null }), true);
+}
+function r15H(td) {
+  const app = $('app'); if (!app) return;
+  app.querySelectorAll('.r15t td.hsel').forEach(c => c.classList.remove('hsel'));
+  if (!td || (Z15.hs && Z15.hs.k === td.dataset.k && Z15.hs.loc === td.dataset.l)) { Z15.hs = null; r15HistPut(); return; }   // повторний клік — закрити
+  td.classList.add('hsel');
+  const H = Z15.hs = { loc: td.dataset.l, pos: td.dataset.p, k: td.dataset.k, d: null };
+  ZF.r15hist = true; r15HistPut(true);
+  post('skladPosHist', { code: CODE, loc: H.loc, pos: H.pos, r15: 1 }).then(r => { if (Z15.hs === H) { H.d = r; r15HistPut(); } })
+    .catch(e => { if (Z15.hs === H) { H.d = { rows: [], err: e.message }; r15HistPut(); } });
+}
+/** перемальовує лише блок історії (таблиця зі своєю прокруткою лишається на місці) */
+function r15HistPut(scroll) {
+  const old = $('zf_r15hist'), html = r15HistH();
+  if (old) { if (html) old.outerHTML = html; else old.remove(); }
+  else if (html) { const m = $('zf_r15map'); if (!m) return; m.insertAdjacentHTML('afterend', html); }
+  try { $('app').querySelectorAll('.baix').forEach(b => b.remove()); baTag(); } catch (e) { }
+  const b = $('zf_r15hist'); if (scroll && b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
 function r15Tg(id, open) { Z15.ex = Z15.ex || {}; Z15.ex[id] = !!open; renderDash(); }
 /** v143: рівень для всіх рядків «Що де лежить»: step — на рівень нижче (1) / вище (−1), інакше v — рівень (1 — групи, 3 — технічні); ▸ / ▾ окремих рядків скидаються */
 function r15Lv(v, step) { Z15.lv = Math.max(1, Math.min(3, step ? (Z15.lv || 2) + v : v)); Z15.ex = {}; renderDash(); }
@@ -6908,10 +6939,78 @@ function renderSklad() {
     '<label style="margin-top:0">Де я / звідки</label><select id="skLoc" data-nocbx><option value="">— оберіть локацію —</option>' + grp('wh', 'Склади') + grp('shop', 'Цехи') + grp('virt', 'Віртуальні') + '</select><div class="err" id="err"></div></div>' +
     '<details class="card" id="skWork" style="display:none"><summary class="mid" style="cursor:pointer">Робота зі складом</summary><div id="skActs"></div><div id="skPanel"></div></details>';
   h += '<div id="skFlt"></div><div id="skBalT"></div><div id="skHist"></div>';   // v152: фільтри   // v148: залишки локації з «±»
-  h += '<div id="skLog"></div><div id="skMy"></div><p class="muted" style="text-align:center">' + esc(PAGE_VERSION) + ' · ' + esc(d.version) + '</p><div style="height:20px"></div>';
+  h += '<div id="skLog"></div><div id="skMy"></div><p class="muted" style="text-align:center">' + esc(PAGE_VERSION) + ' · ' + esc(d.version) +
+    ((NAV.perms || {}).baMode ? ' · <a class="lnk" id="skBaL" href="javascript:skBaToggle()">🏷 Індекси: ' + (navBa() ? 'вимкнути' : 'увімкнути') + '</a>' : '') + '</p><div style="height:20px"></div>';   // v213
   $('app').innerHTML = h;
   $('skLoc').onchange = () => { SKS.loc = $('skLoc').value; SKS.act = ''; SKS.rcv = ''; SKBT.sel = ''; SKBT.hist = null; skActsDraw(); renderSkIn(); skMovesLoad(); renderSkMy(); };
   renderSkMy(); renderSkIn(); skActsDraw(); skPpParam(); skVpParam(); skPlParam(); skMovesLoad();
+  skBaWatch();   // v213
+}
+// ---- v213 (Андрій 10.12): індекси блоків сторінки «Склад» для копіювання в чат — як у звітах ([МЛП · Р-15_03]), формат [МЛП · Склад_NN].
+// Режим аналітика (🏷 Індекси, право baMode). Номер блоку не змінюється; новий блок — наступний номер. Блоки перемальовуються частинами — індекси ставить спостерігач.
+const SKIX = [
+  ['01', '📥 Приймання'], ['02', '📦 Ящики ГП чекають прийняття'], ['03', 'Де я / звідки'], ['04', 'Робота зі складом'], ['05', 'Фільтри'], ['06', 'Залишки'],
+  ['07', 'Історія позиції'], ['08', 'Записи переміщення'], ['09', 'Приходи від постачальників'], ['10', 'Партії відвантаження клієнтам'], ['11', 'Записи за 30 днів']];
+let SKBA = [], SKBA_OBS = null, SKBA_T = 0;
+/** блоки сторінки «Склад», що зараз є: [елемент, номер з SKIX або ''] */
+function skBaBlocks() {
+  const out = [], sum = el => baTxt(el.matches('details') ? el.querySelector(':scope>summary') : el),
+    add = (el, n) => { if (el && el.offsetParent !== null) out.push([el, n]); };
+  [...(($('skIn') || {}).children || [])].forEach(el => { const t = sum(el); add(el, /Приймання/.test(t) ? '01' : /Ящики ГП/.test(t) ? '02' : ''); });
+  add($('skLoc') && $('skLoc').closest('.card'), '03');
+  add($('skWork'), '04');
+  add($('skFlt') && $('skFlt').firstElementChild, '05');
+  add($('skBalT') && $('skBalT').firstElementChild, '06');
+  add($('skHist') && $('skHist').firstElementChild, '07');
+  [...(($('skLog') || {}).children || [])].forEach(el => { const t = sum(el); add(el, /^Записи переміщення/.test(t) ? '08' : /^Приходи/.test(t) ? '09' : /^Партії відвантаження/.test(t) ? '10' : ''); });
+  add($('skMy') && $('skMy').firstElementChild, '11');
+  return out;
+}
+function skBaTag() {
+  const app = $('app'); if (!app || !$('skIn')) return;
+  app.querySelectorAll('.baix').forEach(b => b.remove()); app.querySelectorAll('.skbaH').forEach(e => e.classList.remove('skbaH')); SKBA = [];
+  if (!navBa()) return;
+  skBaBlocks().forEach(([el, n]) => {
+    const i = SKBA.push({ el: el, n: n }) - 1, b = document.createElement('span');
+    b.className = 'baix' + (n ? '' : ' unk'); b.textContent = n ? 'Склад_' + n : 'Склад ?'; b.title = 'Натисніть — скопіювати контекст блоку для Claude'; b.setAttribute('role', 'button');
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); skBaCopy(i); });
+    el.classList.add('skbaH');
+    const host = el.matches('details') ? el.querySelector(':scope>summary') || el : el; host.insertBefore(b, host.firstChild);
+  });
+}
+/** перемальовані частини сторінки — індекси заново (зміни самих індексів не рахуються) */
+function skBaWatch() {
+  if (SKBA_OBS) SKBA_OBS.disconnect(); SKBA_OBS = null;
+  if (!window.MutationObserver || !$('app')) return;
+  SKBA_OBS = new MutationObserver(ms => {
+    if (!$('skIn')) { SKBA_OBS.disconnect(); SKBA_OBS = null; return; }
+    if (ms.every(m => [...m.addedNodes, ...m.removedNodes].every(n => n.nodeType === 1 && n.classList.contains('baix')))) return;
+    clearTimeout(SKBA_T); SKBA_T = setTimeout(skBaTag, 80);
+  });
+  SKBA_OBS.observe($('app'), { childList: true, subtree: true });
+  skBaTag();
+}
+function skBaToggle() {
+  store('mlp_ba', store('mlp_ba') === '1' ? null : '1'); navRender(); skBaTag();
+  const a = $('skBaL'); if (a) a.textContent = '🏷 Індекси: ' + (navBa() ? 'вимкнути' : 'увімкнути');
+  toast(navBa() ? 'Індекси увімкнено: натисніть індекс — скопіюється контекст блоку' : 'Індекси вимкнено');
+}
+function skBaCopy(i) {
+  const it = SKBA[i]; if (!it) return;
+  const x = SKIX.find(z => z[0] === it.n), id = it.n ? 'Склад_' + it.n : 'Склад без індексу', el = it.el, isD = el.matches('details');
+  const sm = isD ? el.querySelector(':scope>summary') : null, c0 = sm ? sm.cloneNode(true) : null; if (c0) c0.querySelectorAll('.baix').forEach(n => n.remove());
+  const head = c0 ? baTxt(c0).replace(/\n/g, ' ') : x ? x[1] : '';
+  const clone = el.cloneNode(true); clone.querySelectorAll('.baix,svg,select,script,summary,input,textarea,button').forEach(n => n.remove());
+  let seen = isD && !el.open ? '(блок згорнуто — розгорніть, щоб скопіювати і вміст)' : baTxt(clone);
+  if (seen.length > 900) seen = seen.slice(0, 900) + ' …';
+  const L = SKS.loc, lo = L ? skLocOf(L) : null, flt = typeof skFOn === 'function' && skFOn() ? SKF_DIM.map(d => SKFL[d[0]].length ? d[1] + ': ' + SKFL[d[0]].join(', ') : '').filter(Boolean).concat(SKFL.mine ? ['записи: мої'] : []).join(' · ') : (SKFL.mine ? 'записи: мої' : '');
+  const txt = ['[МЛП · ' + id + '] ' + (head || (x ? x[1] : '(без назви)')),
+    'Сторінка: «Робота зі складом» (Склад) · ' + (location.search || '?sklad=1') + (L ? ' · локація ' + L + (lo && lo.name && lo.name !== L ? ' — ' + lo.name : '') + (lo && lo.kind ? ' (' + ({ wh: 'склад', shop: 'цех', virt: 'віртуальна' })[lo.kind] + ')' : '') : ' · локацію не обрано'),
+    flt ? 'Фільтри: ' + flt : '',
+    'Версії: ' + PAGE_VERSION + ' · ' + (SKD.version || ''),
+    'Відкрито: ' + new Date().toLocaleString('uk-UA') + ' · ' + (SKD.me ? SKD.me.name + ' (' + SKD.me.role + ')' : ''),
+    seen ? 'Видно: ' + seen : ''].filter(Boolean).join('\n');
+  baClip(txt, () => toast('Скопійовано: ' + id + ' — вставте в чат'));
 }
 // ---- v148 (Sklad.gs v48, рішення 26.11): залишки локації — таблиця одразу під «Робота зі складом»; хто відповідальний — колонка «±» і коментар, одна кнопка «Записати»
 let SKBT = { q: '', add: 0, og: {}, ou: {}, mode: 'adj', sel: '', boxes: {}, pals: {}, ships: {}, semi: {}, hist: null };   // v158: semi — напівфабрикати в партіях МЛП цеху   // v157: pals, ships — палети й зібрані партії складу
@@ -7129,12 +7228,15 @@ function skHistDraw() {
   const box = $('skHist'); if (!box) return; const h = SKBT.hist;
   if (!h || h.loc !== SKS.loc) { box.innerHTML = ''; return; }
   box.innerHTML = '<div class="card"><div class="row" style="align-items:center"><div class="mid" style="flex:1 1 auto">Історія: ' + esc(h.pos) + ' <span class="muted" style="font-weight:400">· ' + esc(skLocOf(h.loc).name || h.loc) + '</span></div>' +
-    '<button class="ic" style="flex:0 0 auto" onclick="SKBT.sel=\'\';SKBT.hist=null;skBalTDraw()">✕</button></div>' +
-    (h.rows === null ? '<p class="muted">Завантажую…</p>' : h.err ? '<p class="err">' + esc(h.err) + '</p>' : h.days && h.days.days ? skHistDays(h.days) : !h.rows.length ? '<p class="muted">Записів немає.</p>' :
+    '<button class="ic" style="flex:0 0 auto" onclick="SKBT.sel=\'\';SKBT.hist=null;skBalTDraw()">✕</button></div>' + skHistBody(h) + '</div>';
+}
+/** v213: тіло «Історії» позиції на локації — спільне для сторінки «Склад» і Р-15_07 */
+function skHistBody(h) {
+  return (h.rows === null ? '<p class="muted">Завантажую…</p>' : h.err ? '<p class="err">' + esc(h.err) + '</p>' : h.days && h.days.days ? skHistDays(h.days) : !h.rows.length ? '<p class="muted">Записів немає.</p>' :
       '<div class="list" style="padding:0">' + h.rows.map(x => '<div class="li"><div><b>' + esc(x.what) + '</b><br><span class="muted">' + esc(x.at) + ' · ' + esc(x.id) + ' · ' + esc(x.who) +
         (x.det ? ' · ' + esc(x.det) : '') + (x.cm ? ' · ' + esc(x.cm) : '') + '</span></div><div class="r" style="flex:0 0 auto;white-space:nowrap"><b' + (x.q < 0 ? ' style="color:#9B231A"' : '') + '>' +
         (x.q > 0 ? '+' : '') + esc(skNfmt(x.q)) + '</b> ' + esc(x.unit) + '</div></div>').join('') + '</div>') +
-    (h.days && h.days.days ? '' : '<p class="muted" style="font-size:12px">Витрата цеху за нормами (кроки Вулика) тут не показана — вона в «Залишках цехів».</p>') + '</div>';
+    (h.days && h.days.days ? '' : '<p class="muted" style="font-size:12px">Витрата цеху за нормами (кроки Вулика) тут не показана — вона в «Залишках цехів».</p>');
 }
 /** v173 (рішення Андрія 27.11): історія позиції по днях — залишок на кінець дня і дії дня (ручні й автоматичні); дні без дій сервер не віддає */
 function skHistDays(H) {
