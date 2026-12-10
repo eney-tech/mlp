@@ -811,7 +811,7 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v210 · 09.12.2026';   // v210 (09.12, Андрій): партія з тарою між будівлями (Code.gs v234) — «📦 Партію з тарою на склад» / «📦 На інший склад» знову на картці партії; «↩ Повернути зі складу» з вибором цеху будівлі складу; партія на складі — «✂ Відокремити на склад» (кілька штук на баланс складу); за назвою («📦 Перемістити за назвою») — лише партія без тари   // v209 (08.12, Андрій): KV — лише з довідника свого типорозміру (Code.gs v232, S.dict.kvBy): нова партія, крок без партії, гравіювання F4, «✎ Характеристики»; зміна типорозміру оновлює список KV; KV партії поза довідником лишається в списку «✎ Характеристик», щоб не стерся   // v208 (07.12, Андрій): кабінет «Люди» (?lu=1, Lyudy.gs v1) — картки, ролі й дод. права, період роботи, e-mail, телефони з кодами й «Відв'язати», додати вручну; плитка в кабінеті зав. виробництва й адміністратора   // v207 (04.12, Андрій): Р-14 — ✖ / ↩ і для «Крок без партії» (Code.gs v227)   // v206 (04.12, Андрій): Р-14 — «мої дії над чужими записами» (скасування / виправлення) і ↩ «Повернути» скасований запис «Робота без партії» (Code.gs v226 restoreNb)   // v205 (04.12, Андрій): Р-14 — ✖ «Скасувати» на записі «Робота без партії» (тімлід і вище, з причиною; Code.gs v225 cancelNb)   // v204 (04.12, Андрій): ✖ «Скасувати запис кроку» в історії партії для додаткового права «скасування кроків» (Code.gs v222)   // v203 (04.12, Антон через Андрія): табель — схема «змішана» (день «С» на ставці / ✓ відрядна), період роботи людини (дні поза ним сірі, мітки «з …» / «до …») (Tabel.gs v2)   // v202 (04.12): «Нова партія із запасу цеху» і «Перемістити на склад» — позиція в полі item (act() перезаписував code кодом працівника; Code.gs v220)   // v201 (03.12, Андрій): «Табель і ставки» — прибрано «✓ За записами»; клік по дню лише ✓ ↔ порожньо (½ — у вікні «✎ Коментар»); «↺ Скасувати» незбережене   // v200 (03.12, Андрій): «Табель і ставки» — панель в один рядок, фільтри й підказка згортаються (⚙ Фільтри); таблиця на всю висоту вікна; рядки в один рядок (ім'я + локація значком)   // v199 (03.12, Андрій): «Табель і ставки» (?zp=1, Tabel.gs v1) — дні ✓ / ½, причина й коментар, ставка на місяць (схема «ставка» / «відрядна»), ЗП за місяць, закриття місяця, Excel; плитка в кабінеті зав. виробництва, пункт меню звітів (і бухгалтеру)   // v198 (03.12, Андрій): додаткові права понад роль (Code.gs v217) — у кабінеті зав. виробництва й адміністратора «Дод. права» біля працівника (старт з кроку, одразу готові статори, відокремлення), позначка «+ права»; «Нова партія»: кроки старту — право startAt, «Готовий статор» — право startDone   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
+const PAGE_VERSION = 'index.html v211 · 10.12.2026';   // v211 (10.12, Андрій): Р-12 — колонка й фільтр «Локація» (склад / цех), показник і фільтр «Можна звести» (неповні ящики однієї ГП-назви в одній локації); картка ящика — локація і «⇄ Перекласти в інший ящик» (Code.gs v235 boxMove: зав. відділу якості, зав. виробництва, адміністратор, дод. право)   // v210 (09.12, Андрій): партія з тарою між будівлями (Code.gs v234) — «📦 Партію з тарою на склад» / «📦 На інший склад» знову на картці партії; «↩ Повернути зі складу» з вибором цеху будівлі складу; партія на складі — «✂ Відокремити на склад» (кілька штук на баланс складу); за назвою («📦 Перемістити за назвою») — лише партія без тари   // v209 (08.12, Андрій): KV — лише з довідника свого типорозміру (Code.gs v232, S.dict.kvBy): нова партія, крок без партії, гравіювання F4, «✎ Характеристики»; зміна типорозміру оновлює список KV; KV партії поза довідником лишається в списку «✎ Характеристик», щоб не стерся   // v208 (07.12, Андрій): кабінет «Люди» (?lu=1, Lyudy.gs v1) — картки, ролі й дод. права, період роботи, e-mail, телефони з кодами й «Відв'язати», додати вручну; плитка в кабінеті зав. виробництва й адміністратора   // v207 (04.12, Андрій): Р-14 — ✖ / ↩ і для «Крок без партії» (Code.gs v227)   // v206 (04.12, Андрій): Р-14 — «мої дії над чужими записами» (скасування / виправлення) і ↩ «Повернути» скасований запис «Робота без партії» (Code.gs v226 restoreNb)   // v205 (04.12, Андрій): Р-14 — ✖ «Скасувати» на записі «Робота без партії» (тімлід і вище, з причиною; Code.gs v225 cancelNb)   // v204 (04.12, Андрій): ✖ «Скасувати запис кроку» в історії партії для додаткового права «скасування кроків» (Code.gs v222)   // v203 (04.12, Антон через Андрія): табель — схема «змішана» (день «С» на ставці / ✓ відрядна), період роботи людини (дні поза ним сірі, мітки «з …» / «до …») (Tabel.gs v2)   // v202 (04.12): «Нова партія із запасу цеху» і «Перемістити на склад» — позиція в полі item (act() перезаписував code кодом працівника; Code.gs v220)   // v201 (03.12, Андрій): «Табель і ставки» — прибрано «✓ За записами»; клік по дню лише ✓ ↔ порожньо (½ — у вікні «✎ Коментар»); «↺ Скасувати» незбережене   // v200 (03.12, Андрій): «Табель і ставки» — панель в один рядок, фільтри й підказка згортаються (⚙ Фільтри); таблиця на всю висоту вікна; рядки в один рядок (ім'я + локація значком)   // v199 (03.12, Андрій): «Табель і ставки» (?zp=1, Tabel.gs v1) — дні ✓ / ½, причина й коментар, ставка на місяць (схема «ставка» / «відрядна»), ЗП за місяць, закриття місяця, Excel; плитка в кабінеті зав. виробництва, пункт меню звітів (і бухгалтеру)   // v198 (03.12, Андрій): додаткові права понад роль (Code.gs v217) — у кабінеті зав. виробництва й адміністратора «Дод. права» біля працівника (старт з кроку, одразу готові статори, відокремлення), позначка «+ права»; «Нова партія»: кроки старту — право startAt, «Готовий статор» — право startDone   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
 //   // v191   // v191 (30.11): Р-15 цех — дата інвентаризації з першого рядка, де вона є.
 //   // v190   // v190 (30.11): Р-15 — колонки локацій: склади → цехи → віртуальні.
 //   // v189   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
@@ -2858,7 +2858,7 @@ function renderBox() {
   const under = x.total < x.per, over = x.total > x.per;
   let h = '<div class="card"><div class="big">📦 ' + esc(x.name) + '</div>' +
     '<span class="pill">' + esc(x.typ) + '</span>' + (x.kv ? '<span class="pill">KV ' + esc(x.kv) + '</span>' : '') + (x.color ? '<span class="pill">🎨 ' + esc(x.color) + '</span>' : '') +
-    (x.state === 'на складі' ? '<span class="pill">на складі' + (x.wh ? ' · ' + esc(x.whName || x.wh) : '') + (x.whAuto ? ' · авто' : '') + '</span>' : '<span class="pill warn">на виробництві</span>') + (x.comp.length > 1 ? '<span class="pill warn">кілька партій</span>' : '') +
+    (x.state === 'на складі' ? '<span class="pill">на складі' + (x.wh ? ' · ' + esc(x.whName || x.wh) : '') + (x.whAuto ? ' · авто' : '') + '</span>' : '<span class="pill warn">на виробництві' + (x.place ? ' · ' + esc(x.placeName || x.place) : '') + '</span>') +   // v211: цех (x.comp.length > 1 ? '<span class="pill warn">кілька партій</span>' : '') +
     '<div style="margin-top:12px;font-size:20px">У ящику: <b' + (under ? ' style="color:#9B231A"' : '') + '>' + x.total + ' шт</b> <span class="muted" style="font-size:15px">· норма ' + x.per +
     (under ? ' — неповний' : over ? ' — більше за норму' : '') + '</span></div>' +
     (x.comp.length ? '<div class="list" style="padding:0;margin-top:8px">' + x.comp.map(c => '<div class="li"><div>' + bl(c[0]) + '</div><div class="r"><b>' + c[1] + ' шт</b></div></div>').join('') + '</div>' : '') +
@@ -2869,6 +2869,7 @@ function renderBox() {
     if (x.total > 0) acts.push('<button class="btn btn2" onclick="boxTakeOpen()">Взяти двигуни з ящика</button>');
     acts.push('<button class="btn btn2" onclick="boxFromWhGo()">Взяти ящик зі складу</button>');
   }
+  if (x.move && !x.move.busy) acts.push('<button class="btn btn2" onclick="boxMoveOpen()"' + (x.move.to.length ? '' : ' disabled title="Немає неповних ящиків цієї назви в цій локації"') + '>⇄ Перекласти в інший ящик' + (x.move.to.length ? '' : ' — немає куди') + '</button>');   // v211
   if (x.total > 0 && p.boxLabel) acts.push('<button class="btn btn2" onclick="act({ action: \'boxLabel\', box: S.box.id }, this)">🖨 Етикетка зараз</button>');
   if (acts.length || (x.state === 'на складі' && !sk)) h += '<div class="card">' + (acts.length ? '<div class="grid">' + acts.join('') + '</div>' : '') +
     (x.state === 'на складі' && !sk ? '<p class="muted">Брати двигуни з ящика й забирати ящик зі складу — тим, у кого відкрито склад.</p>'
@@ -2885,6 +2886,23 @@ function renderBox() {
     '<div class="r muted">' + esc(e.time) + (k === 0 && x.canUndo ? '<button class="ic" onclick="boxUndoOpen()">✖</button>' : '') + '</div></div>').join('') + '</div></details>';
   h += '<p class="muted" style="margin:12px">Скасувати можна тільки останній запис ящика (✖): свій — протягом 15 хв, пізніше — тімлід (зав. складу — дії складу).</p>';
   $('app').innerHTML = h + '<div style="height:40px"></div>';
+  if (PARAMS.mv && x.move && x.move.to.length) { delete PARAMS.mv; setUrl(); boxMoveOpen(); }   // v211: «⇄ перекласти» з Р-12
+}
+/** v211 (Code.gs v235): «⇄ Перекласти в інший ящик» — у неповний ящик тієї самої назви в цій локації, до норми; двигуни — зверху (остання запакована партія) */
+function boxMoveOpen() {
+  const x = S.box, to = (x.move || {}).to || []; if (!to.length) return;
+  const qd = y => Math.min(y.room, x.total);
+  openModal('<div class="card"><div class="mid">Перекласти з ящика ' + esc(x.name) + '</div><div class="muted">У ящику ' + x.total + ' шт · ' + esc(x.gp || x.mark) + ' · ' + esc(x.place) + '</div>' +
+    '<label>У який ящик</label><select id="mto" data-nocbx>' + to.map(y => '<option value="' + esc(y.id) + '">' + esc(y.name + ' · ' + y.total + ' з ' + x.per + ' · поміститься ' + y.room) + '</option>').join('') + '</select>' +
+    '<div class="muted" id="mtoc" style="margin-top:4px"></div>' +
+    '<label>Скільки перекласти</label>' + numInput('mq', qd(to[0])) +
+    '<label>Коментар (необов\'язково)</label><input type="text" id="mcm">' +
+    '<p class="muted">Беруться двигуни зверху — останні запаковані. Нові етикетки — на обидва ящики' + (x.state === 'на складі' ? ' (на вашу пошту)' : ' (на принтер етикеток)') +
+    '; ящик, що дійде до норми на виробництві, сам піде на склад. Порожній ящик звільняється.</p>' +
+    '<div class="err" id="merr"></div><div class="grid" style="margin-top:6px"><button class="btn btn2" onclick="closeModal()">Скасувати</button><button class="btn" id="mgo">Перекласти</button></div></div>');
+  const upd = () => { const y = to.find(z => z.id === $('mto').value) || to[0]; $('mtoc').textContent = y.comp ? 'Там зараз: ' + y.comp : ''; $('mq').value = qd(y); };
+  $('mto').onchange = upd; upd();
+  $('mgo').onclick = () => act({ action: 'boxMove', box: x.id, to: $('mto').value, qty: $('mq').value, comment: $('mcm').value }, $('mgo'));
 }
 function boxEvHtml(e) {
   if (e.type === 'крок') return '<b>K2</b> · запаковано <b>' + e.q + ' шт</b> · ' + bl(e.batch) + (e.items && e.items.indexOf('·') >= 0 ? '<br><span class="muted">' + esc(e.items) + '</span>' : '');
@@ -2892,6 +2910,7 @@ function boxEvHtml(e) {
   if (e.type === 'ящик зі складу') return '← взято зі складу (на виробництво)';
   if (e.type === 'взято з ящика') return '− взято <b>' + e.q + ' шт</b> · ' + bl(e.batch);
   if (e.type === 'повернуто в ящик') return '+ повернуто <b>' + e.q + ' шт</b> · ' + bl(e.batch);
+  if (e.type === 'перекладено між ящиками') return esc(e.text) + (e.items ? '<br><span class="muted">' + esc(e.items) + '</span>' : '');   // v211
   return esc(e.text || e.type);
 }
 /** v58: «Перемістити на склад» — вибір локації складу (за замовчуванням — куди йдуть повні ящики цієї локації). Той самий запис робить
@@ -6409,7 +6428,7 @@ function r11() {
 }
 
 // ---- v57: Р-12 «Чисті ящики» — ящики ГП на виробництві й на складі (Labels.gs v11, сервер d=boxes)
-const Z12 = { st: 'open', typ: [], under: false };   // v68: типорозмір — мультивибір
+const Z12 = { st: 'open', typ: [], under: false, loc: [], merge: false };   // v68: типорозмір — мультивибір; v211: локація, «можна звести»
 // =============================================================== v111: Р-15 «СКЛАД: ЗАЛИШКИ Й РУХ» (Sklad.gs v16, dashSklad_)
 // Три рівні назв: 1 — технічна (що записано в «Деталях» / назва БАС), 2 — уніфікована (позиція каталогу), 3 — група. Фільтри — на сторінці.
 let Z15 = { lv: 2, locs: null, grp: '', kind: '', q: '', act: '', only: '', ex: {}, by: 'grp' };   // v186: by — групування: grp (група номенклатури) / step (крок виробництва)   // v115: lv — до якого рівня розгорнуто (1 група, 2 + уніфіковані, 3 + технічні); ex — ▸ / ▾ окремих рядків
@@ -6585,37 +6604,54 @@ function r15Lv(v, step) { Z15.lv = Math.max(1, Math.min(3, step ? (Z15.lv || 2) 
 function r15FoldAll(op) { document.querySelectorAll('#app details.zfold[id^="zf_r15"]').forEach(d => { if (d.open !== op) d.open = op; }); }
 function r15Loc(c) { const a = Z15.locs || []; const i = a.indexOf(c); if (i >= 0) a.splice(i, 1); else a.push(c); Z15.locs = a; renderDash(); }
 function r12() {
-  const d = DB, D = Z12;
-  const set = (k, v) => { D[k] = v; if (k !== 'under') D.under = false; renderDash(); };
+  const d = DB, D = Z12, P = d.places || {};
+  const set = (k, v) => { D[k] = v; if (k !== 'under') D.under = false; if (k !== 'merge') D.merge = false; renderDash(); };
+  const live = b => b.total > 0 && (b.state === 'відкритий' || b.state === 'на складі');
+  // v211: «можна звести» — неповні ящики однієї ГП-назви в одній локації, яких 2 і більше (перекладання — картка ящика, ⇄)
+  const grp = {}; (d.boxes || []).filter(b => live(b) && b.total < b.per).forEach(b => { const k = b.gp + '|' + b.place; (grp[k] = grp[k] || []).push(b); });
+  const mg = Object.keys(grp).filter(k => grp[k].length > 1).map(k => grp[k]);
+  const mgIds = {}; mg.forEach(g => g.forEach(b => mgIds[b.id] = 1));
+  const mgFree = mg.reduce((a, g) => a + g.length - Math.ceil(g.reduce((s, b) => s + b.total, 0) / g[0].per), 0);
   const all = (d.boxes || []).filter(b => b.total > 0 || D.st === 'all');
   const typs = [...new Set(all.map(b => b.typ))].filter(x => x).sort();
+  const locs = [...new Set(all.filter(b => b.total > 0).map(b => b.place))].filter(x => x).sort((a, b) => a.localeCompare(b, 'uk', { numeric: true }));
   const inSt = b => D.st === 'all' || (D.st === 'open' ? b.state === 'відкритий' : b.state === 'на складі');
-  const list = all.filter(b => inSt(b) && zHas(D.typ, b.typ) && (!D.under || b.total < b.per));
-  const open = (d.boxes || []).filter(b => b.state === 'відкритий' && b.total > 0 && zHas(D.typ, b.typ));
-  const wh = (d.boxes || []).filter(b => b.state === 'на складі' && b.total > 0 && zHas(D.typ, b.typ));
+  const list = all.filter(b => inSt(b) && zHas(D.typ, b.typ) && zHas(D.loc, b.place) && (!D.under || b.total < b.per) && (!D.merge || mgIds[b.id]))
+    .sort((a, c) => D.merge ? (a.place + a.gp).localeCompare(c.place + c.gp, 'uk') || c.total - a.total : 0);
+  const fl = b => zHas(D.typ, b.typ) && zHas(D.loc, b.place);
+  const open = (d.boxes || []).filter(b => b.state === 'відкритий' && b.total > 0 && fl(b));
+  const wh = (d.boxes || []).filter(b => b.state === 'на складі' && b.total > 0 && fl(b));
   const under = open.filter(b => b.total < b.per), outN = (d.boxes || []).reduce((a, b) => a + (b.out || 0), 0);
   const sum = l => l.reduce((a, b) => a + b.total, 0);
   const stN = { open: 'на виробництві', wh: 'на складі', all: 'усі' };
-  let h = zFbar('r12', stN[D.st] + (D.typ.length ? ' · ' + D.typ.join(', ') : '') + (D.under ? ' · неповні' : ''), (D.typ.length ? 1 : 0) + (D.under ? 1 : 0),
-    zFrow('Де', [['open', 'На виробництві'], ['wh', 'На складі'], ['all', 'Усі']], D.st, v => set('st', v)) + zFrow('Типорозмір', typs.map(x => [x, x]), D.typ, v => set('typ', v)) +
-    zFrow('Наповнення', [[0, 'Усі ящики'], [1, 'Тільки неповні']], D.under ? 1 : 0, v => { D.under = !!v; renderDash(); }));
+  let h = zFbar('r12', stN[D.st] + (D.loc.length ? ' · ' + D.loc.join(', ') : '') + (D.typ.length ? ' · ' + D.typ.join(', ') : '') + (D.under ? ' · неповні' : '') + (D.merge ? ' · можна звести' : ''),
+    (D.typ.length ? 1 : 0) + (D.loc.length ? 1 : 0) + (D.under ? 1 : 0) + (D.merge ? 1 : 0),
+    zFrow('Де', [['open', 'На виробництві'], ['wh', 'На складі'], ['all', 'Усі']], D.st, v => set('st', v)) +
+    zFrow('Локація', locs.map(x => [x, x]), D.loc, v => set('loc', v)) + zFrow('Типорозмір', typs.map(x => [x, x]), D.typ, v => set('typ', v)) +
+    zFrow('Наповнення', [[0, 'Усі ящики'], [1, 'Тільки неповні'], [2, 'Можна звести']], D.merge ? 2 : D.under ? 1 : 0, v => { D.under = v === 1; D.merge = v === 2; if (v === 2) D.st = 'all'; renderDash(); }));
   h += '<div class="zkpis">' +
-    zKpi('На виробництві', fn(open.length), 'ящиків', fn(sum(open)) + ' двигунів', 'Ящики, які ще не передали на склад: у них можна докласти на K2 («Куди пакуємо»).', '', zAct(() => { D.st = 'open'; D.under = false; renderDash(); })) +
+    zKpi('На виробництві', fn(open.length), 'ящиків', fn(sum(open)) + ' двигунів', 'Ящики, які ще не передали на склад: у них можна докласти на K2 («Куди пакуємо»).', '', zAct(() => { D.st = 'open'; D.under = false; D.merge = false; renderDash(); })) +
     zKpi('Неповні на виробництві', fn(under.length), 'ящиків', under.length ? 'показати ▾' : 'немає', 'Кількість менша за норму вкладення (BOX_QTY) для типорозміру. Норма — підказка, не ліміт.',
-      under.length ? 'kbad' : '', under.length ? zAct(() => { D.st = 'open'; D.under = true; renderDash(); }) : undefined) +
-    zKpi('На складі', fn(wh.length), 'ящиків', fn(sum(wh)) + ' двигунів', 'Повні ящики переміщуються на склад самі після K2 (Печерськ → П1, Жуляни → Ж1); неповні — «→ склад» тут, на картці ящика або в «Роботі зі складом». Склад таких ящиків змінюють лише дії складу.', '', zAct(() => { D.st = 'wh'; D.under = false; renderDash(); })) +
+      under.length ? 'kbad' : '', under.length ? zAct(() => { D.st = 'open'; D.under = true; D.merge = false; renderDash(); }) : undefined) +
+    zKpi('Можна звести', fn(mg.reduce((a, g) => a + g.length, 0)), 'неповних ящиків', mg.length ? 'звільниться ' + fn(mgFree) + ' ящ. · показати ▾' : 'немає',
+      'Неповні ящики з тією самою ГП-назвою (типорозмір, KV, колір, версія) в одній локації — двигуни можна перекласти в один ящик (картка ящика → «⇄ Перекласти в інший ящик»).',
+      mg.length ? 'kbad' : '', mg.length ? zAct(() => { D.st = 'all'; D.under = false; D.merge = true; D.loc = []; renderDash(); }) : undefined) +
+    zKpi('На складі', fn(wh.length), 'ящиків', fn(sum(wh)) + ' двигунів') +
     (outN ? zKpi('Видано з ящиків', fn(outN), 'шт', 'взято й не повернуто', 'Двигуни, взяті зі складу з ящиків («Взяти двигуни з ящика»). Куди далі — облік у тому контурі.') : '') + '</div>';
   const red = b => b.total < b.per ? '<b style="color:#9B231A">' + fn(b.total) + '</b>' : '<b>' + fn(b.total) + '</b>';
   const canWh = !!((d.perms || {}).boxToWh) && (d.whLocs || []).length > 0;   // v58: «→ склад» прямо зі звіту
-  h += zFold('r12box', 'Ящики', list.length, '<div class="muted">' + list.length + ' ' + plural(list.length, 'ящик', 'ящики', 'ящиків') + ' · ' + fn(sum(list)) + ' двигунів · найновіші зміни зверху</div>' +
-    (list.length ? '<div class="tw" style="margin-top:10px"><table class="t"><tr><th>Ящик</th><th>Маркування</th><th class="r">У ящику</th><th class="r">Норма</th><th>Склад</th><th>Де</th><th>Остання зміна</th><th class="r">Видано</th></tr>' +
-      list.map(b => '<tr><td>' + bxl(b.id, b.name) + '</td><td>' + esc(b.mark) + '</td><td class="r">' + red(b) + '</td><td class="r">' + fn(b.per) + '</td><td>' +
-        (b.batches > 1 ? '<span class="pill warn" style="margin:0">' + b.batches + ' партії</span><br><span class="muted">' + esc(b.comp) + '</span>' : esc(b.comp)) + '</td><td>' +
-        (b.state === 'на складі' ? 'склад ' + esc(b.wh || '') + (b.whAuto ? ' <span class="muted">авто</span>' : '') : '<span class="pill warn" style="margin:0">виробництво</span>' +
-          (canWh ? '<br><button type="button" class="ic" style="margin-top:4px" onclick="r12Wh(\'' + esc(b.id) + '\')">→ склад</button>' : '')) +
-        '</td><td>' + esc(b.last) + '</td><td class="r">' + (b.out ? fn(b.out) : '<span class="muted">—</span>') + '</td></tr>').join('') +
+  const canMv = !!((d.perms || {}).boxMove);   // v211
+  h += zFold('r12box', 'Ящики', list.length, '<div class="muted">' + list.length + ' ' + plural(list.length, 'ящик', 'ящики', 'ящиків') + ' · ' + fn(sum(list)) + ' двигунів · ' +
+      (D.merge ? 'згруповано за локацією й назвою' : 'найновіші зміни зверху') + '</div>' +
+    (list.length ? '<div class="tw" style="margin-top:10px"><table class="t"><tr><th>Ящик</th><th>Локація</th><th>Маркування</th><th class="r">У ящику</th><th class="r">Норма</th><th>Партії в ящику</th><th>Остання зміна</th><th class="r">Видано</th></tr>' +
+      list.map(b => '<tr><td>' + bxl(b.id, b.name) + (canMv && mgIds[b.id] ? '<br><a class="ic" style="margin-top:4px;display:inline-block;text-decoration:none" href="' + esc(link('bx=' + encodeURIComponent(b.id) + '&mv=1')) + '">⇄ перекласти</a>' : '') + '</td>' +
+        '<td><b' + (P[b.place] ? ' title="' + esc(P[b.place]) + '"' : '') + '>' + esc(b.place || '—') + '</b><br><span class="muted">' + (b.state === 'на складі' ? 'склад' + (b.whAuto ? ' · авто' : '') : b.state === 'відкритий' ? 'цех, не передано' : esc(b.state)) + '</span>' +
+          (b.state === 'відкритий' && b.total > 0 && canWh ? '<br><button type="button" class="ic" style="margin-top:4px" onclick="r12Wh(\'' + esc(b.id) + '\')">→ склад</button>' : '') + '</td>' +
+        '<td>' + esc(b.mark) + '</td><td class="r">' + red(b) + '</td><td class="r">' + fn(b.per) + '</td><td>' +
+        (b.batches > 1 ? '<span class="pill warn" style="margin:0">' + b.batches + ' партії</span><br><span class="muted">' + esc(b.comp) + '</span>' : esc(b.comp)) + '</td>' +
+        '<td>' + esc(b.last) + '</td><td class="r">' + (b.out ? fn(b.out) : '<span class="muted">—</span>') + '</td></tr>').join('') +
       '</table></div>' : '<p class="muted">Немає ящиків за цими фільтрами.</p>') +
-    '<p class="muted" style="margin-top:10px">Облік ящиків — з 20.10 (ящики з номером у записі K2). Ящик відкривається посиланням: склад, рух, «Перемістити на склад», дії складу.</p>', true);
+    '<p class="muted" style="margin-top:10px">Локація: склад (Ж1, П1 …) або цех корпусу, де пакували (Ж2.1, П3), — поки ящик не передано на склад. Облік ящиків — з 20.10. Ящик відкривається посиланням: склад, рух, «Перемістити на склад», дії складу.</p>', true);
   return h;
 }
 /** v58: «→ склад» з Р-12 — неповний (або будь-який ще не переміщений) ящик на склад з вибором локації; після запису звіт оновлюється */
