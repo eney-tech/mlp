@@ -117,7 +117,8 @@ body.ed .sheet{height:calc(100vh - 250px)}
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v12 · 08.12.2026';   // v12 (Андрій 08.12): без кнопки «+ Норма лише для одного KV» — блок KV лише на кроках, де норма вже залежить від KV (S1)
+const PAGE_VERSION = 'skhema.html v13 · 10.12.2026';   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
+//   // v12 (Андрій 08.12): без кнопки «+ Норма лише для одного KV» — блок KV лише на кроках, де норма вже залежить від KV (S1)
 //   // v11:   // v11 (Андрій 08.12): «Скасувати» в панелі кроку й у «KV типорозмірів» — вийти без змін, зроблених у ній (чернетка — як до відкриття)
 //   // v10:   // v10: явні KV (Schema.gs v7): компоненти — об'єкти; KV — з довідника, ★ — за замовчуванням (його норму беруть KV без своєї); KV партій поза довідником; режим редагування норм, цін і KV (право normEdit) — панель кроку, чернетка, «Переглянути й зберегти» з датою «Діє з»
 //   // v9: перемикач типорозміру скидає KV на «усі» (і для «обидва»).
@@ -599,7 +600,7 @@ function edDraw() {
     (r.st === 'set' ? ' <span class="mu">було ' + esc(DR.n[nk(t, s, r.c, r.cond)].was) + '</span>' : '') + '</span>' +
     (r.st === 'del' ? '<span class="mu">прибрати</span><span></span>' : '<input inputmode="decimal" data-q="' + i + '" value="' + esc(q4(r.q)) + '">' + uSel(r.u, i)) +
     '<button data-del="' + i + '" title="' + (r.st === 'del' || r.st === 'add' ? 'Скасувати' : 'Прибрати компонент') + '">' + (r.st === 'del' || r.st === 'add' ? '↺' : '✕') + '</button></div>';
-  const P = E().pos.filter(x => !x.t || x.t === t);
+  const P = E().pos.filter(x => !x.t || x.t === '*' || x.t === t);   // v13: «*» у «Позиціях» — для всіх типорозмірів
   const form = cond => '<div class="fm" data-cond="' + esc(cond) + '"><input list="posdl" placeholder="+ компонент: почніть вводити назву" data-f="p"><input inputmode="decimal" placeholder="на 1 шт" data-f="q">' +
     '<select data-f="u">' + units.map(x => '<option>' + esc(x) + '</option>').join('') + '</select><button data-f="go" title="Додати">+</button></div><div class="mu" data-ferr></div>';
   let h = '<div class="x"><button class="btns" id="edC" title="Закрити без змін, зроблених у цій панелі">Скасувати</button><button class="btnp" id="edX">Готово</button></div><h2 style="padding-right:190px">' + esc((ED.code ? ED.code + ' · ' : '') + (ED.name || s)) + '</h2>' +
