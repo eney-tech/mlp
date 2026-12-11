@@ -156,7 +156,7 @@
 <script>
 'use strict';
 /* ======================================================================= зв'язок із сервером (той самий, що й МЛП) */
-const PAGE_VERSION = 'nomenklatura.html v1 · 12.11.2026';
+const PAGE_VERSION = 'nomenklatura.html v2 · 11.12.2026';   // v2: читання — POST (код телефона не в адресі запиту)
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const MLP_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
 const ROLE_ACC = 'бухгалтер', ROLE_WH = 'зав. складу', ROLE_ADMIN = 'адміністратор';
@@ -165,7 +165,7 @@ function store(k) { try { return localStorage.getItem(k) || ''; } catch (e) { re
 const CODE = store('mlp_code');
 
 function apiGet(api, q) {
-  return fetch(API + '?api=' + api + '&q=' + encodeURIComponent(JSON.stringify(Object.assign({ code: CODE }, q))), { credentials: 'omit', redirect: 'follow' })
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: api, q: Object.assign({ code: CODE }, q) }), credentials: 'omit', redirect: 'follow' })
     .then(r => r.json(), () => { throw netErr(); }).then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
 }
 function apiPost(api, q) {

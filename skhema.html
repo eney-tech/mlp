@@ -117,7 +117,7 @@ body.ed .sheet{height:calc(100vh - 250px)}
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v13 · 10.12.2026';   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
+const PAGE_VERSION = 'skhema.html v14 · 11.12.2026';   // v14: читання — POST (код телефона не в адресі запиту)   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
 //   // v12 (Андрій 08.12): без кнопки «+ Норма лише для одного KV» — блок KV лише на кроках, де норма вже залежить від KV (S1)
 //   // v11:   // v11 (Андрій 08.12): «Скасувати» в панелі кроку й у «KV типорозмірів» — вийти без змін, зроблених у ній (чернетка — як до відкриття)
 //   // v10:   // v10: явні KV (Schema.gs v7): компоненти — об'єкти; KV — з довідника, ★ — за замовчуванням (його норму беруть KV без своєї); KV партій поза довідником; режим редагування норм, цін і KV (право normEdit) — панель кроку, чернетка, «Переглянути й зберегти» з датою «Діє з»
@@ -130,7 +130,7 @@ const MLP_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
 function store(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 const CODE = store('mlp_code');
 function apiGet(api, q) {
-  return fetch(API + '?api=' + api + '&q=' + encodeURIComponent(JSON.stringify(Object.assign({ code: CODE }, q))), { credentials: 'omit', redirect: 'follow' })
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: api, q: Object.assign({ code: CODE }, q) }), credentials: 'omit', redirect: 'follow' })
     .then(r => r.json(), () => { throw new Error('Немає зв\'язку з сервером. Перевірте інтернет'); }).then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
 }
 let DATA = null;

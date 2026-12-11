@@ -69,7 +69,7 @@ footer{padding:0 max(3vw,16px) 24px;font-size:12px;color:var(--mute)}
 <ul class="notes" id="notes"></ul>
 <footer id="ver"></footer>
 <script>
-const PAGE_VERSION = 'dostup.html v3 · 26.11.2026';   // v3: примітка — «Пр» на віртуальних (прийняти від постачальника, лише відповідальні)
+const PAGE_VERSION = 'dostup.html v4 · 11.12.2026';   // v4: звернення — POST (код телефона не в адресі запиту)   // v3: примітка — «Пр» на віртуальних (прийняти від постачальника, лише відповідальні)
 //   // v2: фільтр «Склад і керівництво» → «Інші підрозділи» (рішення Андрія 26.11)   // v1: матриця доступу до запасів (рішення Андрія 26.11), дані наживо з Вулика (Sklad.gs skAccessData_)
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const MLP_URL = location.origin + location.pathname.replace(/[^/]*$/, '');
@@ -77,7 +77,7 @@ function store(k) { try { return localStorage.getItem(k) || ''; } catch (e) { re
 const CODE = store('mlp_code');
 const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function apiGet(api, q) {
-  return fetch(API + '?api=' + api + '&q=' + encodeURIComponent(JSON.stringify(Object.assign({ code: CODE }, q))), { credentials: 'omit', redirect: 'follow' })
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: api, q: Object.assign({ code: CODE }, q) }), credentials: 'omit', redirect: 'follow' })
     .then(r => r.json(), () => { throw new Error('Немає зв\'язку з сервером. Перевірте інтернет'); }).then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
 }
 document.getElementById('back').href = MLP_URL;
