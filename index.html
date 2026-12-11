@@ -814,7 +814,7 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v223 · 11.12.2026';   // v223 (11.12, Андрій — відгук Миколи): звернення — POST (код телефона не в адресі запиту); відкриття екранів і звітів — таймаут 45 с і один повтор при збої зв'язку або тимчасовій помилці Google; однаковий запит, поки перший у дорозі, не дублюється (netSend)   // v222 (10.12, Андрій): «Звідки взяли компоненти» / «Куди результат» — конкретний цех (Ж2.1 / Ж2.2 / П3) у списку (Sklad.gs v118); «Дільниця — де була проведена дія»   // v221 (10.12, Андрій): робота й крок без партії — блок «Звідки взяли» для кожного входу (напівфабрикат, компоненти за нормами) і «Куди результат»; обирати обов'язково (Code.gs v241, Sklad.gs v117)   // v220 (10.12, Андрій): Р-15_03 — тара матеріалів в одиницях обліку (деталь = технічна назва з тарою, повні / початі — у підказці; Sklad.gs v115); історія по днях — і для напівфабрикатів у партіях (примітка)   // v219 (10.12, Андрій): Р-15_03 — рядок деталі «без тари (за назвою)»: решта позиції поза партіями й тарою, щоб деталі сходилися з позицією   // v218 (10.12, Андрій): Р-15_03 — заливка за величиною (лог-шкала на рівень і одиницю по всій таблиці) замість частки в рядку; частка — у підказці; текст завжди темний   // v217 (10.12, Андрій): «Табель і ставки» (Tabel.gs v4) — відмітки С / В / Х за схемою людини (клік по черзі), відрядна — дні із записами = В сам (світліше), «С→» — С на всі порожні будні (ставка, змішана), відмітки наперед, сірий квадрат — інші дії в системі, фільтр «Люди», відпустка — «Вп», у змішаних — закреслена відрядна за дні С   // v216 (10.12, Андрій): Р-16 — «Бонуси / штрафи» → «Премії / штрафи» (як у кабінеті тімліда)   // v215 (10.12, Андрій): Р-16 «Зарплата» — види нарахування «Робота без партії» (і кроки без партії), «Виробіток по партіях», «Ставка» (дні табелю × ставка, Pay.gs v11), «Бонуси / штрафи»; картки за видами; Р-16_07 — кроки й роботи без партії; Р-16_08 — значення «Ставка, ₴», «Бонуси / штрафи, ₴»; у дні на ставці виробіток 0 ₴, як у табелі   // v214 (10.12, Андрій): Р-15_03 — колонка «Разом»: горизонтальний підсумок кожного рядка (група з однією одиницею, позиція, деталі) по показаних локаціях   // v213 (10.12, Андрій): Р-15_07 «Історія» — клік на клітинку «Що де лежить» відкриває історію позиції на локації, як у кабінеті складу (skHistBody спільний; Sklad.gs v114 — skladPosHist для Р-15); індекси блоків сторінки «Склад» [МЛП · Склад_NN] (01–11, SKIX), Р-15_04 — цехи   // v212 (10.12, Андрій): перекладання між ящиками — версія (в11 / в21 / в22) не перешкода (Labels.gs v21); у списку «У який ящик» — версія ящика   // v211 (10.12, Андрій): Р-12 — колонка й фільтр «Локація» (склад / цех), показник і фільтр «Можна звести» (неповні ящики однієї ГП-назви в одній локації); картка ящика — локація і «⇄ Перекласти в інший ящик» (Code.gs v235 boxMove: зав. відділу якості, зав. виробництва, адміністратор, дод. право)   // v210 (09.12, Андрій): партія з тарою між будівлями (Code.gs v234) — «📦 Партію з тарою на склад» / «📦 На інший склад» знову на картці партії; «↩ Повернути зі складу» з вибором цеху будівлі складу; партія на складі — «✂ Відокремити на склад» (кілька штук на баланс складу); за назвою («📦 Перемістити за назвою») — лише партія без тари   // v209 (08.12, Андрій): KV — лише з довідника свого типорозміру (Code.gs v232, S.dict.kvBy): нова партія, крок без партії, гравіювання F4, «✎ Характеристики»; зміна типорозміру оновлює список KV; KV партії поза довідником лишається в списку «✎ Характеристик», щоб не стерся   // v208 (07.12, Андрій): кабінет «Люди» (?lu=1, Lyudy.gs v1) — картки, ролі й дод. права, період роботи, e-mail, телефони з кодами й «Відв'язати», додати вручну; плитка в кабінеті зав. виробництва й адміністратора   // v207 (04.12, Андрій): Р-14 — ✖ / ↩ і для «Крок без партії» (Code.gs v227)   // v206 (04.12, Андрій): Р-14 — «мої дії над чужими записами» (скасування / виправлення) і ↩ «Повернути» скасований запис «Робота без партії» (Code.gs v226 restoreNb)   // v205 (04.12, Андрій): Р-14 — ✖ «Скасувати» на записі «Робота без партії» (тімлід і вище, з причиною; Code.gs v225 cancelNb)   // v204 (04.12, Андрій): ✖ «Скасувати запис кроку» в історії партії для додаткового права «скасування кроків» (Code.gs v222)   // v203 (04.12, Антон через Андрія): табель — схема «змішана» (день «С» на ставці / ✓ відрядна), період роботи людини (дні поза ним сірі, мітки «з …» / «до …») (Tabel.gs v2)   // v202 (04.12): «Нова партія із запасу цеху» і «Перемістити на склад» — позиція в полі item (act() перезаписував code кодом працівника; Code.gs v220)   // v201 (03.12, Андрій): «Табель і ставки» — прибрано «✓ За записами»; клік по дню лише ✓ ↔ порожньо (½ — у вікні «✎ Коментар»); «↺ Скасувати» незбережене   // v200 (03.12, Андрій): «Табель і ставки» — панель в один рядок, фільтри й підказка згортаються (⚙ Фільтри); таблиця на всю висоту вікна; рядки в один рядок (ім'я + локація значком)   // v199 (03.12, Андрій): «Табель і ставки» (?zp=1, Tabel.gs v1) — дні ✓ / ½, причина й коментар, ставка на місяць (схема «ставка» / «відрядна»), ЗП за місяць, закриття місяця, Excel; плитка в кабінеті зав. виробництва, пункт меню звітів (і бухгалтеру)   // v198 (03.12, Андрій): додаткові права понад роль (Code.gs v217) — у кабінеті зав. виробництва й адміністратора «Дод. права» біля працівника (старт з кроку, одразу готові статори, відокремлення), позначка «+ права»; «Нова партія»: кроки старту — право startAt, «Готовий статор» — право startDone   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
+const PAGE_VERSION = 'index.html v224 · 11.12.2026';   // v224 (11.12, Андрій): «+ Нова позиція…» у списках позицій (відповідальні складів, зав. виробництва, адмін): група → наявна або нова уніфікована назва → технічна назва; схожі позиції, виправлення написання, «Перевірте назву»; приймання від постачальника — без «Інше»; «Робота зі складом» → «Номенклатура» — нові позиції за 30 днів (Sklad.gs v119)   // v223 (11.12, Андрій — відгук Миколи): звернення — POST (код телефона не в адресі запиту); відкриття екранів і звітів — таймаут 45 с і один повтор при збої зв'язку або тимчасовій помилці Google; однаковий запит, поки перший у дорозі, не дублюється (netSend)   // v222 (10.12, Андрій): «Звідки взяли компоненти» / «Куди результат» — конкретний цех (Ж2.1 / Ж2.2 / П3) у списку (Sklad.gs v118); «Дільниця — де була проведена дія»   // v221 (10.12, Андрій): робота й крок без партії — блок «Звідки взяли» для кожного входу (напівфабрикат, компоненти за нормами) і «Куди результат»; обирати обов'язково (Code.gs v241, Sklad.gs v117)   // v220 (10.12, Андрій): Р-15_03 — тара матеріалів в одиницях обліку (деталь = технічна назва з тарою, повні / початі — у підказці; Sklad.gs v115); історія по днях — і для напівфабрикатів у партіях (примітка)   // v219 (10.12, Андрій): Р-15_03 — рядок деталі «без тари (за назвою)»: решта позиції поза партіями й тарою, щоб деталі сходилися з позицією   // v218 (10.12, Андрій): Р-15_03 — заливка за величиною (лог-шкала на рівень і одиницю по всій таблиці) замість частки в рядку; частка — у підказці; текст завжди темний   // v217 (10.12, Андрій): «Табель і ставки» (Tabel.gs v4) — відмітки С / В / Х за схемою людини (клік по черзі), відрядна — дні із записами = В сам (світліше), «С→» — С на всі порожні будні (ставка, змішана), відмітки наперед, сірий квадрат — інші дії в системі, фільтр «Люди», відпустка — «Вп», у змішаних — закреслена відрядна за дні С   // v216 (10.12, Андрій): Р-16 — «Бонуси / штрафи» → «Премії / штрафи» (як у кабінеті тімліда)   // v215 (10.12, Андрій): Р-16 «Зарплата» — види нарахування «Робота без партії» (і кроки без партії), «Виробіток по партіях», «Ставка» (дні табелю × ставка, Pay.gs v11), «Бонуси / штрафи»; картки за видами; Р-16_07 — кроки й роботи без партії; Р-16_08 — значення «Ставка, ₴», «Бонуси / штрафи, ₴»; у дні на ставці виробіток 0 ₴, як у табелі   // v214 (10.12, Андрій): Р-15_03 — колонка «Разом»: горизонтальний підсумок кожного рядка (група з однією одиницею, позиція, деталі) по показаних локаціях   // v213 (10.12, Андрій): Р-15_07 «Історія» — клік на клітинку «Що де лежить» відкриває історію позиції на локації, як у кабінеті складу (skHistBody спільний; Sklad.gs v114 — skladPosHist для Р-15); індекси блоків сторінки «Склад» [МЛП · Склад_NN] (01–11, SKIX), Р-15_04 — цехи   // v212 (10.12, Андрій): перекладання між ящиками — версія (в11 / в21 / в22) не перешкода (Labels.gs v21); у списку «У який ящик» — версія ящика   // v211 (10.12, Андрій): Р-12 — колонка й фільтр «Локація» (склад / цех), показник і фільтр «Можна звести» (неповні ящики однієї ГП-назви в одній локації); картка ящика — локація і «⇄ Перекласти в інший ящик» (Code.gs v235 boxMove: зав. відділу якості, зав. виробництва, адміністратор, дод. право)   // v210 (09.12, Андрій): партія з тарою між будівлями (Code.gs v234) — «📦 Партію з тарою на склад» / «📦 На інший склад» знову на картці партії; «↩ Повернути зі складу» з вибором цеху будівлі складу; партія на складі — «✂ Відокремити на склад» (кілька штук на баланс складу); за назвою («📦 Перемістити за назвою») — лише партія без тари   // v209 (08.12, Андрій): KV — лише з довідника свого типорозміру (Code.gs v232, S.dict.kvBy): нова партія, крок без партії, гравіювання F4, «✎ Характеристики»; зміна типорозміру оновлює список KV; KV партії поза довідником лишається в списку «✎ Характеристик», щоб не стерся   // v208 (07.12, Андрій): кабінет «Люди» (?lu=1, Lyudy.gs v1) — картки, ролі й дод. права, період роботи, e-mail, телефони з кодами й «Відв'язати», додати вручну; плитка в кабінеті зав. виробництва й адміністратора   // v207 (04.12, Андрій): Р-14 — ✖ / ↩ і для «Крок без партії» (Code.gs v227)   // v206 (04.12, Андрій): Р-14 — «мої дії над чужими записами» (скасування / виправлення) і ↩ «Повернути» скасований запис «Робота без партії» (Code.gs v226 restoreNb)   // v205 (04.12, Андрій): Р-14 — ✖ «Скасувати» на записі «Робота без партії» (тімлід і вище, з причиною; Code.gs v225 cancelNb)   // v204 (04.12, Андрій): ✖ «Скасувати запис кроку» в історії партії для додаткового права «скасування кроків» (Code.gs v222)   // v203 (04.12, Антон через Андрія): табель — схема «змішана» (день «С» на ставці / ✓ відрядна), період роботи людини (дні поза ним сірі, мітки «з …» / «до …») (Tabel.gs v2)   // v202 (04.12): «Нова партія із запасу цеху» і «Перемістити на склад» — позиція в полі item (act() перезаписував code кодом працівника; Code.gs v220)   // v201 (03.12, Андрій): «Табель і ставки» — прибрано «✓ За записами»; клік по дню лише ✓ ↔ порожньо (½ — у вікні «✎ Коментар»); «↺ Скасувати» незбережене   // v200 (03.12, Андрій): «Табель і ставки» — панель в один рядок, фільтри й підказка згортаються (⚙ Фільтри); таблиця на всю висоту вікна; рядки в один рядок (ім'я + локація значком)   // v199 (03.12, Андрій): «Табель і ставки» (?zp=1, Tabel.gs v1) — дні ✓ / ½, причина й коментар, ставка на місяць (схема «ставка» / «відрядна»), ЗП за місяць, закриття місяця, Excel; плитка в кабінеті зав. виробництва, пункт меню звітів (і бухгалтеру)   // v198 (03.12, Андрій): додаткові права понад роль (Code.gs v217) — у кабінеті зав. виробництва й адміністратора «Дод. права» біля працівника (старт з кроку, одразу готові статори, відокремлення), позначка «+ права»; «Нова партія»: кроки старту — право startAt, «Готовий статор» — право startDone   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
 //   // v191   // v191 (30.11): Р-15 цех — дата інвентаризації з першого рядка, де вона є.
 //   // v190   // v190 (30.11): Р-15 — колонки локацій: склади → цехи → віртуальні.
 //   // v189   // v189 (30.11): Р-15_03 «Що де лежить» — як «Залишки» кабінету складу (Sklad.gs v104 cab): усі локації (і віртуальні), деталі — тара, партії, ГП палети · ящики · штуки.
@@ -1275,10 +1275,152 @@ function skPosOpts(d, sel, ph, extra) {
   d.positions.forEach(p => put(p.group || d.other, p.name, [p.group, p.kind, p.code, p.typ].concat(((d.tech || {})[p.name] || []).slice(0, 12)).filter(Boolean).join(' '),
     ((d.tech || {})[p.name] || []).map(t => [t].concat(((d.techAka || {})[p.name] || {})[t] || []).join('¦')).join('¶')));   // v115: + технічні назви; v117: data-t — рівень 1 для показу (назва¦як записали…)
   if (extra) put('Попередня назва', extra);
-  put(d.other, d.other);
+  if (!d.noOther) put(d.other, d.other);   // v224: у прийманні від постачальника «Інше» немає (Sklad.gs v119)
   const o = (x, g) => '<option data-g="' + esc(g) + '"' + (x[1] ? ' data-k="' + esc(x[1]) + '"' : '') + (x[2] ? ' data-t="' + esc(x[2]) + '"' : '') + (String(x[0]) === String(sel) ? ' selected' : '') + '>' + esc(x[0]) + '</option>';
-  return (ph ? '<option value="">' + esc(ph) + '</option>' : '') + groups.filter(g => by[g]).map(g => '<option value="" disabled data-gh="' + esc(g) + '">▸ ' + esc(String(g).toUpperCase()) + '</option>' +   // v115: data-gh — групи згорнуті в cbx
+  return (ph ? '<option value="">' + esc(ph) + '</option>' : '') + (ph && d.canNewPos && !d.noNew ? '<option value="' + NP_NEW + '">+ Нова позиція…</option>' : '') + groups.filter(g => by[g]).map(g => '<option value="" disabled data-gh="' + esc(g) + '">▸ ' + esc(String(g).toUpperCase()) + '</option>' +   // v115: data-gh — групи згорнуті в cbx
     by[g].sort((a, b) => a[0].localeCompare(b[0], 'uk')).map(x => o(x, g)).join('')).join('');
+}
+// =============================================================== v224: НОВА ПОЗИЦІЯ (Sklad.gs v119, рішення Андрія 11.12)
+// Група (рівень 3) → обрати наявну або створити уніфіковану назву (рівень 2) → технічна назва як у накладній (рівень 1).
+// Створюють: відповідальні складів, зав. виробництва, адміністратор (SKD.canNewPos). Пункт «+ Нова позиція…» — у списках позицій (skPosOpts).
+const NP_NEW = '__newpos';
+let NP = null;
+/** назва — як виправить сервер (skPosNorm_): × між розмірами, кирилична М у різьбі, колір однією формою, велика перша літера */
+function npNorm(s) {
+  const fixes = []; let x = String(s || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[\s.,;:·\-–—]+|[\s,;:·\-–—]+$/g, '');
+  const step = (re, to, what) => { const y = x.replace(re, to); if (y !== x) { fixes.push(what); x = y; } };
+  step(/(\d)\s*[xхXХ*×]\s*(?=\d)/g, '$1×', '× між розмірами');
+  step(/(^|[\s(\/])[Mm](?=\d)/g, '$1М', 'М (кирилиця) у різьбі');
+  step(/(^|[\s(\/])м(?=\d)/g, '$1М', 'М велика у різьбі');
+  const col = { 'синій': /^(син(?:я|і|є|ього|ьої|іх|ий))$/i, 'чорний': /^(чорн(?:а|і|е|ого|ої|их|ий))$/i, 'жовтий': /^(жовт(?:а|і|е|ого|ої|их|ий))$/i, 'кольоровий': /^(кольоров(?:а|і|е|ого|ої|их|ий))$/i };
+  step(/[А-Яа-яІіЇїЄєҐґ]+/g, w => { for (const k in col) if (col[k].test(w)) return w === k ? w : k; return w; }, 'колір — одна форма');
+  if (x) { const c = x.charAt(0), u = c.toUpperCase(); if (c !== u) { x = u + x.slice(1); fixes.push('велика перша літера'); } }
+  return { name: x, fixes: fixes.filter((v, i, a) => a.indexOf(v) === i) };
+}
+/** схожі позиції: спільні числа (×2) і слова (за першими 4 літерами) — назва й технічні назви */
+function npSimilar(q) {
+  const tok = t => { t = String(t || '').toLowerCase().replace(/ё/g, 'е').replace(/[×*]/g, ' ').replace(/(\d)[.,](\d)/g, '$1d$2');
+    return { n: [...new Set((t.match(/\d+(?:d\d+)?/g) || []))], w: [...new Set((t.match(/[a-zа-яіїєґ]{3,}/g) || []).map(w => w.slice(0, 4)))] }; };
+  const a = tok(q); if (!a.n.length && !a.w.length) return [];
+  const sc = t => { const b = tok(t), nn = a.n.filter(v => b.n.indexOf(v) >= 0).length, ww = a.w.filter(v => b.w.indexOf(v) >= 0).length;
+    return (a.n.length && !nn && b.n.length) ? 0 : 2 * nn + ww; };
+  const out = [];
+  (SKD.positions || []).forEach(p => { if (p.name === SKD.other || p.ret) return;
+    let best = sc(p.name), via = '';
+    ((SKD.tech || {})[p.name] || []).forEach(t => { const v = sc(t); if (v > best) { best = v; via = t; } });
+    if (best >= 2 || (best >= 1 && !a.n.length && a.w.length === 1)) out.push({ p: p, s: best, via: via }); });
+  return out.sort((x, y) => y.s - x.s || x.p.name.localeCompare(y.p.name, 'uk')).slice(0, 7);
+}
+/** перехоплення «+ Нова позиція…» у будь-якому списку позицій (до onchange форми) */
+document.addEventListener('change', e => {
+  const s = e.target; if (!s || s.tagName !== 'SELECT' || s.value !== NP_NEW) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const q = s.cbx ? String(s.cbx.q || '').trim() : '', rv = /^rvP\d+$/.test(s.id);
+  const ph = [...s.options].findIndex(o => o.value === ''); SELI.set.call(s, ph >= 0 ? ph : -1); if (s.cbx) s.cbx.sync();
+  npOpen({ q: q, rv: rv, supplier: rv && $('rvSup') ? $('rvSup').value.trim() : '', sel: s });
+}, true);
+function npOpen(o) {
+  o = o || {}; NP = { o: o, pick: null, sure: false, busy: false };
+  let m = $('npM'); if (!m) { m = document.createElement('div'); m.className = 'modal'; m.id = 'npM'; m.style.zIndex = 20; m.innerHTML = '<div class="sheet" id="npSh"></div>'; document.body.appendChild(m); }
+  const d = SKD, groups = (d.groups || []).filter(g => g !== 'Напівфабрикати');
+  $('npSh').innerHTML = '<div class="card"><div class="mid">' + (d.canNewPos ? 'Нова позиція' : 'Позиції немає в списку') + '</div>' +
+    (d.canNewPos ? '<label>Уніфікована назва</label><input type="text" id="npN" placeholder="напр. Гвинт М3×10" autocomplete="off" value="' + esc(o.q || '') + '">' +
+      '<div id="npS"></div>' +
+      '<div id="npNew"><label>Група</label><select id="npG" data-nocbx><option value="">— оберіть —</option>' + groups.map(g => '<option>' + esc(g) + '</option>').join('') + '</select>' +
+        '<div class="row" style="gap:8px"><div style="flex:1;min-width:0"><label>Одиниця</label><select id="npU" data-nocbx>' + opts(d.units || ['шт'], 'шт') + '</select></div>' +
+        '<div style="flex:1;min-width:0" id="npKw"></div></div><div id="npA"></div></div>' +
+      '<label>Технічна назва <span class="muted">як у накладній' + (o.rv ? '' : ', якщо є') + '</span></label><input type="text" id="npT" autocomplete="off">' +
+      (o.rv ? '' : '<label>Постачальник <span class="muted">якщо є</span></label><input type="text" id="npSup" list="npSupL" value="' + esc(o.supplier || '') + '"><datalist id="npSupL">' + (d.suppliers || []).map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>') +
+      '<div id="npP" style="margin-top:10px"></div><div class="err" id="nperr"></div>' +
+      '<div class="grid" style="margin-top:14px"><button class="btn btn2" onclick="npClose()">Закрити</button><button class="btn" id="npGo">Створити</button></div>'
+    : '<p>Нові позиції створюють відповідальні складів і зав. виробництва. Попросіть їх — після цього позиція з\'явиться в списку.</p><div class="grid"><button class="btn btn2" onclick="npClose()">Закрити</button></div>') + '</div>';
+  m.style.display = 'flex';
+  if (!d.canNewPos) return;
+  ['npN', 'npT'].forEach(id => $(id).oninput = npDraw);
+  $('npG').onchange = () => { npAttr(); npDraw(); }; $('npU').onchange = npDraw;
+  $('npGo').onclick = npGo; npAttr(); npDraw(); setTimeout(() => { try { $('npN').focus(); } catch (e) { } }, 50);
+}
+function npClose() { const m = $('npM'); if (m) m.style.display = 'none'; NP = null; }
+/** вид і ознаки — за групою */
+function npAttr() {
+  const d = SKD, g = $('npG').value, kinds = (d.kinds || {})[g] || [], attr = (d.attrGroups || []).indexOf(g) >= 0;
+  $('npKw').innerHTML = kinds.length ? '<label>Вид</label><select id="npK" data-nocbx>' + opts(kinds, '', '—') + '</select>' : '';
+  $('npA').innerHTML = attr ? '<div class="row" style="gap:8px"><div style="flex:1;min-width:0"><label>Типорозмір</label><select id="npTy" data-nocbx>' + opts((d.typ || []).concat(['*']), '', '—') + '</select></div>' +
+    '<div style="flex:1;min-width:0"><label>KV</label><input type="text" inputmode="numeric" id="npKv" placeholder="—"></div>' +
+    '<div style="flex:1;min-width:0"><label>Колір</label><select id="npC" data-nocbx>' + opts(d.posColors || [], '', '—') + '</select></div></div>' +
+    '<label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="npPr"' + (['Компоненти', 'Матеріали', 'Статори', 'Ротори'].indexOf(g) >= 0 ? ' checked' : '') + '> іде у виробництво</label>' : '';
+  NP && (NP.sure = false);
+}
+function npDraw() {
+  if (!NP) return; NP.sure = false; $('nperr').textContent = '';
+  const raw = $('npN').value, nn = npNorm(raw), p = NP.pick, go = $('npGo');
+  if (p) {
+    $('npS').innerHTML = '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#E8F1F8">Обрано: <b>' + esc(p.name) + '</b> <span class="muted">· ' + esc(p.group || '') + '</span> <a href="#" onclick="return npUnpick()">✕ інша</a></div>';
+    $('npNew').style.display = 'none'; $('npN').style.display = 'none'; $('npN').previousElementSibling.style.display = 'none';
+    go.textContent = $('npT').value.trim() ? 'Додати технічну назву' : (NP.o.sel ? 'Обрати' : 'Додати технічну назву');
+    $('npP').innerHTML = ''; return;
+  }
+  $('npNew').style.display = ''; $('npN').style.display = ''; $('npN').previousElementSibling.style.display = '';
+  const sim = raw.trim().length >= 2 ? npSimilar(raw) : [], exact = (SKD.positions || []).find(x => npKey(x.name) === npKey(nn.name));
+  $('npS').innerHTML = sim.length ? '<div class="muted" style="margin-top:8px">Схожі — натисніть, якщо це воно:</div>' + sim.map((x, i) =>
+    '<div class="npsim" data-i="' + i + '" style="padding:7px 10px;margin-top:4px;border:1px solid ' + (exact && exact.name === x.p.name ? '#9B231A' : '#E7EDF1') + ';border-radius:10px;cursor:pointer;background:#fff">' + esc(x.p.name) +
+      ' <span class="muted">· ' + esc(x.p.group || '') + (x.via ? ' · ↳ ' + esc(x.via) : '') + '</span></div>').join('') : '';
+  [...document.querySelectorAll('#npS .npsim')].forEach(el => el.onclick = () => { NP.pick = sim[Number(el.dataset.i)].p; npDraw(); });
+  go.textContent = 'Створити';
+  $('npP').innerHTML = nn.name && nn.name !== raw.trim() ? '<div>Буде записано: <b>' + esc(nn.name) + '</b></div><div class="muted">' + esc(nn.fixes.join(', ')) + '</div>' : '';
+  if (exact) $('nperr').textContent = 'Така позиція вже є — оберіть її вище';
+}
+function npUnpick() { if (NP) { NP.pick = null; npDraw(); } return false; }
+function npKey(s) { const lat = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', k: 'к', m: 'м', t: 'т', b: 'в', h: 'н', i: 'і', y: 'у' };
+  return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[×*х]/g, 'x').replace(/(\d)[.,](\d)/g, '$1d$2').replace(/[a-z]/g, c => lat[c] || c).replace(/[^0-9a-zа-яіїєґd]/g, ''); }
+function npGo() {
+  if (!NP || NP.busy) return; const err = t => { $('nperr').textContent = t; }, o = NP.o, p = NP.pick;
+  const tech = $('npT').value.trim(), sup = ($('npSup') ? $('npSup').value : o.supplier || '').trim();
+  if (p) {
+    if (!tech) { if (o.sel) { npDone({ pos: p, created: false }, ''); return; } return err('Впишіть технічну назву'); }
+    return npSend({ code: CODE, pos: p.name, tech: tech, supplier: sup, src: o.rv ? 'приймання' : '' }, tech);
+  }
+  const nn = npNorm($('npN').value), g = $('npG').value;
+  if (!nn.name) return err('Впишіть уніфіковану назву');
+  if (!g) return err('Оберіть групу');
+  if ((SKD.positions || []).some(x => npKey(x.name) === npKey(nn.name))) return err('Така позиція вже є — оберіть її вище');
+  if (o.rv && !tech) return err('Впишіть технічну назву — як у накладній');
+  if (!NP.sure) { NP.sure = true; $('npP').innerHTML = '<div style="padding:8px 10px;border-radius:10px;background:#FFF4D6">Перевірте назву: <b>' + esc(nn.name) + '</b> · ' + esc(g) +
+      '<br><span class="muted">Змінити її потім складно — вона потрапить у всі записи.</span></div>'; $('npGo').textContent = 'Так, створити'; return; }
+  npSend({ code: CODE, group: g, name: nn.name, unit: $('npU').value, kind: $('npK') ? $('npK').value : '', typ: $('npTy') ? $('npTy').value : '', kv: $('npKv') ? $('npKv').value : '',
+    color: $('npC') ? $('npC').value : '', prod: $('npPr') ? $('npPr').checked : false, tech: tech, supplier: sup, src: o.rv ? 'приймання' : '' }, tech);
+}
+function npSend(q, tech) {
+  const b = $('npGo'); NP.busy = true; b.disabled = true; b._t = b.textContent; b.textContent = 'Записую…';
+  post('skladPosNew', q).then(r => npDone(r, tech)).catch(e => { if (!NP) return; NP.busy = false; b.disabled = false; b.textContent = b._t; NP.sure = false;
+    $('nperr').textContent = String(e.message || e).replace(/^Error:\s*/, ''); });
+}
+/** готово: позиція — у SKD і в список, з якого відкривали (обрана); технічна назва — в рівень 1 */
+function npDone(r, tech) {
+  const d = SKD, p = r.pos, sel = NP && NP.o.sel; npClose();
+  if (r.tech) d.tech = r.tech; if (r.techAka) d.techAka = r.techAka; if (r.newPos) d.newPos = r.newPos;
+  if (p && !(d.positions || []).some(x => x.name === p.name)) d.positions.push(p);
+  if (r.msg) toast(r.msg);
+  if (sel && p && document.body.contains(sel)) {
+    if (![...sel.options].some(x => x.value === p.name)) {
+      const op = document.createElement('option'); op.textContent = p.name; op.value = p.name; op.dataset.g = p.group || d.other;
+      op.dataset.k = [p.group, p.kind, p.code, p.typ, tech].filter(Boolean).join(' ');
+      const hs = [...sel.options].filter(x => x.dataset.gh === op.dataset.g), last = [...sel.options].filter(x => x.dataset.g === op.dataset.g).pop();
+      if (last) last.after(op); else if (hs.length) hs[0].after(op); else { const h = document.createElement('option'); h.value = ''; h.disabled = true; h.dataset.gh = op.dataset.g; h.textContent = '▸ ' + String(op.dataset.g).toUpperCase(); sel.appendChild(h); sel.appendChild(op); }
+    }
+    if (tech) sel.dataset.pickTech = tech;
+    sel.value = p.name; if (sel.cbx) sel.cbx.sync(); sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  if (SKS && SKS.act === 'nom') skNomDraw();
+}
+/** «Робота зі складом» → «Номенклатура»: + Нова позиція і нові позиції за 30 днів */
+function skNomDraw() {
+  const d = SKD, p = $('skPanel'); if (!p) return; const l = d.newPos || [];
+  p.innerHTML = (d.canNewPos ? '<button type="button" class="btn" style="margin-top:12px" onclick="npOpen({})">+ Нова позиція / технічна назва</button>' : '') +
+    '<div class="mid" style="margin-top:14px">Нові позиції за 30 днів · ' + l.length + '</div>' +
+    (l.length ? '<div class="tw"><table class="t" style="font-size:13px"><tr><th>Позиція</th><th>Група</th><th>Технічні назви</th><th>Хто, коли</th></tr>' +
+      l.map(x => '<tr><td>' + esc(x.name) + (x.off ? ' <span class="muted">(вимкнена)</span>' : '') + '<br><span class="muted">' + esc(x.code) + ' · ' + esc(x.unit) + '</span></td><td>' + esc(x.group) + '</td><td>' + x.tech.map(esc).join('<br>') +
+        '</td><td>' + esc(x.who) + '<br><span class="muted">' + esc(x.at) + '</span></td></tr>').join('') + '</table></div>' : '<p class="muted">Немає.</p>');
 }
 /** v209: KV типорозміру — з довідника «KV» (S.dict.kvBy); немає довідника — загальний список. cur — поточне значення лишається в списку, навіть якщо його немає в довіднику */
 function kvL(typ, cur) { const t = String(typ || '').replace(/\.0+$/, ''), by = S.dict.kvBy || {}, l = (by[t] || (Object.keys(by).length ? [] : S.dict.kv) || []).slice();
@@ -1320,10 +1462,11 @@ function cbxWire(sel) {
     if (sel.querySelector('option[data-gh]')) {
       C.og = C.og || {}; const co = sel.options[cur], cg = co && co.dataset.g; if (cg && C.og[cg] === undefined) C.og[cg] = true;
       const opts = [...sel.options], cnt = {}; opts.forEach(o => { if (o.dataset.g) cnt[o.dataset.g] = (cnt[o.dataset.g] || 0) + 1; });
-      let lastG = null;
+      let lastG = null, npI = -1;
       opts.forEach((o, i) => {
         if (o.dataset.gh !== undefined) { if (!words.length) { const g = o.dataset.gh; h += '<div class="gh" data-gh="' + esc(g) + '">' + (C.og[g] ? '▾ ' : '▸ ') + esc(g) + ' <span>· ' + (cnt[g] || 0) + '</span></div>'; } return; }
         if (cbxPh(o)) return;
+        if (o.value === NP_NEW) { npI = i; return; }   // v224: «+ Нова позиція» — унизу списку, завжди видно (і коли пошук нічого не знайшов)
         const g = o.dataset.g || '', t = cbxN(o.text), tk = o.dataset.k ? t + ' ' + cbxN(o.dataset.k) : t;
         if (words.length ? !words.every(x => tk.indexOf(x) >= 0) : (g && !C.og[g])) return;
         if (words.length && g !== lastG) { h += '<div class="gh dis">' + esc(g) + '</div>'; lastG = g; }
@@ -1338,8 +1481,10 @@ function cbxWire(sel) {
             C.vis.push(i); C.vt.push(nm);
             h += '<div data-i="' + i + '" data-t="' + esc(nm) + '" class="t1">↳ ' + cbxHl(nm, words) + (q ? ' <i class="cbxq">' + esc(q) + '</i>' : '') + (raw ? ' <i>· записано: ' + cbxHl(raw, words) + '</i>' : '') + '</div>'; }); }
       });
-      ls.innerHTML = h || '<div class="none">Нічого не знайдено — спробуйте інакше (назва, код, як написано на етикетці)</div>';
-      C.hi = -1; hiTo(C.vis.findIndex(i => words.length || i === cur));
+      const none = !C.vis.length;
+      if (npI >= 0) { C.vis.push(npI); C.vt.push(''); h += '<div data-i="' + npI + '" style="font-weight:600;color:#1F4E79;border-top:1px solid #E7EDF1">+ Нова позиція' + (words.length ? ' «' + esc(C.q.trim()) + '»' : '') + '…</div>'; }
+      ls.innerHTML = (none ? '<div class="none">Нічого не знайдено — спробуйте інакше (назва, код, як написано на етикетці)</div>' : '') + h;
+      C.hi = -1; hiTo(C.vis.findIndex(i => sel.options[i].value !== NP_NEW && (words.length || i === cur)));
       return;
     }
     [...sel.options].forEach((o, i) => {
@@ -7476,7 +7621,9 @@ function skActsDraw0() {   // v151: «Робота зі складом» — з�
   if (k === 'wh') {
     if (d.canWrite !== false) acts.push(['rcv', 'Прийняти']);
     if ((d.canShip || {})[loc]) acts.push(['ship', 'Зібрати партію покупцю']);   // v160: палети й «Інше» прибрано
+    acts.push(['nom', 'Номенклатура']);   // v224: + нова позиція, нові за 30 днів
   } else if (k === 'virt' && (d.canAcc || {})[loc] && d.canWrite !== false) acts.push(['rcv', 'Прийняти']);   // v159: віртуальна — лише відповідальні
+  if (k === 'virt' && d.canNewPos) acts.push(['nom', 'Номенклатура']);
   if (!loc) { $('skActs').innerHTML = '<p class="muted">Оберіть склад або цех — нижче будуть його залишки.</p>'; $('skPanel').innerHTML = ''; if (wrap) wrap.style.display = 'none'; return; }
   if (wrap) wrap.style.display = acts.length ? '' : 'none';
   if (!acts.length) { $('skActs').innerHTML = ''; $('skPanel').innerHTML = ''; return; }
@@ -7501,6 +7648,7 @@ function skPanelDraw() {
     return skGpWire(wh);
   }
   if (a === 'ship') return skShipDraw();
+  if (a === 'nom') return skNomDraw();   // v224
   if (a === 'pal') return skPalDraw();   // v157
   if (a === 'other') return skOtherDraw();
 }
@@ -7699,7 +7847,7 @@ function skAdjDraw() {
 function skAdjLine() {
   const d = SKD, loc = SKS.loc, R = skAdjR(), n = ++SKAJ.n, div = document.createElement('div');
   const bal = ((d.bal || {})[loc]) || {}, any = !R || R.any;
-  const dd = any ? d : Object.assign({}, d, { positions: d.positions.filter(p => bal[p.name] && bal[p.name][0] > 1e-9) });   // списати — лише те, що є в обліку
+  const dd = any ? d : Object.assign({}, d, { positions: d.positions.filter(p => bal[p.name] && bal[p.name][0] > 1e-9), noNew: true });   // списати — лише те, що є в обліку
   const fact = R && R.m === 'fact';
   div.className = 'ajl'; div.dataset.n = n; div.style.cssText = 'border-top:1px solid #E7EDF1;margin-top:10px;padding-top:4px';
   div.innerHTML = '<label>Позиція ' + n + '</label><select id="ajP' + n + '">' + skPosOpts(dd, '', any ? '— оберіть —' : '— що є на ' + loc + ' —') + '</select>' +
@@ -8472,7 +8620,7 @@ function skRcvKnown(pos) {
   Object.keys(o).forEach(k => o[k].sort((a, b) => a - b)); return o;
 }
 function skRcvLine() {
-  const d = RCV.ret ? Object.assign({}, SKD, { positions: SKD.positions.filter(p => p.ret), groups: ['Двигуни'] }) : SKD, n = ++RCV.n;   // v193: повернення — лише «… · повернення»
+  const d = RCV.ret ? Object.assign({}, SKD, { positions: SKD.positions.filter(p => p.ret), groups: ['Двигуни'], noNew: true }) : Object.assign({}, SKD, { noOther: true }), n = ++RCV.n;   // v193: повернення — лише «… · повернення»; v224: від постачальника — без «Інше», з «+ Нова позиція»
   const div = document.createElement('div'); div.className = 'rvl'; div.dataset.n = n;
   div.style.cssText = 'border-top:1px solid #E7EDF1;margin-top:12px;padding-top:4px';
   div.innerHTML = '<label>Позиція ' + n + '</label><select id="rvP' + n + '">' + skPosOpts(d, '', '— оберіть —') + '</select>' +
