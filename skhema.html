@@ -117,7 +117,7 @@ body.ed .sheet{height:calc(100vh - 250px)}
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v14 · 11.12.2026';   // v14: читання — POST (код телефона не в адресі запиту)   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
+const PAGE_VERSION = 'skhema.html v15 · 15.12.2026';   // v15 (Андрій 15.12): R3.1 «8-ка кільця» — лише 4320, необов'язковий (Schema.gs v9)   // v14: читання — POST (код телефона не в адресі запиту)   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
 //   // v12 (Андрій 08.12): без кнопки «+ Норма лише для одного KV» — блок KV лише на кроках, де норма вже залежить від KV (S1)
 //   // v11:   // v11 (Андрій 08.12): «Скасувати» в панелі кроку й у «KV типорозмірів» — вийти без змін, зроблених у ній (чернетка — як до відкриття)
 //   // v10:   // v10: явні KV (Schema.gs v7): компоненти — об'єкти; KV — з довідника, ★ — за замовчуванням (його норму беруть KV без своєї); KV партій поза довідником; режим редагування норм, цін і KV (право normEdit) — панель кроку, чернетка, «Переглянути й зберегти» з датою «Діє з»
@@ -302,7 +302,7 @@ function graphRT() {
   /* v3: 4320 — свій маршрут (R1.1 «Допресування вала» після R2); обидва типорозміри — маршрут 4320, R1.1 позначено «лише 4320» */
   const own = tl.indexOf('4320') >= 0 && DATA.RT4320 && DATA.RT4320.length, RTs = own ? DATA.RT4320 : DATA.RT, base = {};
   (DATA.RT || []).forEach(s => base[s.code] = 1);
-  g.cl('r', 'Ротор', tl.length > 1 ? (own ? 'маршрут спільний для 3115 і 4320; R1.1 — лише 4320' : 'маршрут спільний для 3115 і 4320') : 'типорозмір ' + tl[0]);
+  g.cl('r', 'Ротор', tl.length > 1 ? (own ? 'маршрут спільний для 3115 і 4320; ' + RTs.filter(s => !base[s.code]).map(s => s.code).join(', ') + ' — лише 4320' : 'маршрут спільний для 3115 і 4320') : 'типорозмір ' + tl[0]);
   /* v5: поділи — крок поділу, перший і останній крок гілки, крок, де гілки сходяться (лінії малює links) */
   const idx = {}; RTs.forEach((s, i) => idx[s.code] = i);
   const SP = RTs.filter(s => s.split && idx[s.split.br] !== undefined && idx[s.split.to] !== undefined).map(s => ({code: s.code, first: s.split.br, last: RTs[idx[s.split.to] - 1].code, to: s.split.to}));
@@ -314,7 +314,8 @@ function graphRT() {
     if (s.code === 'R4') notes.push('перевірка: полярність');
     const lc1 = t => t.charAt(0).toLowerCase() + t.slice(1);
     if (s.split) notes.push((tl.length > 1 && s.code === 'R2' ? 'на 4320 ' : '') + 'партія ділиться: ' + lc1(s.split.b) + ' / ' + lc1(s.split.a));
-    if (only4) notes.push(tl.length > 1 ? 'лише 4320' : 'з R2 — те, що не пройшло «8-ку»');
+    if (only4 && tl.length > 1) notes.push('лише 4320'); else if (narrow[s.code] && s.code === 'R1.1') notes.push('з R2 — те, що не пройшло «8-ку»');
+    if (s.opt) notes.push('необов\'язковий');
     g.N(R(s.code), {key: 'R|' + s.code + (only4 ? '|4320' : ''), edS: s.code, descKey: s.code, code: s.code, name: s.name, type: s.type, semi: s.semi, semiAlt: s.semiAlt, semiBr: s.semiBr, split: s.split, ins: s.ins, comps: s.comps,
       tl: only4 ? ['4320'] : tl, priceKey: s.code, notes, dashed: only4, narrow: !!narrow[s.code], w: narrow[s.code] ? NARROW_W : 0});
   });

@@ -202,7 +202,7 @@ function mergeOrder(a, b) {   // порядок показу: a, кроки b в
 
 /* ---------- налаштування станцій: збережене → спостереження → типове ---------- */
 function stepInfo(D) {
-  const m = {}; const add = s => { if (!m[s.code]) m[s.code] = { code: s.code, name: s.name, type: s.type }; };
+  const m = {}; const add = s => { if (!m[s.code]) m[s.code] = { code: s.code, name: s.name, type: s.type, opt: !!s.opt }; };
   Object.keys(D.routes.ST).forEach(k => D.routes.ST[k].forEach(add)); Object.keys(D.routes.RT).forEach(k => D.routes.RT[k].forEach(add));
   Object.keys(D.routes.MT).forEach(k => D.routes.MT[k].forEach(add));
   m.RBP = { code: 'RBP', name: 'Запресування підшипників у базу', type: 'В' };
@@ -251,7 +251,7 @@ function build(D, S) {
     const nrm = {}, nsrc = {}; TYPS.forEach(t => { const d = defaultNorm(OI, Z.z, step, t, P.lineRate); nrm[t] = d.n; nsrc[t] = d.src; });
     const x = { key: key, zone: Z.z, flow: f, step: step, name: info.name, type: info.type,
       obsMax: ob ? ob.max : 0, obsMed: ob ? ob.med : 0, obsDays: ob ? ob.days : 0,
-      have: ob ? ob.max : 0, plan: ob ? ob.max : 0, n: nrm, nDef: Object.assign({}, nrm), nSrc: nsrc, free: info.type === 'П' || SCAL.indexOf(step) >= 0, scal: SCAL.indexOf(step) >= 0, note: '', saved: !!sv };
+      have: ob ? ob.max : 0, plan: ob ? ob.max : 0, n: nrm, nDef: Object.assign({}, nrm), nSrc: nsrc, free: info.type === 'П' || !!info.opt || SCAL.indexOf(step) >= 0, scal: SCAL.indexOf(step) >= 0, note: '', saved: !!sv };
     if (sv) { if (sv.have !== null) x.have = sv.have; if (sv.plan !== null) x.plan = sv.plan; if (sv.n3115) x.n['3115'] = sv.n3115; if (sv.n4320) x.n['4320'] = sv.n4320; x.free = !!sv.free; x.note = sv.note || ''; }
     TYPS.forEach(t => { const o = OI.nm[Z.z + '|' + step + '|' + t]; x['o' + t] = o || null; });
     // v5: S11.2 у цеху є, а «Встановлення підшипника» (робота без партії) не записано — припускаємо 1 станцію (видно в «Питаннях»)
@@ -579,7 +579,7 @@ return { ZONES: ZONES, FLOW_NAME: FLOW_NAME, TYPS: TYPS, VERS: VERS, DEF: DEF, b
 <script>
 /* plan.html — сторінка планування Вулика. Дані: сервер (Plan.gs, запит plan) або вбудований знімок (window.PLAN_DATA).
    Налаштування моделі: станції, розширення, параметри, закупівлі — зберігаються на сервері (planSave); незбережене — у чернетці браузера. */
-const PAGE_VERSION = 'plan.html v8 · 11.12.2026';   // v8: читання — POST (код телефона не в адресі запиту)   // v7: явні KV у нормах — KV без власних рядків бере норму KV за замовчуванням (D.kvDef, Plan.gs v5); «не KV…» — лише старі рядки   // v6: відповіді Антона — K2 без списання, нові клеї, позиції в дорозі; питання про норми клеїв   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
+const PAGE_VERSION = 'plan.html v9 · 15.12.2026';   // v9: необов'язковий крок (R3.1 ротора 4320, Plan.gs v6) не обмежує потік   // v8: читання — POST (код телефона не в адресі запиту)   // v7: явні KV у нормах — KV без власних рядків бере норму KV за замовчуванням (D.kvDef, Plan.gs v5); «не KV…» — лише старі рядки   // v6: відповіді Антона — K2 без списання, нові клеї, позиції в дорозі; питання про норми клеїв   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const store = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
