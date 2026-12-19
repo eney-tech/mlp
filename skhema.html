@@ -11,30 +11,46 @@
    IDEA: маршрутна карта на кресленні: білий аркуш-схема, над ним пульт перемикачів.
    PICTURE: сама блок-схема кроків, рівні колонки потоків з однієї стартової лінії.
    COLOUR and TYPE: білий аркуш, графіт, фіолетовий акцент МЛП #534AB7, зелений — гроші й готове; IBM Plex Sans / Arial.
-   LAYOUT: липка панель фільтрів і легенда, під ними аркуш на всю ширину (прокрутка, масштаб, перетягування). */
+   LAYOUT: v16 — один рядок перемикачів (~44 px) і аркуш-схема на весь інший екран; легенда, шари, KV — у випадних меню; F — лише схема. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#16161a);--ink:light-dark(#22211f,#e9e7e1);--mute:light-dark(#6b6a64,#a6a49c);--line:light-dark(#d8d6ce,#34333a);--acc:#534AB7;--chip:light-dark(#ffffff,#202027)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",Arial,sans-serif;overflow-x:clip}
-header{padding:18px max(3vw,16px) 4px}
-h1{font-size:26px;line-height:1.1;font-weight:600;margin:0 0 4px}
-.sub{color:var(--mute);font-size:13px;margin:0;max-width:90ch}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar{padding:10px max(3vw,16px) 6px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.grp>span{font-size:12px;color:var(--mute);margin-right:2px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--chip)}
-.seg button,.tg{font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);padding:6px 12px;min-height:36px;cursor:pointer}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",Arial,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.top{flex:none;position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.fl{display:contents}
+.bar .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--chip)}
+.seg button,.tg{font:inherit;font-size:13px;line-height:1.2;border:0;background:transparent;color:var(--ink);padding:4px 10px;min-height:30px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-.tg{border:1px solid var(--line);border-radius:8px;background:var(--chip)}
-.tg.ic{min-width:36px;padding:6px 0}
-button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 18px;padding:2px max(3vw,16px) 9px;font-size:12px;color:var(--mute)}
-.legend span{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.sw{width:14px;height:11px;border:1px solid #888780;border-radius:2px;display:inline-block}
-.ln{width:18px;height:0;border-top:2px solid;display:inline-block}
-.sheet{margin:10px max(3vw,16px) 12px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto;height:calc(100vh - 190px);min-height:420px;cursor:grab}
+.tg{border:1px solid var(--line);border-radius:7px;background:var(--chip)}
+.tg.ic{min-width:30px;padding:4px 0}
+.tg.ic.w{padding:4px 8px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.zoom{display:inline-flex;align-items:center;gap:4px}
+.dd{position:relative;display:inline-flex}
+.dd>.pop{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:12;min-width:200px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 70px);overflow:auto;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:6px}
+.dd.open>.pop{display:block}
+.dd>.pop.r{left:auto;right:0}
+.dd.open>.tg{border-color:var(--acc)}
+.mi{display:flex;width:100%;align-items:center;gap:8px;font:inherit;font-size:13px;text-align:left;border:0;border-radius:6px;background:transparent;color:var(--ink);padding:6px 8px;min-height:32px;cursor:pointer;white-space:nowrap}
+.mi:hover{background:light-dark(#f0eefb,#2a2833)}
+.mi[aria-pressed=true]{background:var(--acc);color:#fff}
+.mi.ck::before{content:"";width:14px;height:14px;border:1.5px solid var(--mute);border-radius:3px;flex:none}
+.mi.ck[aria-pressed=true]{background:transparent;color:var(--ink)}
+.mi.ck[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--chip)}
+.warn{color:#B4690E;font-weight:600}
+.legend{display:flex;flex-direction:column;gap:5px;padding:4px 6px;font-size:12px;width:max-content;max-width:min(440px,calc(100vw - 40px))}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:14px;height:11px;border:1px solid #888780;border-radius:2px;display:inline-block;flex:none}
+.ln{width:18px;height:0;border-top:2px solid;display:inline-block;flex:none}
+.sheet{flex:1;min-height:0;background:#fff;overflow:auto;cursor:grab}
+#flBtn{display:none}
+#fsOut{position:fixed;top:8px;right:12px;z-index:15;box-shadow:0 2px 10px rgba(0,0,0,.2);display:none}
+body.full .top{display:none}
+body.full #fsOut{display:inline-flex}
 .sheet.drag{cursor:grabbing;user-select:none}
 #chart{padding:18px;width:max-content;position:relative}
 .cols{display:flex;gap:56px;align-items:flex-start}
@@ -47,19 +63,20 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #chart g.node.click{cursor:pointer}
 #chart g.node.click:hover polygon:first-of-type{stroke:#534AB7;stroke-width:1.5}
 .zoom output{font-size:13px;min-width:46px;text-align:center;color:var(--mute)}
-.note{color:var(--mute);font-size:12px;padding:0 max(3vw,16px) 24px;max-width:120ch}
+.note{color:var(--mute);font-size:11px;line-height:1.45;margin:8px 6px 4px;padding-top:8px;border-top:1px solid var(--line);max-width:min(440px,calc(100vw - 40px))}
 .msg{padding:40px;color:#6b6a64}
-@media(max-width:600px){h1{font-size:21px}.sheet{height:72vh}.legend{display:none}}
+@media(max-width:480px){.zoom output{display:none}}
+@media(max-width:760px){#flBtn{display:inline-flex}.fl{display:none}.bar.open .fl{display:flex;flex-wrap:wrap;gap:6px 8px;width:100%;order:9}}
 /* v10: KV поза довідником, режим редагування (панель кроку, нижня смуга чернетки, вікна) */
-.kvout{padding:0 max(3vw,16px) 8px;font-size:12px;color:#854F0B}
-.kvout summary{cursor:pointer}
+.kvout{margin:6px 2px 2px;padding:8px 6px 2px;border-top:1px solid var(--line);font-size:12px;max-width:340px;white-space:normal}
+.kvout b{color:#B4690E}
 .tg.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 #edbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#2C2A5E;color:#fff;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(3vw,16px);font-size:14px}
 #edbar b{font-weight:600}#edbar .sp{flex:1}
 #edbar button{font:inherit;font-size:14px;border:1px solid #8A84D6;border-radius:8px;background:transparent;color:#fff;padding:6px 12px;min-height:36px;cursor:pointer}
 #edbar button.pri{background:#fff;color:#2C2A5E;border-color:#fff;font-weight:600}
 #edbar button:disabled{opacity:.45;cursor:default}
-body.ed .sheet{height:calc(100vh - 250px)}
+body.ed .sheet{margin-bottom:58px}
 #edp{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:30;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);overflow:auto;padding:16px 18px 90px}
 #edp h2{font-size:18px;margin:0 0 2px;font-weight:600}#edp h3{font-size:14px;margin:18px 0 6px;font-weight:600}
 #edp .x{position:absolute;top:10px;right:12px;display:flex;gap:6px}
@@ -84,40 +101,37 @@ body.ed .sheet{height:calc(100vh - 250px)}
 </style>
 </head>
 <body>
-<header>
-  <h1>Схема виробничих кроків МЛП</h1>
-  <p class="sub"><a href="./">← МЛП</a> · Як статор, ротор і двигун проходять цех: кроки та їх варіанти, робота без партії, компоненти з нормами, напівфабрикати й ціни. Натисніть на крок, щоб прочитати, що на ньому роблять.</p>
-</header>
-
 <div class="top">
-  <div class="bar" role="toolbar" aria-label="Фільтри схеми">
-    <div class="grp"><span>Типорозмір</span>
-      <div class="seg" id="typ"><button data-v="both">обидва</button><button data-v="3115">3115</button><button data-v="4320">4320</button></div></div>
-    <div class="grp" id="kvGrp" hidden><span>KV</span>
-      <div class="seg" id="kv"></div></div>
-    <div class="grp"><span>Продукція</span>
-      <div class="seg"><button data-prod="ST">Статор</button><button data-prod="RT">Ротор</button><button data-prod="MT">Двигун</button></div></div>
-    <div class="grp"><span>Показати</span>
-      <div class="seg"><button id="tSemi">Напівфабрикати</button><button id="tComps">Компоненти</button><button id="tPrice">Ціни</button><button id="tDesc">Усі описи</button></div></div>
-    <div class="grp"><span>Маршрути статора</span>
-      <div class="seg" id="rts"><button data-rt="А" title="Маршрут А: база → піч 3 → термоусадка → КЗ">А</button><button data-rt="Б" title="Маршрут Б: термоусадка → база → піч 3 → КЗ">Б</button><button data-rt="В" title="Маршрут В: база → КЗ → піч 3 → термоусадка">В</button><button data-rt="Г" title="Маршрут Г: термоусадка → опір → база → КЗ → піч 3">Г</button></div></div>
-    <div class="grp zoom"><span>Масштаб</span>
-      <button class="tg ic" id="zOut" aria-label="Зменшити">−</button><output id="zVal">100%</output><button class="tg ic" id="zIn" aria-label="Збільшити">+</button><button class="tg" id="zFit">По ширині</button></div>
-    <div class="grp" id="edGrp" hidden><button class="tg" id="tEdit">✎ Редагувати норми й ціни</button></div>
+  <div class="bar" id="bar" role="toolbar" aria-label="Фільтри схеми">
+    <a class="tg ic" href="./" title="До МЛП" aria-label="До МЛП">←</a>
+    <button class="tg" id="flBtn" aria-expanded="false">Фільтри ▾</button>
+    <div class="fl">
+      <div class="seg" id="typ" title="Типорозмір"><button data-v="both">обидва</button><button data-v="3115">3115</button><button data-v="4320">4320</button></div>
+      <div class="dd" id="kvGrp" hidden><button class="tg" data-dd id="kvBtn" title="KV — специфікація обмотки">KV: усі <span class="warn" id="kvWarn" hidden>⚠</span> ▾</button>
+        <div class="pop"><div id="kv"></div><div class="kvout" id="kvout" hidden></div></div></div>
+      <div class="seg" title="Продукція"><button data-prod="ST">Статор</button><button data-prod="RT">Ротор</button><button data-prod="MT">Двигун</button></div>
+      <div class="seg" id="rts" title="Маршрути статора"><button data-rt="А" title="Маршрут А: база → піч 3 → термоусадка → КЗ">А</button><button data-rt="Б" title="Маршрут Б: термоусадка → база → піч 3 → КЗ">Б</button><button data-rt="В" title="Маршрут В: база → КЗ → піч 3 → термоусадка">В</button><button data-rt="Г" title="Маршрут Г: термоусадка → опір → база → КЗ → піч 3">Г</button></div>
+      <div class="dd"><button class="tg" data-dd>Шари ▾</button>
+        <div class="pop"><button class="mi ck" id="tSemi">Напівфабрикати</button><button class="mi ck" id="tComps">Компоненти з нормами</button><button class="mi ck" id="tPrice">Ціни</button><button class="mi ck" id="tDesc">Усі описи кроків</button></div></div>
+    </div>
+    <span class="sp"></span>
+    <div class="dd"><button class="tg ic" data-dd title="Легенда" aria-label="Легенда">ⓘ</button>
+      <div class="pop r"><div class="legend" id="legend"></div><p class="note"><span id="upd"></span> Джерело: MLP_Дані («Маршрути», «ЗП_Ціни», «KV»), Склад_Журнал («Норми» — що діють сьогодні). Норма з позначкою KV — лише для цього KV; KV без своєї норми бере норму KV за замовчуванням (★). Ціни — лише для оплачуваних кроків. Описи кроків — чернетка, звірити з Антоном Пустоваловим.</p></div></div>
+    <div class="zoom"><button class="tg ic" id="zOut" aria-label="Зменшити" title="Зменшити (Ctrl + колесо)">−</button><output id="zVal">100%</output><button class="tg ic" id="zIn" aria-label="Збільшити" title="Збільшити (Ctrl + колесо)">+</button><button class="tg ic" id="zFit" title="По ширині" aria-label="По ширині">⤢</button></div>
+    <button class="tg ic" id="fsBtn" title="Лише схема (F)" aria-label="Лише схема">⛶</button>
+    <span id="edGrp" hidden><button class="tg ic w" id="tEdit" title="Редагувати норми й ціни">✎</button></span>
   </div>
-  <div class="legend" id="legend"></div>
-  <div class="kvout" id="kvout" hidden></div>
 </div>
 
 <div class="sheet" id="sheet"><div id="chart"><p class="msg">Завантаження схеми…</p></div></div>
-<p class="note"><span id="upd"></span> Джерело: MLP_Дані («Маршрути», «ЗП_Ціни», «KV»), Склад_Журнал («Норми» — що діють сьогодні). Норма з позначкою KV — лише для цього KV; KV без своєї норми бере норму KV за замовчуванням (★). Ціни показано лише для оплачуваних кроків. Описи кроків — чернетка, звірити з Антоном Пустоваловим.</p>
+<button class="tg" id="fsOut" title="Показати перемикачі (F або Esc)">Перемикачі ✕</button>
 <div id="edp" hidden></div><div id="edbar" hidden></div><div id="md"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@viz-js/viz@3.31.0/dist/viz-global.js"></script>
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v15 · 15.12.2026';   // v15 (Андрій 15.12): R3.1 «8-ка кільця» — лише 4320, необов'язковий (Schema.gs v9)   // v14: читання — POST (код телефона не в адресі запиту)   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
+const PAGE_VERSION = 'skhema.html v16 · 19.12.2026';   // v16 (Андрій 19.12): схема — на весь екран: без заголовка й опису, перемикачі в один рядок, KV / Шари / легенда — випадні меню, ⚠ KV поза довідником — у меню KV, маршрути — лише коли обрано статор, Ctrl+колесо — масштаб, F — лише схема   // v15 (Андрій 15.12): R3.1 «8-ка кільця» — лише 4320, необов'язковий (Schema.gs v9)   // v14: читання — POST (код телефона не в адресі запиту)   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
 //   // v12 (Андрій 08.12): без кнопки «+ Норма лише для одного KV» — блок KV лише на кроках, де норма вже залежить від KV (S1)
 //   // v11:   // v11 (Андрій 08.12): «Скасувати» в панелі кроку й у «KV типорозмірів» — вийти без змін, зроблених у ній (чернетка — як до відкриття)
 //   // v10:   // v10: явні KV (Schema.gs v7): компоненти — об'єкти; KV — з довідника, ★ — за замовчуванням (його норму беруть KV без своєї); KV партій поза довідником; режим редагування норм, цін і KV (право normEdit) — панель кроку, чернетка, «Переглянути й зберегти» з датою «Діє з»
@@ -367,7 +381,6 @@ function legend() {
   if (S.prod.ST) it.push('<i class="ln" style="border-color:#993C1D;border-top-style:dashed"></i>шлях S11.2 — повз S13 (підшипники вже в базі)');
   if (S.price && S.typ === 'both' && (S.prod.RT || S.prod.MT)) it.push('<b style="color:#0F6E56">1 / 2,5 грн</b> — ціна для 3115 / 4320');
   if (S.kv) it.push('<b>' + esc(S.kv.replace('|', ' · KV')) + '</b> — компоненти й норми цієї специфікації');   // v8
-  it.push('<b style="color:#888780">▸</b> натисніть — опис кроку');
   document.getElementById('legend').innerHTML = it.map(x => '<span>' + x + '</span>').join('');
 }
 
@@ -480,8 +493,11 @@ function kvBar() {
   if (S.kv && !tl.includes(S.kv.split('|')[0])) S.kv = '';
   const D0 = (DATA && DATA.kvDef) || {}, bs = [].concat(...tl.map(t => (K[t] || []).map(k => [t + '|' + k, (tl.length > 1 ? t + ' · ' : '') + k + (D0[t] === k ? ' ★' : '')])));
   grp.hidden = !bs.length; if (!bs.length) return;
-  box.innerHTML = [['', 'усі']].concat(bs).map(([v, l]) => '<button data-kv="' + esc(v) + '" aria-pressed="' + (S.kv === v) + '">' + esc(l) + '</button>').join('');
-  box.querySelectorAll('button').forEach(b => b.onclick = () => { S.kv = b.dataset.kv; if (S.kv) S.typ = S.kv.split('|')[0]; render(); });
+  const all = [['', 'усі']].concat(bs), cur = all.find(x => x[0] === S.kv) || all[0], W = (DATA && DATA.kvOut) || [];   // v16: випадне меню; ⚠ — KV партій поза довідником
+  document.getElementById('kvBtn').innerHTML = 'KV: ' + esc(cur[1]) + (W.length ? ' <span class="warn">⚠ ' + W.length + '</span>' : '') + ' ▾';
+  document.getElementById('kvBtn').title = 'KV — специфікація обмотки' + (W.length ? '. ⚠ є партії з KV поза довідником — деталі в меню' : '');
+  box.innerHTML = all.map(([v, l]) => '<button class="mi" data-kv="' + esc(v) + '" aria-pressed="' + (S.kv === v) + '">' + esc(l) + '</button>').join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { S.kv = b.dataset.kv; if (S.kv) S.typ = S.kv.split('|')[0]; ddClose(); render(); });
 }
 function syncUI() {
   kvBar();
@@ -489,6 +505,7 @@ function syncUI() {
   document.querySelectorAll('[data-prod]').forEach(b => b.setAttribute('aria-pressed', !!S.prod[b.dataset.prod]));
   [['tSemi', 'semi'], ['tComps', 'comps'], ['tPrice', 'price'], ['tDesc', 'all']].forEach(([i, k]) => document.getElementById(i).setAttribute('aria-pressed', !!S[k]));
   document.querySelectorAll('[data-rt]').forEach(b => b.setAttribute('aria-pressed', !!S.rt[b.dataset.rt]));   // v7
+  document.getElementById('rts').hidden = !S.prod.ST;   // v16: маршрути — лише для статора
 }
 document.querySelectorAll('#typ button').forEach(b => b.onclick = () => { S.typ = b.dataset.v; if (S.kv && S.kv.split('|')[0] !== S.typ) S.kv = ''; render(); });   // v9: інший типорозмір (і «обидва») — KV «усі»
 document.querySelectorAll('[data-prod]').forEach(b => b.onclick = () => {
@@ -503,6 +520,28 @@ const setZoom = z => { S.zoom = Math.min(2, Math.max(0.25, Math.round(z * 100) /
 document.getElementById('zIn').onclick = () => setZoom(S.zoom + 0.1);
 document.getElementById('zOut').onclick = () => setZoom(S.zoom - 0.1);
 document.getElementById('zFit').onclick = () => setZoom(fitZoom());
+
+/* v16: випадні меню, «Фільтри» на вузькому екрані, лише схема (F), Ctrl+колесо — масштаб від курсора */
+function ddClose(except) { document.querySelectorAll('.dd.open').forEach(d => { if (d !== except) d.classList.remove('open'); }); }
+document.querySelectorAll('[data-dd]').forEach(b => b.onclick = e => { e.stopPropagation(); const d = b.closest('.dd'); ddClose(d); d.classList.toggle('open'); });
+document.querySelectorAll('.dd>.pop').forEach(p => p.addEventListener('click', e => e.stopPropagation()));
+document.addEventListener('click', () => ddClose());
+document.getElementById('flBtn').onclick = () => { const b = document.getElementById('bar'), o = b.classList.toggle('open'); document.getElementById('flBtn').setAttribute('aria-expanded', o); };
+const setFull = on => { ddClose(); document.body.classList.toggle('full', on); };
+document.getElementById('fsBtn').onclick = () => setFull(true);
+document.getElementById('fsOut').onclick = () => setFull(false);
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (document.querySelector('#md .md') || !document.getElementById('edp').hidden) return;
+  if (e.key === 'Escape') { if (document.querySelector('.dd.open')) ddClose(); else setFull(false); }
+  else if ((e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') && !e.ctrlKey && !e.metaKey && !e.altKey) setFull(!document.body.classList.contains('full'));
+});
+sheet.addEventListener('wheel', e => {
+  if (!e.ctrlKey && !e.metaKey) return; e.preventDefault();
+  const r = sheet.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, z1 = S.zoom;
+  setZoom(z1 * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.004));
+  const k = S.zoom / z1; sheet.scrollLeft = (sheet.scrollLeft + mx) * k - mx; sheet.scrollTop = (sheet.scrollTop + my) * k - my;
+}, { passive: false });
 
 let drag = null;
 sheet.addEventListener('pointerdown', e => { if (e.button !== 0) return; drag = {x: e.clientX, y: e.clientY, l: sheet.scrollLeft, t: sheet.scrollTop, moved: false}; });
@@ -531,9 +570,10 @@ function kvOutBar() {
   const el = document.getElementById('kvout'), L = (DATA && DATA.kvOut) || [];
   el.hidden = !L.length; if (!L.length) return;
   const pl = n => n + (n % 10 === 1 && n % 100 !== 11 ? ' партія' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? ' партії' : ' партій');
-  el.innerHTML = '<details><summary>⚠ KV поза довідником: ' + L.map(x => esc(x.t + ' · KV' + x.kv) + ' — ' + pl(x.n)).join('; ') + '</summary>' +
-    '<p style="margin:4px 0">' + L.map(x => '<b>' + esc(x.t + ' · KV' + x.kv) + '</b>: ' + esc(x.nos.join(', ')) + (x.n > x.nos.length ? ' …' : '')).join('<br>') + '</p>' +
-    '<p style="margin:4px 0">Якщо це помилка — тімлід виправляє KV у картці партії («✎ Характеристики»). Поки не виправлено, ці партії списують норму KV за замовчуванням (★).</p></details>';
+  el.innerHTML = '<div class="warn">⚠ KV поза довідником</div>' +   // v16: у меню KV
+    '<p style="margin:4px 0">' + L.map(x => '<b>' + esc(x.t + ' · KV' + x.kv) + '</b> — ' + pl(x.n) + ': ' + esc(x.nos.join(', ')) + (x.n > x.nos.length ? ' …' : '')).join('<br>') + '</p>' +
+    '<p style="margin:4px 0" class="mu">Якщо це помилка — тімлід виправляє KV у картці партії («✎ Характеристики»). Поки не виправлено, ці партії списують норму KV за замовчуванням (★).</p>';
+  syncUI();
 }
 const DRK = 'mlp-schema-draft';
 let DR = { n: {}, p: {}, k: [] };
@@ -665,7 +705,7 @@ function edDraw() {
 }
 function edBar() {
   const b = document.getElementById('edbar'), te = document.getElementById('tEdit'), n = drN();
-  if (te) { te.textContent = S.ed ? '✎ Редагування увімкнено' : '✎ Редагувати норми й ціни' + (n ? ' (чернетка: ' + n + ')' : ''); te.classList.toggle('on', !!S.ed); }
+  if (te) { te.textContent = '✎' + (n ? ' ' + n : ''); te.title = S.ed ? 'Редагування увімкнено — натисніть, щоб вийти' : 'Редагувати норми й ціни' + (n ? ' (чернетка: ' + n + ')' : ''); te.classList.toggle('on', !!S.ed); }   // v16: іконка
   b.hidden = !S.ed; document.body.classList.toggle('ed', !!S.ed); if (!S.ed) return;
   b.innerHTML = '<span><b>Режим редагування.</b> Натисніть на крок.</span><span>Змін у чернетці: <b>' + n + '</b></span><span class="sp"></span>' +
     '<button id="ebKv">KV типорозмірів</button><button id="ebClr"' + (n ? '' : ' disabled') + '>Очистити чернетку</button>' +
