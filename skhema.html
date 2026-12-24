@@ -98,6 +98,49 @@ body.ed .sheet{margin-bottom:58px}
 .md .err{color:#B42318;font-size:14px;margin-top:8px}
 .btnp{font:inherit;font-weight:600;border:0;border-radius:8px;background:var(--acc);color:#fff;padding:8px 16px;min-height:38px;cursor:pointer}
 .btns{font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);padding:8px 14px;min-height:38px;cursor:pointer}
+/* v17: друк на A4 — окрема розкладка (картки в 1–2 колонки, шрифт добирається під аркуш), дата «Станом на» — дата даних */
+#pv{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.pvb{flex:none;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}
+.pvb .sp{flex:1}.pvb .btnp{padding:4px 16px;min-height:32px;font-size:14px}.pvb .btnp:disabled{opacity:.45;cursor:default}
+#pvs{flex:1;min-height:0;overflow:auto;padding:16px 0}
+#pvz{display:flex;flex-direction:column;align-items:center;gap:16px;width:210mm;margin:0 auto}
+.pg{color-scheme:light;width:210mm;height:296.5mm;padding:9mm 10mm 7mm;background:#fff;color:#1d1c1a;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.25);line-height:1.28;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg .hd{flex:none;display:flex;gap:6mm;align-items:flex-start;padding-bottom:2.5mm;margin-bottom:3mm;border-bottom:.5mm solid #1d1c1a}
+.pg .hd>div:first-child{flex:1}
+.pg h1{font-size:21pt;line-height:1.1;margin:0;font-weight:600}
+.pg .hd p{margin:1mm 0 0;font-size:10.5pt}
+.pg .dt{flex:none;border:.5mm solid #1d1c1a;border-radius:1.5mm;padding:1mm 3mm 1.2mm;text-align:center;font-size:9pt;line-height:1.2}
+.pg .dt b{display:block;font-size:17pt;line-height:1.1;font-weight:600}
+.pg .ar{flex:1;min-height:0;position:relative;display:flex;gap:10mm}
+.pg .cl{flex:1;display:flex;flex-direction:column}
+.pg .ft{flex:none;display:flex;justify-content:space-between;gap:5mm;margin-top:3mm;font-size:8.5pt}
+.pg .ar svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pc{flex:1;border:.3mm solid #5F5E5A;border-radius:.8mm;background:#fff}
+.pc.da{border-style:dashed}
+.pc .h{display:flex;gap:.5em;align-items:baseline;padding:.28em .55em;font-size:1.12em;font-weight:600}
+.pc .h span{flex:1;font-weight:500}.pc .h i{font-style:normal;font-weight:400;font-size:.78em;color:#55534c;white-space:nowrap}.pc .h em{font-style:normal;color:#0F6E56;white-space:nowrap}
+.pc .b{padding:.2em .6em .35em}.pc .b div+div{margin-top:.18em}
+.pc .b .nt{color:#7a4709;font-weight:500}.pc .b .sm{color:#3C3489}
+.pb{flex:none;display:flex;align-items:stretch;position:relative}
+.pb.al{gap:1.9em}.pb.al>u{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-decoration:none;font-size:.88em;font-weight:600}
+.pb.br>.pc{flex:none;width:76%}.pb.br::after{content:"";position:absolute;left:88%;top:0;bottom:0;border-left:.35mm solid #55534c;margin-left:-.17mm}
+.pf{flex:none;border:.5mm solid #0F6E56;border-radius:2mm;background:#E1F5EE;color:#085041;text-align:center;font-weight:600;font-size:1.12em;padding:.35em}
+.cn{flex:1 0 auto;min-height:1.25em;max-height:9mm;position:relative}
+.cn.lb{min-height:2.1em}
+.cn s{position:absolute;top:0;bottom:.3mm;border-left:.35mm solid #55534c;margin-left:-.17mm}
+.cn s.t{bottom:0}
+.cn s.a::after{content:"";position:absolute;left:-.17mm;bottom:0;transform:translateX(-50%);border:1mm solid transparent;border-top:1.6mm solid #55534c;border-bottom:0}
+.cn hr{position:absolute;left:25%;right:25%;top:45%;margin:0;border:0;border-top:.35mm solid #55534c}
+.cn small{position:absolute;top:50%;transform:translateY(-62%);font-size:.88em;font-weight:500}
+.pin{flex:none;display:flex;gap:5mm}.pin>div{flex:1;display:flex;flex-direction:column}.pin .cn{max-height:none}.pin .pb .pc{flex:1}
+.prb{flex:none;margin-top:2.5mm;font-size:8.5pt}.prb .pc .b{display:flex;gap:1.5em}.prb .pc .b div{flex:1;margin:0}
+@media print{@page{size:A4 portrait;margin:0}
+html,body.prn{height:auto;display:block;overflow:visible;background:#fff}
+body.prn>*:not(#pv){display:none!important}
+body.prn #pv{position:static;display:block;background:#fff}
+body.prn .pvb{display:none}body.prn #pvs{overflow:visible;padding:0}
+body.prn #pvz{display:block;zoom:1!important;margin:0}
+body.prn .pg{box-shadow:none;break-after:page;break-inside:avoid}body.prn .pg:last-child{break-after:auto}}
 </style>
 </head>
 <body>
@@ -118,6 +161,7 @@ body.ed .sheet{margin-bottom:58px}
     <div class="dd"><button class="tg ic" data-dd title="Легенда" aria-label="Легенда">ⓘ</button>
       <div class="pop r"><div class="legend" id="legend"></div><p class="note"><span id="upd"></span> Джерело: MLP_Дані («Маршрути», «ЗП_Ціни», «KV»), Склад_Журнал («Норми» — що діють сьогодні). Норма з позначкою KV — лише для цього KV; KV без своєї норми бере норму KV за замовчуванням (★). Ціни — лише для оплачуваних кроків. Описи кроків — чернетка, звірити з Антоном Пустоваловим.</p></div></div>
     <div class="zoom"><button class="tg ic" id="zOut" aria-label="Зменшити" title="Зменшити (Ctrl + колесо)">−</button><output id="zVal">100%</output><button class="tg ic" id="zIn" aria-label="Збільшити" title="Збільшити (Ctrl + колесо)">+</button><button class="tg ic" id="zFit" title="По ширині" aria-label="По ширині">⤢</button></div>
+    <button class="tg" id="prBtn" title="Друк на A4 (Ctrl+P)">Друк</button>
     <button class="tg ic" id="fsBtn" title="Лише схема (F)" aria-label="Лише схема">⛶</button>
     <span id="edGrp" hidden><button class="tg ic w" id="tEdit" title="Редагувати норми й ціни">✎</button></span>
   </div>
@@ -125,13 +169,14 @@ body.ed .sheet{margin-bottom:58px}
 
 <div class="sheet" id="sheet"><div id="chart"><p class="msg">Завантаження схеми…</p></div></div>
 <button class="tg" id="fsOut" title="Показати перемикачі (F або Esc)">Перемикачі ✕</button>
-<div id="edp" hidden></div><div id="edbar" hidden></div><div id="md"></div>
+<div id="edp" hidden></div><div id="edbar" hidden></div><div id="md"></div><div id="pv" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@viz-js/viz@3.31.0/dist/viz-global.js"></script>
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v16 · 19.12.2026';   // v16 (Андрій 19.12): схема — на весь екран: без заголовка й опису, перемикачі в один рядок, KV / Шари / легенда — випадні меню, ⚠ KV поза довідником — у меню KV, маршрути — лише коли обрано статор, Ctrl+колесо — масштаб, F — лише схема   // v15 (Андрій 15.12): R3.1 «8-ка кільця» — лише 4320, необов'язковий (Schema.gs v9)   // v14: читання — POST (код телефона не в адресі запиту)   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
+const PAGE_VERSION = 'skhema.html v17 · 24.12.2026';   // v17 (Андрій 24.12): друк на A4 — кнопка «Друк» / Ctrl+P: окремі аркуші (маршрути статора, ротор, двигун), дата «Станом на» на кожному
+//   // v16 (Андрій 19.12): схема — на весь екран: без заголовка й опису, перемикачі в один рядок, KV / Шари / легенда — випадні меню, ⚠ KV поза довідником — у меню KV, маршрути — лише коли обрано статор, Ctrl+колесо — масштаб, F — лише схема   // v15 (Андрій 15.12): R3.1 «8-ка кільця» — лише 4320, необов'язковий (Schema.gs v9)   // v14: читання — POST (код телефона не в адресі запиту)   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
 //   // v12 (Андрій 08.12): без кнопки «+ Норма лише для одного KV» — блок KV лише на кроках, де норма вже залежить від KV (S1)
 //   // v11:   // v11 (Андрій 08.12): «Скасувати» в панелі кроку й у «KV типорозмірів» — вийти без змін, зроблених у ній (чернетка — як до відкриття)
 //   // v10:   // v10: явні KV (Schema.gs v7): компоненти — об'єкти; KV — з довідника, ★ — за замовчуванням (його норму беруть KV без своєї); KV партій поза довідником; режим редагування норм, цін і KV (право normEdit) — панель кроку, чернетка, «Переглянути й зберегти» з датою «Діє з»
@@ -794,6 +839,167 @@ function edInit() {
   edBar();
   window.addEventListener('beforeunload', e => { if (drN()) { e.preventDefault(); e.returnValue = ''; } });
 }
+
+/* ===== v17: ДРУК НА A4. Аркуш = маршрут статора / ротор / двигун. Дані перечитуються під час відкриття; «Станом на» — час даних (DATA.at), а не час друку. */
+const PR = {typ: '', pages: null, desc: 1, comps: 1, semi: 0, price: 0};
+try { const x = JSON.parse(localStorage.getItem('mlp-print') || '{}'); ['desc', 'comps', 'semi', 'price'].forEach(k => { if (k in x) PR[k] = x[k]; }); } catch (e) {}
+const pvEl = document.getElementById('pv');
+const pTl = () => PR.typ === 'both' ? ['3115', '4320'] : [PR.typ];
+const TYPE_W = {'К': 'контроль', 'П': 'піч', 'КМ': 'пакування'};
+const pLc = t => t.charAt(0).toLowerCase() + t.slice(1);
+/* Компоненти: рядок на типорозмір; однакові для обох — одним рядком без типорозміру. База з підшипниками (вихід РБП) — теж компонент */
+const pTxt = x => x.replace(/ — (\S+) (\S+)/, '\u00a0— $1\u00a0$2');   // кількість з одиницею не розривається
+function pComps(o, tl) {
+  const L = tl.map(t => {
+    const rb = (DATA.RBP || []).filter(r => r.typ === t && r.semi && (o.ins || []).some(x => x.indexOf(r.semi + ' — ') === 0)).map(r => o.ins.find(x => x.indexOf(r.semi + ' — ') === 0));
+    return [t, rb.concat(kvComps(o, t)).map(x => pTxt(x.replace(/ ★/g, '').replace(/ · (.+)$/, (m, c) => x.includes('(' + c + ')') ? '' : ' (' + c + ')')))];
+  }).filter(x => x[1].length);
+  if (!L.length) return '';
+  const row = a => a.map(esc).join('; ');
+  if (L.length === tl.length && L.every(x => row(x[1]) === row(L[0][1]))) return '<div>' + row(L[0][1]) + '</div>';
+  return L.map(([t, a]) => '<div>' + (tl.length > 1 ? '<b>' + t + ':</b> ' : '') + row(a) + '</div>').join('');
+}
+function pCard(o, tl) {
+  const p = PR.price && o.priceKey ? price(o.priceKey, tl) : '', d = PR.desc ? descOf(o.descKey || o.code, tl) : '';
+  let b = d ? '<div>' + esc(d) + '</div>' : '';
+  if (PR.comps) b += pComps(o, tl);
+  (o.notes || []).concat(p ? locNote(o.priceKey, tl) : []).forEach(n => b += '<div class="nt">' + esc(n) + '</div>');
+  if (PR.semi && o.semi) {
+    const alt = Object.keys(o.semiAlt || {}), sm = o.split && o.semiBr ? [[pLc(o.split.a), o.semiBr.name], [pLc(o.split.b), o.semi]] : alt.length ? [['шлях S11.1', o.semi]].concat(alt.map(k => ['шлях ' + k, o.semiAlt[k]])) : [['', o.semi]];
+    sm.forEach(x => b += '<div class="sm">⇢ ' + (x[0] ? esc(x[0]) + ': ' : '') + esc(x[1]) + '</div>');
+  }
+  return '<div class="pc' + (o.dashed ? ' da' : '') + '"><div class="h" style="background:' + (o.fill || FILL[o.type] || '#fff') + '">' + (o.code ? esc(o.code) : '') + '<span>' + esc(o.name) + '</span>' +
+    (TYPE_W[o.type] ? '<i>' + TYPE_W[o.type] + '</i>' : '') + (p ? '<em>' + esc(p) + '</em>' : '') + '</div>' + (b ? '<div class="b">' + b + '</div>' : '') + '</div>';
+}
+/* Блок: { h — html, n — скільки карток поруч, br — гілка поділу, keep — не розривати колонку після нього } */
+const pBlk = (cards, br) => ({h: '<div class="pb' + (cards.length > 1 ? ' al' : '') + (br ? ' br' : '') + '">' + cards.join('') + (cards.length > 1 ? '<u>або</u>' : '') + '</div>', n: cards.length, br: !!br});
+function pStator(X, tl) {
+  const rows = DATA.STR[X], B = [];
+  const card = s => {
+    const notes = [];
+    if (s.code === 'OV3' && tl.includes('3115')) notes.push(tl.length > 1 ? '3115: можна пропустити' : 'можна пропустити');
+    if (s.code === 'S13') notes.push('лише після S11.1');
+    return pCard(Object.assign({}, s, {priceKey: s.code, notes, dashed: s.code === 'S13'}), tl);
+  };
+  for (let i = 0; i < rows.length; i++) {
+    const pr = ALTP.find(x => x.includes(rows[i].code)), nx = rows[i + 1];
+    if (pr && nx && pr.includes(nx.code)) { B.push(pBlk([card(rows[i]), card(nx)])); i++; } else B.push(pBlk([card(rows[i])]));
+  }
+  B.push({h: '<div class="pf">Готовий статор</div>', n: 1});
+  const rb = (DATA.RBP || []).filter(r => tl.includes(r.typ));
+  const rbp = rb.length ? '<div class="prb"><div class="pc da"><div class="h" style="background:' + FILL['Р'] + '"><span>Робота без партії — підшипник у базу статора, для S11.2</span></div>' +
+    '<div class="b">' + rb.map(r => '<div><b>' + r.typ + ':</b> ' + (r.comps[r.typ] || []).map(c => esc(pTxt(cTxt(c)))).join('; ') + (PR.price ? ' <b style="color:' + GR + '">' + esc(price(r.price, [r.typ])) + '</b>' : '') + '</div>').join('') + '</div></div></div>' : '';
+  const def = tl.filter(t => (DATA.STV || {})[t] === X);
+  return {title: 'Статор — маршрут ' + X, sub: RDESC[X] + (def.length ? ' · типовий для ' + def.join(', ') : ''), B, foot: rbp};
+}
+function pRotor(tl) {
+  const own = tl.includes('4320') && DATA.RT4320 && DATA.RT4320.length, base = {}, idx = {};
+  (DATA.RT || []).forEach(s => base[s.code] = s);
+  /* маршрут 4320 має компоненти лише 4320 — для «обидва» компоненти 3115 беремо із загального маршруту */
+  const rows = (own ? DATA.RT4320 : DATA.RT).map(s => own && base[s.code] ? Object.assign({}, s, {comps: Object.assign({}, base[s.code].comps, s.comps)}) : s);
+  rows.forEach((s, i) => idx[s.code] = i);
+  const inBr = {}, B = [];
+  rows.forEach(s => { if (s.split && idx[s.split.br] !== undefined && idx[s.split.to] !== undefined) for (let k = idx[s.split.br]; k < idx[s.split.to]; k++) inBr[rows[k].code] = s.split; });
+  rows.forEach(s => {
+    const only4 = own && !base[s.code], notes = [];
+    if (s.code === 'R1') notes.push('перевірка: висота штифта');
+    if (s.code === 'R4') notes.push('перевірка: полярність');
+    if (s.split && tl.length > 1 && !(base[s.code] || {}).split) notes.push('партія ділиться лише на 4320');
+    const w = [only4 && tl.length > 1 ? 'лише 4320' : '', s.opt ? 'необов\'язковий' : ''].filter(Boolean); if (w.length) notes.push(w.join(', '));
+    const b = pBlk([pCard(Object.assign({}, s, {priceKey: s.code, notes, dashed: only4 || s.opt}), only4 ? ['4320'] : tl)], inBr[s.code]);
+    b.split = s.split && inBr[s.split.br] ? s.split : null; b.keep = !!(b.split || inBr[s.code]); B.push(b);
+  });
+  B.push({h: '<div class="pf">Готовий ротор із гравіюванням</div>', n: 1});
+  return {title: 'Ротор', sub: '', B, foot: ''};
+}
+function pMotor(tl) {
+  const C = s => pCard(Object.assign({}, s, {priceKey: s.code, notes: []}), tl), f4 = DATA.MT.find(s => s.code === 'F4п');
+  const add = (k, name, x) => pBlk([pCard(Object.assign({key: k, code: '', descKey: k, name, fill: '#E1F5EE'}, x), tl)]).h, dn = pCn([50], '');
+  const inp = '<div class="pin"><div>' + add('addS', '+ Статори') + dn + '</div><div>' + add('addR', '+ Ротори (наші)') + dn + '</div><div>' + add('addRp', '+ Ротори покупні (в1)', {fill: '#F1EFE8', dashed: true}) +
+    (f4 ? dn + pBlk([C(f4)]).h : '') + dn + '</div></div>';
+  const B = DATA.MT.filter(s => s.code !== 'F4п').map(s => pBlk([C(s)]));
+  return {title: 'Двигун', sub: '', head: inp, B, foot: ''};
+}
+const pZone = t => esc(pLc(t).replace(/\s*(\(.*\)|→.*)$/, ''));   // підпис лінії поділу — без коду кроку, його видно за стрілкою
+const pCn = (xs, extra, cls) => '<div class="cn' + (cls || '') + '">' + xs.map(x => '<s class="a" style="left:' + x + '%"></s>').join('') + (extra || '') + '</div>';
+/* Стрілки між двома блоками: 1→1, 1→2, 2→1, 2→2 (будь-яка з двох → будь-яка), поділ партії, злиття гілки */
+function pLink(a, b) {
+  if (a.split && b.br) return pCn([12], '<s class="t" style="left:88%"></s><small style="left:15%">' + pZone(a.split.a) + '</small><small style="right:15%">' + pZone(a.split.b) + '</small>', ' lb');
+  if (a.br && b.br) return pCn([12], '<s class="t" style="left:88%"></s>');
+  if (a.br) return pCn([12, 88]);
+  if (a.n > 1 && b.n > 1) return '<div class="cn"><s style="left:25%;bottom:55%"></s><s style="left:75%;bottom:55%"></s><hr><s class="a" style="left:25%;top:45%"></s><s class="a" style="left:75%;top:45%"></s></div>';
+  return pCn(a.n > 1 || b.n > 1 ? [25, 75] : [50]);
+}
+const pCol = B => B.map((b, i) => (i ? pLink(B[i - 1], b) : '') + b.h).join('');
+/* Добір розкладки: одна колонка, якщо шрифт виходить не менший за 10 pt; інакше дві — і найбільший шрифт, з яким усе влазить */
+function pFit(pg, sh) {
+  const ar = pg.querySelector('.ar'), over = () => [...ar.children].some(c => c.scrollHeight > ar.clientHeight + 1);
+  const max = () => { for (let f = 12; f >= 5; f -= 0.25) { ar.style.fontSize = f + 'pt'; if (!over()) return f; } return 0; };
+  ar.innerHTML = '<div class="cl">' + (sh.head || '') + pCol(sh.B) + '</div>';
+  let f = max(), h1 = ar.innerHTML; if (f >= 10 || sh.head) return f;
+  let best = {f: f, h: h1};
+  for (let k = 3; k < sh.B.length - 2; k++) {
+    const a = sh.B[k - 1], b = sh.B[k]; if (a.keep || a.n > 1 || b.n > 1) continue;
+    ar.innerHTML = '<div class="cl">' + pCol(sh.B.slice(0, k)) + '</div><div class="cl">' + pCol(sh.B.slice(k)) + '</div>';
+    ar.style.fontSize = (best.f + 0.25) + 'pt'; if (over()) continue;
+    const g = max(); if (g > best.f) best = {f: g, h: ar.innerHTML, two: 1};
+  }
+  ar.innerHTML = best.h; ar.style.fontSize = Math.max(best.f, 5) + 'pt';
+  if (best.two) {   // перехід у другу колонку: від останньої картки першої до першої картки другої
+    const R = ar.getBoundingClientRect(), a = ar.children[0].lastElementChild.getBoundingClientRect(), b = ar.children[1].firstElementChild.getBoundingClientRect();
+    const mx = (a.right + b.left) / 2 - R.left, y1 = a.top + a.height / 2 - R.top, y2 = b.top + b.height / 2 - R.top, x2 = b.left - R.left;
+    ar.insertAdjacentHTML('beforeend', '<svg><path d="M' + (a.right - R.left) + ' ' + y1 + ' H' + mx + ' V' + y2 + ' H' + (x2 - 5) + '" fill="none" stroke="#55534c" stroke-width="1.4"/><path d="M' + (x2 - 6) + ' ' + (y2 - 4) + ' l6 4 l-6 4 z" fill="#55534c"/></svg>');
+  }
+  return best.f;
+}
+function pDraw() {
+  const tl = pTl(), sh = [], box = pvEl.querySelector('#pvz');
+  RORDER.forEach(x => { if (PR.pages['ST' + x] && DATA.STR && DATA.STR[x]) sh.push(pStator(x, tl)); });
+  if (PR.pages.RT) sh.push(pRotor(tl));
+  if (PR.pages.MT) sh.push(pMotor(tl));
+  const [day, tm] = String(DATA.at || '').split(' '), url = location.host + location.pathname;
+  const tt = tl.map(t => t + (kvSel(t) ? ' (KV' + kvSel(t) + ')' : '')).join(' і ');
+  box.style.zoom = 1;
+  box.innerHTML = sh.map((x, i) => '<section class="pg"><div class="hd"><div><h1>' + esc(x.title) + '</h1><p><b>' + esc(tt) + '</b>' + (x.sub ? ' · ' + esc(x.sub) : '') + '</p></div><div class="dt">Станом на<b>' + esc(day) + '</b></div></div>' +
+    '<div class="ar"></div>' + x.foot + '<div class="ft"><span>Схема могла змінитися після ' + esc(day) + (tm ? ', ' + esc(tm) : '') + '. Чинна — ' + esc(url) + '</span><span>аркуш ' + (i + 1) + ' з ' + sh.length + '</span></div></section>').join('');
+  [...box.children].forEach((pg, i) => { pg.dataset.f = pFit(pg, sh[i]); });
+  const w = pvEl.querySelector('#pvs').clientWidth - 16; box.style.zoom = Math.min(1, w / box.offsetWidth);
+  pvEl.querySelectorAll('[data-pt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pt === PR.typ));
+  pvEl.querySelectorAll('[data-pp]').forEach(b => b.setAttribute('aria-pressed', !!PR.pages[b.dataset.pp]));
+  pvEl.querySelectorAll('[data-pl]').forEach(b => b.setAttribute('aria-pressed', !!PR[b.dataset.pl]));
+  pvEl.querySelector('#pvGo').disabled = !sh.length;
+  try { localStorage.setItem('mlp-print', JSON.stringify({desc: PR.desc, comps: PR.comps, semi: PR.semi, price: PR.price})); } catch (e) {}
+}
+/* Типові аркуші: маршрут, типовий для обраного типорозміру, ротор, двигун */
+const pDef = () => { const o = {RT: 1, MT: 1}; pTl().forEach(t => { const x = (DATA.STV || {})[t]; if (x) o['ST' + x] = 1; }); return o; };
+function pClose() { pvEl.hidden = true; pvEl.innerHTML = ''; document.body.classList.remove('prn'); render(); }
+function pOpen() {
+  if (!DATA || !pvEl.hidden) return;
+  ddClose(); PR.typ = S.typ; PR.pages = pDef();
+  const seg = (a, k) => '<div class="seg">' + a.map(([v, l, t]) => '<button data-' + k + '="' + v + '"' + (t ? ' title="' + esc(t) + '"' : '') + '>' + l + '</button>').join('') + '</div>';
+  pvEl.innerHTML = '<div class="pvb"><button class="tg ic" id="pvX" title="Закрити (Esc)" aria-label="Закрити">✕</button>' + seg([['both', 'обидва'], ['3115', '3115'], ['4320', '4320']], 'pt') +
+    seg(RORDER.filter(x => DATA.STR && DATA.STR[x]).map(x => ['ST' + x, 'Статор ' + x, RDESC[x]]).concat([['RT', 'Ротор'], ['MT', 'Двигун']]), 'pp') +
+    seg([['desc', 'Описи'], ['comps', 'Компоненти'], ['semi', 'Напівфабрикати'], ['price', 'Ціни']], 'pl') +
+    '<span class="sp"></span><button class="btnp" id="pvGo" disabled>Друкувати</button></div><div id="pvs"><div id="pvz"><p class="msg">Оновлення даних…</p></div></div>';
+  pvEl.hidden = false; document.body.classList.add('prn');
+  pvEl.querySelector('#pvX').onclick = pClose;
+  pvEl.querySelector('#pvGo').onclick = () => window.print();
+  const fonts = Promise.all(['400', '500', '600'].map(w => document.fonts.load(w + ' 12px "IBM Plex Sans"', 'Схема S1'))).catch(() => {});
+  /* сервер не відповів — друкуємо вже завантажене: дата на аркуші лишається датою цих даних */
+  Promise.all([apiGet('schema', {}).then(d => { DATA = d; }, () => {}), fonts]).then(() => {
+    if (pvEl.hidden) return;
+    pvEl.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { PR.typ = b.dataset.pt; PR.pages = pDef(); pDraw(); });
+    pvEl.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { PR.pages[b.dataset.pp] = PR.pages[b.dataset.pp] ? 0 : 1; pDraw(); });
+    pvEl.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { PR[b.dataset.pl] = PR[b.dataset.pl] ? 0 : 1; pDraw(); });
+    pDraw();
+  });
+}
+document.getElementById('prBtn').onclick = pOpen;
+/* раніше за клавіші схеми (F, Esc): Ctrl+P — перегляд друку, у перегляді — сам друк */
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyP') { if (!DATA) return; e.preventDefault(); if (pvEl.hidden) pOpen(); else if (!pvEl.querySelector('#pvGo').disabled) window.print(); }
+  else if (!pvEl.hidden) { if (e.key === 'Escape') pClose(); e.stopImmediatePropagation(); }
+}, true);
 
 syncUI(); legend();
 if (!CODE) chart.innerHTML = '<p class="msg">Цей браузер не зареєстровано в МЛП. Відкрийте <a href="' + MLP_URL + '">МЛП</a> у цьому ж браузері, зареєструйтесь і поверніться сюди.</p>';
