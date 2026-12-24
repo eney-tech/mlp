@@ -111,10 +111,11 @@ body.ed .sheet{margin-bottom:58px}
 .pg .hd p{margin:1mm 0 0;font-size:10.5pt}
 .pg .dt{flex:none;border:.5mm solid #1d1c1a;border-radius:1.5mm;padding:1mm 3mm 1.2mm;text-align:center;font-size:9pt;line-height:1.2}
 .pg .dt b{display:block;font-size:17pt;line-height:1.1;font-weight:600}
+.pg .qr{flex:none;width:23mm;height:23mm;margin:-2mm 0 -1mm -2mm}
 .pg .ar{flex:1;min-height:0;position:relative;display:flex;gap:10mm}
 .pg .cl{flex:1;display:flex;flex-direction:column}
 .pg .ft{flex:none;display:flex;justify-content:space-between;gap:5mm;margin-top:3mm;font-size:8.5pt}
-.pg .ar svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pg .ar>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .pc{flex:1;border:.3mm solid #5F5E5A;border-radius:.8mm;background:#fff}
 .pc.da{border-style:dashed}
 .pc .h{display:flex;gap:.5em;align-items:baseline;padding:.28em .55em;font-size:1.12em;font-weight:600}
@@ -175,7 +176,8 @@ body.prn .pg{box-shadow:none;break-after:page;break-inside:avoid}body.prn .pg:la
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v17 · 24.12.2026';   // v17 (Андрій 24.12): друк на A4 — кнопка «Друк» / Ctrl+P: окремі аркуші (маршрути статора, ротор, двигун), дата «Станом на» на кожному
+const PAGE_VERSION = 'skhema.html v18 · 24.12.2026';   // v18 (Андрій 24.12): QR на друкованому аркуші — «актуальний / застарів, що змінилося»; ротор «обидва» на екрані — компоненти й 3115
+//   // v17 (Андрій 24.12): друк на A4 — кнопка «Друк» / Ctrl+P: окремі аркуші (маршрути статора, ротор, двигун), дата «Станом на» на кожному
 //   // v16 (Андрій 19.12): схема — на весь екран: без заголовка й опису, перемикачі в один рядок, KV / Шари / легенда — випадні меню, ⚠ KV поза довідником — у меню KV, маршрути — лише коли обрано статор, Ctrl+колесо — масштаб, F — лише схема   // v15 (Андрій 15.12): R3.1 «8-ка кільця» — лише 4320, необов'язковий (Schema.gs v9)   // v14: читання — POST (код телефона не в адресі запиту)   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
 //   // v12 (Андрій 08.12): без кнопки «+ Норма лише для одного KV» — блок KV лише на кроках, де норма вже залежить від KV (S1)
 //   // v11:   // v11 (Андрій 08.12): «Скасувати» в панелі кроку й у «KV типорозмірів» — вийти без змін, зроблених у ній (чернетка — як до відкриття)
@@ -195,7 +197,8 @@ function apiGet(api, q) {
 let DATA = null;
 const S = {typ: 'both', prod: {ST: 1, RT: 1, MT: 1}, semi: 1, comps: 1, price: 1, rt: {'А': 1, 'Б': 1, 'В': 1, 'Г': 1}, all: 0, open: new Set(), zoom: 0, kv: ''};   // v8: kv — «типорозмір|KV», '' — усі
 try { const s = JSON.parse(localStorage.getItem('mlp-schema2') || '{}'); ['typ', 'semi', 'comps', 'price', 'zoom', 'kv'].forEach(k => { if (k in s) S[k] = s[k]; }); if (s.rt) Object.assign(S.rt, s.rt); if (s.prod) Object.assign(S.prod, s.prod); } catch (e) {}
-const save = () => { try { localStorage.setItem('mlp-schema2', JSON.stringify({typ: S.typ, kv: S.kv, prod: S.prod, semi: S.semi, comps: S.comps, price: S.price, rt: S.rt, zoom: S.zoom})); } catch (e) {} };
+const CHK = (() => { const q = new URLSearchParams(location.hash.slice(1)); return q.get('a') && q.get('h') ? q : null; })();   // v18: відкрито з QR друкованого аркуша
+const save = () => { if (CHK) return; try { localStorage.setItem('mlp-schema2', JSON.stringify({typ: S.typ, kv: S.kv, prod: S.prod, semi: S.semi, comps: S.comps, price: S.price, rt: S.rt, zoom: S.zoom})); } catch (e) {} };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = x => String(x).replace('.', ',');
@@ -356,10 +359,16 @@ function graphSTR(X) {
   if (last.length === 1 && last[0] === 'S13' && pre) pre.forEach(x => g.E(A(x), 'fin' + RLAT[X], 'style=dashed, color="' + TERRA + '"'));   /* шлях S11.2 — повз S13 */
   return g.end();
 }
+/* v18: кроки ротора; маршрут 4320 має компоненти лише 4320 — для «обидва» компоненти 3115 беремо із загального маршруту */
+function rtRows(tl) {
+  const own = tl.includes('4320') && DATA.RT4320 && DATA.RT4320.length, base = {};
+  (DATA.RT || []).forEach(s => base[s.code] = s);
+  return (own ? DATA.RT4320 : DATA.RT || []).map(s => own && base[s.code] ? Object.assign({}, s, {comps: Object.assign({}, base[s.code].comps, s.comps)}) : s);
+}
 function graphRT() {
   const g = G(), R = c => id('r', c), tl = typsOn();
   /* v3: 4320 — свій маршрут (R1.1 «Допресування вала» після R2); обидва типорозміри — маршрут 4320, R1.1 позначено «лише 4320» */
-  const own = tl.indexOf('4320') >= 0 && DATA.RT4320 && DATA.RT4320.length, RTs = own ? DATA.RT4320 : DATA.RT, base = {};
+  const own = tl.indexOf('4320') >= 0 && DATA.RT4320 && DATA.RT4320.length, RTs = rtRows(tl), base = {};
   (DATA.RT || []).forEach(s => base[s.code] = 1);
   g.cl('r', 'Ротор', tl.length > 1 ? (own ? 'маршрут спільний для 3115 і 4320; ' + RTs.filter(s => !base[s.code]).map(s => s.code).join(', ') + ' — лише 4320' : 'маршрут спільний для 3115 і 4320') : 'типорозмір ' + tl[0]);
   /* v5: поділи — крок поділу, перший і останній крок гілки, крок, де гілки сходяться (лінії малює links) */
@@ -890,13 +899,12 @@ function pStator(X, tl) {
   const rbp = rb.length ? '<div class="prb"><div class="pc da"><div class="h" style="background:' + FILL['Р'] + '"><span>Робота без партії — підшипник у базу статора, для S11.2</span></div>' +
     '<div class="b">' + rb.map(r => '<div><b>' + r.typ + ':</b> ' + (r.comps[r.typ] || []).map(c => esc(pTxt(cTxt(c)))).join('; ') + (PR.price ? ' <b style="color:' + GR + '">' + esc(price(r.price, [r.typ])) + '</b>' : '') + '</div>').join('') + '</div></div></div>' : '';
   const def = tl.filter(t => (DATA.STV || {})[t] === X);
-  return {title: 'Статор — маршрут ' + X, sub: RDESC[X] + (def.length ? ' · типовий для ' + def.join(', ') : ''), B, foot: rbp};
+  return {key: 'ST' + RLAT[X], title: 'Статор — маршрут ' + X, sub: RDESC[X] + (def.length ? ' · типовий для ' + def.join(', ') : ''), B, foot: rbp};
 }
 function pRotor(tl) {
   const own = tl.includes('4320') && DATA.RT4320 && DATA.RT4320.length, base = {}, idx = {};
   (DATA.RT || []).forEach(s => base[s.code] = s);
-  /* маршрут 4320 має компоненти лише 4320 — для «обидва» компоненти 3115 беремо із загального маршруту */
-  const rows = (own ? DATA.RT4320 : DATA.RT).map(s => own && base[s.code] ? Object.assign({}, s, {comps: Object.assign({}, base[s.code].comps, s.comps)}) : s);
+  const rows = rtRows(tl);
   rows.forEach((s, i) => idx[s.code] = i);
   const inBr = {}, B = [];
   rows.forEach(s => { if (s.split && idx[s.split.br] !== undefined && idx[s.split.to] !== undefined) for (let k = idx[s.split.br]; k < idx[s.split.to]; k++) inBr[rows[k].code] = s.split; });
@@ -910,7 +918,7 @@ function pRotor(tl) {
     b.split = s.split && inBr[s.split.br] ? s.split : null; b.keep = !!(b.split || inBr[s.code]); B.push(b);
   });
   B.push({h: '<div class="pf">Готовий ротор із гравіюванням</div>', n: 1});
-  return {title: 'Ротор', sub: '', B, foot: ''};
+  return {key: 'RT', title: 'Ротор', sub: '', B, foot: ''};
 }
 function pMotor(tl) {
   const C = s => pCard(Object.assign({}, s, {priceKey: s.code, notes: []}), tl), f4 = DATA.MT.find(s => s.code === 'F4п');
@@ -918,9 +926,53 @@ function pMotor(tl) {
   const inp = '<div class="pin"><div>' + add('addS', '+ Статори') + dn + '</div><div>' + add('addR', '+ Ротори (наші)') + dn + '</div><div>' + add('addRp', '+ Ротори покупні (в1)', {fill: '#F1EFE8', dashed: true}) +
     (f4 ? dn + pBlk([C(f4)]).h : '') + dn + '</div></div>';
   const B = DATA.MT.filter(s => s.code !== 'F4п').map(s => pBlk([C(s)]));
-  return {title: 'Двигун', sub: '', head: inp, B, foot: ''};
+  return {key: 'MT', title: 'Двигун', sub: '', head: inp, B, foot: ''};
 }
 const pZone = t => esc(pLc(t).replace(/\s*(\(.*\)|→.*)$/, ''));   // підпис лінії поділу — без коду кроку, його видно за стрілкою
+/* v18: відбиток аркуша — 3 знаки на крок (назва, порядок і лише ті шари, що надруковані). Зміна складу полів тут робить усі надруковані аркуші «застарілими» */
+const pHash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; h ^= h >>> 15; return ((h >>> 0) % 46656).toString(36).padStart(3, '0'); };
+const PLAY = [['desc', 'd'], ['comps', 'c'], ['semi', 's'], ['price', 'p']];
+function pSig(key, tl, fl) {
+  const base = {}; (DATA.RT || []).forEach(s => base[s.code] = 1);
+  const rows = key === 'RT' ? rtRows(tl) : key === 'MT' ? DATA.MT : (DATA.STR || {})[RORDER.find(x => 'ST' + RLAT[x] === key)];
+  if (!rows || !rows.length) return null;
+  const pr = (k, l) => fl.includes('p') ? [price(k, l)].concat(locNote(k, l)) : [];
+  const cs = (o, l) => fl.includes('c') ? l.map(t => [t].concat(kvComps(o, t).map(x => x.replace(/ ★/g, '')))) : [];
+  const out = rows.map(s => { const l = key === 'RT' && !base[s.code] ? ['4320'] : tl;
+    return [s.code, pHash(JSON.stringify([s.code, s.name, s.type, !!s.opt, s.split ? [s.split.br, s.split.to] : 0, fl.includes('d') ? descOf(s.code, l) : 0, cs(s, l), pr(s.code, l), fl.includes('s') ? [s.semi, s.semiAlt, s.semiBr && s.semiBr.name] : 0]))]; });
+  if (key.slice(0, 2) === 'ST') (DATA.RBP || []).filter(r => tl.includes(r.typ)).forEach(r => out.push(['підшипник у базу ' + r.typ, pHash(JSON.stringify([r.typ, (r.comps[r.typ] || []).map(cTxt), pr(r.price, [r.typ])]))]));
+  return out;
+}
+function pUrl(key, tl) {
+  const fl = PLAY.filter(x => PR[x[0]]).map(x => x[1]).join(''), kv = tl.includes(S.kv.split('|')[0]) ? S.kv.replace('|', '-') : '';
+  return location.origin + location.pathname + '#a=' + key + '&t=' + PR.typ + '&f=' + fl + (kv ? '&k=' + kv : '') + '&d=' + String(DATA.at).split(' ')[0] + '&h=' + pSig(key, tl, fl).map(x => x[1]).join('');
+}
+function pQr(url) {
+  if (typeof qrcode !== 'function') return '';
+  const q = qrcode(0, 'L'); q.addData(url); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+  return '<svg class="qr" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path d="' + d + '"/></svg>';
+}
+/* Сканування QR аркуша: порівняння відбитка з чинною схемою */
+function pCheck() {
+  const a = CHK.get('a'), t = CHK.get('t'), tl = t === 'both' ? ['3115', '4320'] : [t], fl = CHK.get('f') || '', old = CHK.get('h').match(/.{3}/g) || [];
+  S.kv = (CHK.get('k') || '').replace('-', '|'); S.typ = ['3115', '4320'].includes(t) ? t : 'both';
+  const X = RORDER.find(x => 'ST' + RLAT[x] === a), p = a.slice(0, 2);
+  ['ST', 'RT', 'MT'].forEach(k => S.prod[k] = k === p ? 1 : 0); if (X) RORDER.forEach(x => S.rt[x] = x === X ? 1 : 0);
+  if (!S.prod.ST && !S.prod.RT && !S.prod.MT) S.prod.ST = 1;
+  const now = pSig(a, tl, fl), L = [], left = old.slice();
+  if (!now) L.push('Цього маршруту в схемі вже немає');
+  else {
+    const diff = now.filter(x => { const i = left.indexOf(x[1]); if (i < 0) return true; left.splice(i, 1); return false; });
+    if (diff.length) L.push('Змінено або додано: ' + diff.map(x => x[0]).join(', '));
+    if (left.length > diff.length) L.push('Прибрано кроків: ' + (left.length - diff.length));
+    if (!L.length && now.map(x => x[1]).join('') !== old.join('')) L.push('Змінився порядок кроків');
+  }
+  const nm = (X ? 'Статор — маршрут ' + X : a === 'RT' ? 'Ротор' : 'Двигун') + ' · ' + tl.join(' і ');
+  modal('<h2 style="color:' + (L.length ? '#B42318' : GR) + ';font-size:24px">' + (L.length ? 'Аркуш застарів' : 'Аркуш актуальний') + '</h2><p>' + esc(nm) + '<br>Аркуш — станом на ' + esc(CHK.get('d') || '?') + ', перевірено ' + esc(DATA.at) + '</p>' +
+    (L.length ? '<ul>' + L.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + '<div class="row"><button class="btnp" id="mOk">Чинна схема</button></div>', m => m.querySelector('#mOk').onclick = closeModal);
+}
 const pCn = (xs, extra, cls) => '<div class="cn' + (cls || '') + '">' + xs.map(x => '<s class="a" style="left:' + x + '%"></s>').join('') + (extra || '') + '</div>';
 /* Стрілки між двома блоками: 1→1, 1→2, 2→1, 2→2 (будь-яка з двох → будь-яка), поділ партії, злиття гілки */
 function pLink(a, b) {
@@ -959,8 +1011,9 @@ function pDraw() {
   if (PR.pages.MT) sh.push(pMotor(tl));
   const [day, tm] = String(DATA.at || '').split(' '), url = location.host + location.pathname;
   const tt = tl.map(t => t + (kvSel(t) ? ' (KV' + kvSel(t) + ')' : '')).join(' і ');
+  const qr = sh.map(x => { try { return pQr(pUrl(x.key, tl)); } catch (e) { return ''; } });
   box.style.zoom = 1;
-  box.innerHTML = sh.map((x, i) => '<section class="pg"><div class="hd"><div><h1>' + esc(x.title) + '</h1><p><b>' + esc(tt) + '</b>' + (x.sub ? ' · ' + esc(x.sub) : '') + '</p></div><div class="dt">Станом на<b>' + esc(day) + '</b></div></div>' +
+  box.innerHTML = sh.map((x, i) => '<section class="pg"><div class="hd"><div><h1>' + esc(x.title) + '</h1><p><b>' + esc(tt) + '</b>' + (x.sub ? ' · ' + esc(x.sub) : '') + '</p></div><div class="dt">Станом на<b>' + esc(day) + '</b>' + (qr[i] ? 'чи ще чинна — QR' : '') + '</div>' + qr[i] + '</div>' +
     '<div class="ar"></div>' + x.foot + '<div class="ft"><span>Схема могла змінитися після ' + esc(day) + (tm ? ', ' + esc(tm) : '') + '. Чинна — ' + esc(url) + '</span><span>аркуш ' + (i + 1) + ' з ' + sh.length + '</span></div></section>').join('');
   [...box.children].forEach((pg, i) => { pg.dataset.f = pFit(pg, sh[i]); });
   const w = pvEl.querySelector('#pvs').clientWidth - 16; box.style.zoom = Math.min(1, w / box.offsetWidth);
@@ -985,8 +1038,10 @@ function pOpen() {
   pvEl.querySelector('#pvX').onclick = pClose;
   pvEl.querySelector('#pvGo').onclick = () => window.print();
   const fonts = Promise.all(['400', '500', '600'].map(w => document.fonts.load(w + ' 12px "IBM Plex Sans"', 'Схема S1'))).catch(() => {});
+  /* бібліотека QR не завантажилась — аркуш друкується без QR */
+  const lib = typeof qrcode === 'function' ? 0 : new Promise(ok => { const e = document.createElement('script'); e.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js'; e.onload = e.onerror = ok; document.head.append(e); });
   /* сервер не відповів — друкуємо вже завантажене: дата на аркуші лишається датою цих даних */
-  Promise.all([apiGet('schema', {}).then(d => { DATA = d; }, () => {}), fonts]).then(() => {
+  Promise.all([apiGet('schema', {}).then(d => { DATA = d; }, () => {}), fonts, lib]).then(() => {
     if (pvEl.hidden) return;
     pvEl.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { PR.typ = b.dataset.pt; PR.pages = pDef(); pDraw(); });
     pvEl.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { PR.pages[b.dataset.pp] = PR.pages[b.dataset.pp] ? 0 : 1; pDraw(); });
@@ -1002,9 +1057,9 @@ document.addEventListener('keydown', e => {
 }, true);
 
 syncUI(); legend();
-if (!CODE) chart.innerHTML = '<p class="msg">Цей браузер не зареєстровано в МЛП. Відкрийте <a href="' + MLP_URL + '">МЛП</a> у цьому ж браузері, зареєструйтесь і поверніться сюди.</p>';
+if (!CODE) chart.innerHTML = '<p class="msg">' + (CHK ? 'Аркуш — станом на ' + esc(CHK.get('d') || '?') + '. Щоб перевірити, чи він ще чинний, потрібен зареєстрований браузер.<br>' : '') + 'Цей браузер не зареєстровано в МЛП. Відкрийте <a href="' + MLP_URL + '">МЛП</a> у цьому ж браузері, зареєструйтесь і поверніться сюди.</p>';
 else Promise.all([apiGet('schema', {}), Viz.instance()]).then(([d, v]) => {
-  DATA = d; viz = v; render(); kvOutBar(); edInit();
+  DATA = d; viz = v; if (CHK) pCheck(); render(); kvOutBar(); edInit();
   const n = document.getElementById('upd'); if (n) n.textContent = 'Дані наживо з МЛП, оновлено ' + d.at + '.';
 }).catch(e => { chart.innerHTML = '<p class="msg">' + esc(e.message || 'Не вдалося завантажити схему') + '</p>'; });
 }
