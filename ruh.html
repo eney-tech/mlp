@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<!-- Вулик · Р-21 «Рух за кроками». Версія: ruh.html v1 · 27.12.2026 — перша версія (рішення Андрія 24–27.12): баланс кожного кроку за день, тиждень, місяць;
+     натискання числа — деталі й питання в чат. Дані — apiDash d=ruh (Ruh.gs). Відкривається в оболонці Вулика: ?pg=ruh#q-… (index.html) -->
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Рух за кроками · Вулик</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light;--bg:light-dark(#EEF2F5,#12191D);--card:light-dark(#fff,#1B252B);--ink:light-dark(#1D2B33,#E6EDF1);--mut:light-dark(#5B6B74,#9DB0BA);--line:light-dark(#DDE5EA,#2C3A42);--soft:light-dark(#F5F8FA,#222E35);--red:light-dark(#B3261E,#FF8F86);--grn:light-dark(#1F7A4D,#6FCF9B);--okb:light-dark(#DDF1E5,#173B29);--okt:light-dark(#14603A,#8FE0B2);--enb:light-dark(#D6E6F2,#1D3D54);--ent:light-dark(#143F5C,#B9DDF5);--pale:light-dark(#A3B0B8,#61727C);--on:light-dark(#2F4858,#BFD3DF);--onT:light-dark(#fff,#12191D)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:28px;line-height:1.1;margin:4px 0}h2{font-size:18px;margin:0}
+p{margin:4px 0}.mut{color:var(--mut)}small,.sm{font-size:13.5px}
+button,input,select{font:inherit;color:inherit}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--card);border-radius:14px;padding:12px;margin:12px 0}
+.g{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.g[hidden]{display:none}.g button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer}
+.g button.on{background:var(--on);color:var(--onT);border-color:var(--on)}
+.g button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid #3B8FC4;outline-offset:1px}
+input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+#per{font-weight:700;font-size:18px;min-width:210px}
+section{background:var(--card);border-radius:14px;margin:12px 0;padding:12px 0 4px}
+section header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:0 14px 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:13.5px;font-weight:600;color:var(--mut);border-top:0}
+.name{text-align:left;white-space:normal;min-width:190px;background:var(--card)}
+tr.r{cursor:pointer}tr.r:hover td{background:var(--soft)}
+td.ok{background:var(--okb);color:var(--okt);font-weight:700}td.e{background:var(--enb);color:var(--ent);font-weight:700}tr.r:hover td.ok{background:var(--okb)}tr.r:hover td.e{background:var(--enb)}td.ch{color:var(--pale)}td.e.neg{color:var(--red)}th.hg{color:var(--okt)}th.he{color:var(--ent)}
+.neg,.s{color:var(--red)}.z{color:var(--mut);opacity:.55}td.ok.z,td.e.z{opacity:1;font-weight:400}
+tr.tot td{font-weight:700;border-top:2px solid var(--on)}
+tr.hh th{white-space:normal}tr.gh td{text-align:left;font-weight:700;background:var(--soft);border-top:2px solid var(--on)}tr.d>td{white-space:normal;text-align:left;background:var(--soft);padding:12px 14px}
+.dt{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 26px}
+.dt h3{font-size:14px;margin:0 0 4px}.dt div.l{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;padding:2px 0}
+.dt .w{grid-column:1/-1}.dt table{font-size:14px}.dt td,.dt th{padding:5px 8px}.dt .name{background:var(--soft);min-width:90px}
+details{padding:0 14px 14px}
+@media(max-width:600px){h1{font-size:24px}th,td{padding:7px 8px;font-size:14px}.name{position:sticky;left:0;min-width:118px;max-width:130px}.dt{width:calc(100vw - 62px);position:sticky;left:14px;grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<h1 id="h1">Рух за кроками</h1>
+<p class="mut">Початок + Прийшло ± Інше = Успішно + Брак + Кінець. «Успішно» кроку — це «Прийшло» наступних.</p>
+<div class="bar">
+ <div class="g" id="fP"></div>
+ <div class="g"><button id="prev" aria-label="Попередній період">‹</button><button id="next" aria-label="Наступний період">›</button><input type="date" id="dt" aria-label="Дата"></div>
+ <div id="per"></div>
+ <div class="g"><button id="rf">Оновити</button></div>
+</div>
+<div class="bar"><div class="g" id="fL"></div><div class="g" id="fZ"></div><div class="g" id="fS"></div><div class="g" id="fT"></div><div class="g" id="fK"></div></div>
+<div id="out"><p class="mut" id="ld">Завантаження. Перше відкриття за день може тривати до пів хвилини…</p></div>
+<section><header><h2>Як рахується</h2></header><details><summary>Показати правила</summary>
+<p><b>Початок і Кінець</b> — скільки штук чекає крок. Кінець одного дня дорівнює початку наступного.</p>
+<p><b>Прийшло</b> — з попередніх кроків, запуск нової партії, покупні деталі та готові вузли в партію двигунів.</p>
+<p><b>Інше</b> — рух повз кроки: додано, вибуло, відокремлено, пропущено, старт з середини маршруту, переїзд між будівлями.</p>
+<p><b>Робота без партії</b> й ретро-історія — в «Успішно» та «Брак» свого кроку. Залишки партій вони не змінюють, тому різницю показано в «Інше».</p>
+<p><b>S11.1 / S11.2</b> та <b>S9.3 / OV2</b> мають спільну чергу, тому це один рядок. Перед F1 — дві черги: статори й ротори.</p>
+<p><b>Партія на розвилці маршрутів</b> стоїть в одній черзі — за типовим маршрутом типорозміру.</p>
+<p><b>Кроки записано не по черзі</b> — наступний крок має ранішу дату, ніж попередній. Щоб залишок не був від’ємним, штуки до появи запису переносяться між кроками партії через «Інше».</p>
+<p><b>Поверхи й зони</b> — за кроком. Печерськ — за аркушем «Поверхи»; готові статори — 2 поверх, готові ротори — 3. Жуляни: F і K та готові ротори — Ж2.1, решта — Ж2.2.</p>
+<p><b>Разом</b> — лише «Початок», «Брак» і «Кінець»: одна деталь проходить багато кроків, тому сума «Прийшло» чи «Успішно» за кроками порахувала б її кілька разів.</p>
+<p><b>Разом для двигунів</b> — від зібраних на F1. Статори й ротори перед F1 у суму не входять, бо це ще не двигуни.</p>
+<p><b>Готова продукція</b> — двигуни в ящиках і без них. Відкриті ящики ще на виробництві, тому вони в потоці двигунів; повний ящик переходить на склад. Склади показано всі, незалежно від обраної локації. «Без ящиків» — двигуни, які склад веде за назвою: повернення від покупця й інші типорозміри.</p>
+<p><b>День запису</b> — фактичний час роботи. Виправлення й скасування враховано заднім числом.</p></details></section>
+<p class="mut sm" id="ft"></p>
+</main>
+<style>
+td.bt{padding:0}td.bt button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:44px;padding:11px 12px;text-align:right;cursor:pointer}
+td.bt button:hover{text-decoration:underline;text-underline-offset:4px}td.bt button:focus-visible{outline:3px solid #3B8FC4;outline-offset:-3px}td.bt button.sel{box-shadow:inset 0 0 0 2px var(--on)}
+#pn{position:fixed;inset:0 0 0 auto;width:min(480px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 32px #0003;display:flex;flex-direction:column;z-index:9}
+#pn[hidden]{display:none}#pn>header{display:flex;gap:10px;align-items:flex-start;padding:16px;border-bottom:1px solid var(--line)}
+#ph{flex:1;display:grid;gap:2px}#ph strong{font-size:18px}#ph em{font-style:normal}#ph em b{font-size:30px;line-height:1.1}
+#pb{flex:1;overflow-y:auto;padding:4px 16px 20px}#pb h3{font-size:15px;margin:18px 0 6px}
+.bl{list-style:none;margin:0;padding:0}.bl li{position:relative;display:flex;justify-content:space-between;gap:14px;padding:6px 0 8px;font-variant-numeric:tabular-nums}
+.bl li i{position:absolute;left:0;bottom:2px;height:3px;border-radius:2px;background:var(--enb)}.bl small{display:block;color:var(--mut)}
+.more{padding:0}.more summary{min-height:36px;padding:7px 0;cursor:pointer;color:var(--ent)}
+.why{border-top:1px solid var(--line)}.why h3{display:flex;justify-content:space-between;gap:12px}.why ul+details{margin-top:0}
+.kp{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin:14px 0 4px}.kp b{display:block;font-size:24px;line-height:1.1}.kp span{color:var(--mut);font-size:13.5px}
+#pn footer{border-top:1px solid var(--line);padding:12px 16px}#pn footer [hidden]{display:none}
+.bb{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:1px solid var(--on);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.bb.m{background:var(--on);color:var(--onT);width:100%}.bb.w{background:#1F7A4D;border-color:#1F7A4D;color:#fff}
+#px{min-width:44px;padding:0;border-color:var(--line)}#pq{display:grid;gap:10px}#pq .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ask{width:100%;min-height:64px;font:inherit;font-size:16px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+#pt{margin:0;max-height:170px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13.5px/1.45 inherit;font-family:inherit;background:var(--soft);border-radius:10px;padding:10px}
+@media(min-width:1500px){.po main{margin-right:500px}}
+@media(max-width:600px){#pn{inset:auto 0 0 0;width:100vw;height:88dvh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0}td.bt{padding:0}}
+</style>
+<aside id="pn" role="dialog" aria-label="Деталі числа" hidden><header><div id="ph"></div><button class="bb" id="px" aria-label="Закрити">✕</button></header><div id="pb"></div>
+<footer><button class="bb m" id="pa">Запитати в чаті</button><div id="pq" hidden><label for="ask"><b>Ваше питання</b></label><textarea id="ask" placeholder="Напишіть тут або вже в чаті"></textarea><pre id="pt"></pre><div class="two"><button class="bb" id="cp">Скопіювати</button><a class="bb w" id="wa" target="_blank" rel="noopener">WhatsApp</a></div></div></footer></aside>
+<script>
+{
+const $=i=>document.getElementById(i),fn=n=>n?String(Math.abs(n)).replace(/\B(?=(\d{3})+$)/g,'\u00a0'):'0',sg=n=>(n<0?'−':'')+fn(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N={S1:'Намотування',S2:'Обрізка виводів',S3:'Зачистка',S4:'Лудіння',S5:'Опір',S7:'Міжвиткове',S6:'Напруга обмотки',S8:'Лакування',OV1:'Піч 1','S9.1':'Паяння виводів',S10:'Опір після паяння',S11:'База статора',S12:'Коротке замикання',OV3:'Піч 3','S9.2':'Термоусадка','S9.3':'Усадка: фен / піч',S13:'Запресування підшипників',R1:'Штифт',R2:'Торцеве биття «8-ка»','R1.1':'Допресування вала',R3:'Клей і кільце','R3.1':'«8-ка кільця» (необов’язковий)',R4:'Магніти',R5:'Добалансна перевірка',R6:'Балансування',F4:'Гравіювання','F4п':'Гравіювання покупних',GPO:'Відкриті ящики',F1S:'Збирання — статори',F1R:'Збирання — ротори',F2:'Скрутка',F3:'Тестування',F5:'Вихідний контроль',K2:'Пакування'};
+const CD={S11:'S11.1 / S11.2','S9.3':'S9.3 / OV2',F1S:'F1',F1R:'F1'};
+const st0=['S1','S2','S3','S4','S5','S7','S6','S8','OV1','S9.1','S10'];
+const O={STb:[...st0,'S9.2','S9.3','S11','OV3','S12','S13','READY'],STv:[...st0,'S11','S12','OV3','S9.2','S9.3','S13','READY'],RT:['R1','R2','R1.1','R3','R3.1','R4','R5','R6','F4','READY'],MT:['F4п','F1S','F1R','F2','F3','F5','K2']};
+const FL={П:{1:['S1','S2','S3','S4','F5','K2'],2:['S5','S7','S6','S8','OV1','S9.1','S10','S9.2','S9.3','S11','OV3','S12','S13','READY:ST','F3'],3:['R1','R2','R1.1','R3','R3.1','R4','R5','R6','F4','READY:RT','F4п','F1S','F1R','F2']},
+ Ж:{'Ж2.1':['F4','READY:RT','F4п','F1S','F1R','F2','F3','F5','K2'],'Ж2.2':[...O.STv.slice(0,-1),'READY:ST','R1','R2','R1.1','R3','R3.1','R4','R5','R6']}};
+const inZ=(s,k)=>!F.Z||!F.L||FL[F.L][F.Z].includes(k==='READY'?k+':'+s:k);
+const SN={ST:'Статори',RT:'Ротори',MT:'Двигуни'},C=['in','oth','g','s','nb','nr'];
+const PAGE_VERSION='ruh.html v1 · 27.12.2026';
+const F={p:'day',d:'',L:'',Z:'',S:'',T:'',K:''};let D,MIN,MAX,YD='';
+try{Object.assign(F,JSON.parse(localStorage.getItem('mlp_ruh')||'{}'),{d:''})}catch(e){}
+const dd=s=>new Date(s+'T12:00:00'),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=(s,n)=>{const d=dd(s);d.setDate(d.getDate()+n);return iso(d)},ua=s=>s.slice(8)+'.'+s.slice(5,7);
+const range=()=>{const s=F.d;if(F.p==='day')return[s,s];if(F.p==='week'){const a=plus(s,-((dd(s).getDay()+6)%7));return[a,plus(a,6)]}const d=dd(s);return[s.slice(0,8)+'01',iso(new Date(d.getFullYear(),d.getMonth()+1,0,12))]};
+const chips=(id,opts,k)=>{$(id).innerHTML=opts.map(o=>`<button data-k="${k}" data-v="${esc(o[0])}" class="${F[k]===o[0]?'on':''}" aria-pressed="${F[k]===o[0]}">${esc(o[1])}</button>`).join('')};
+const Z=()=>({st:0,in:0,oth:0,g:0,s:0,nb:0,nr:0,wi:{},wo:{},days:{}});
+function calc(S,a,b,allLoc){
+ const m={},to={},get=k=>m[k]=m[k]||Z(),ok=(l,s,t,v)=>(allLoc||!F.L||l===F.L)&&s===S&&(!F.T||t===F.T)&&(!F.K||v===F.K),W=D.W;
+ D.op.forEach(r=>{if(ok(W[r[0]],W[r[1]],W[r[2]],W[r[3]])){const k=allLoc&&/^GP[WN]$/.test(W[r[4]])?W[r[4]]+':'+W[r[0]]:W[r[4]];get(k).st+=r[5]}});
+ D.rows.forEach(r=>{const d=D.days[r[0]];if(d>b||!ok(W[r[1]],W[r[2]],W[r[3]],W[r[4]]))return;const k=allLoc&&/^GP[WN]$/.test(W[r[5]])?W[r[5]]+':'+W[r[1]]:W[r[5]],x=get(k),c=C[r[6]],q=r[9];
+  if(d<a){if(r[6]<4)x.st+=r[6]>1?-q:q;return}
+  x[c]+=q;const y=x.days[d]=x.days[d]||{in:0,oth:0,g:0,s:0,nb:0,nr:0};y[c]+=q;const w=W[r[7]];
+  if(c==='in'){x.wi[w]=(x.wi[w]||0)+q;if(/^крок /.test(w)){let f=w.slice(5);f=({'S11.1':'S11','S11.2':'S11',OV2:'S9.3',F1:'F1S'})[f]||f;(to[f]=to[f]||{})[k]=(to[f][k]||0)+q}}
+  if(c==='oth'){const o=x.wo[w]=x.wo[w]||{q:0,b:{}};o.q+=q;const n=W[r[8]];o.b[n]=(o.b[n]||0)+q}});
+ for(const k in m){const x=m[k];x.end=x.st+x.in+x.oth-x.g-x.s;x.to=to[k]||{}}return m}
+const WH={'П1':'П1 — Гараж','Ж1':'Ж1 — Жуляни','П2':'П2 — Кабінет','Т1':'Т1 — Тарасівка'};
+const lab=k=>k.startsWith('GPN:')?`<b>${esc(k.slice(4))} — без ящиків</b><br><span class="mut sm">${k==='GPN:Ж1'?'повернення від покупця, чекає перетесту':'облік за назвою'}</span>`:k.startsWith('GPW:')?`<b>${esc(WH[k.slice(4)]||k.slice(4))}</b><br><span class="mut sm">склад ГП</span>`:k==='GPO'?'<b>Відкриті ящики</b><br><span class="mut sm">ще на виробництві</span>':k==='READY'?'<b>✓ Готові</b><br><span class="mut sm">чекають збирання</span>':`<b>${CD[k]||k}</b><br><span class="mut sm">${N[k]||''}</span>`;
+const nm=k=>k==='READY'?'готові':k==='F1S'||k==='F1R'?'F1':CD[k]||k;
+const num=(n,c,id)=>`<td class="${c||''} ${n<0&&/[be]/.test(c||'')?'neg':n?'':'z'}${n&&id?' bt':''}">${n?(id?`<button data-c="${esc(id)}">${sg(n)}</button>`:sg(n)):'·'}</td>`;
+function draw(){
+ const [a,b]=range(),W=D.W;try{localStorage.setItem('mlp_ruh',JSON.stringify(F))}catch(e){}
+ chips('fP',[['day','День'],['week','Тиждень'],['month','Місяць']],'p');$('fP').insertAdjacentHTML('beforeend',[['td','Сьогодні',MAX],['yd','Вчора',YD]].filter(x=>x[2]).map((x,i)=>`<button data-day="${x[2]}"${i?' title="Попередній робочий день"':''} class="${F.p==='day'&&F.d===x[2]?'on':''}">${x[1]}</button>`).join(''));chips('fL',[['','Обидві'],['П','Печерськ'],['Ж','Жуляни']],'L');chips('fZ',F.L==='П'?[['','Усі поверхи'],['1','П3.1'],['2','П3.2'],['3','П3.3']]:F.L==='Ж'?[['','Усі зони'],['Ж2.1','Ж2.1'],['Ж2.2','Ж2.2']]:[],'Z');$('fZ').hidden=!F.L;chips('fS',[['','Усі'],['ST','Статори'],['RT','Ротори'],['MT','Двигуни']],'S');
+ chips('fT',[['','Усі розміри'],['3115','3115'],['4320','4320']],'T');
+ const ks=[...new Set([...D.op.map(r=>[r[1],r[2],r[3]]),...D.rows.map(r=>[r[2],r[3],r[4]])].filter(r=>(!F.S||W[r[0]]===F.S)&&(!F.T||W[r[1]]===F.T)).map(r=>W[r[2]]))].sort((p,q)=>(p==='—')-(q==='—')||p-q);if(F.K&&!ks.includes(F.K))F.K='';
+ chips('fK',[['','Усі KV'],...ks.map(k=>[k,k==='—'?'KV не вказано':'KV'+k])],'K');
+ $('dt').value=F.d;$('dt').min=MIN;$('dt').max=MAX;$('prev').disabled=a<=MIN;$('next').disabled=b>=MAX;
+ const wd=['нд','пн','вт','ср','чт','пт','сб'][dd(a).getDay()],mn=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+ $('per').innerHTML=(F.p==='day'?wd+', '+ua(a)+'.'+a.slice(0,4):F.p==='week'?ua(a)+' – '+ua(b)+'.'+b.slice(0,4):mn[+a.slice(5,7)-1]+' '+a.slice(0,4))+(b>=MAX?`<br><span class="mut sm" style="font-weight:400">триває, дані до ${esc(D.snap)}</span>`:'');
+ const chg=(x)=>{const d=x.end-x.st;return `<td class="ch">${d?(d>0?'+':'−')+fn(d):'·'}</td>`};
+ const cells=(x,id)=>[['st','b'],['in',''],['oth',''],['g','ok'],['s','s'],['end','e']].map(c=>num(x[c[0]],c[1],id&&id+'|'+c[0])).join('')+chg(x);
+ const zn=F.L&&F.Z?(F.L==='П'?'П3.'+F.Z:F.Z):'';let html='';
+ (F.S?[F.S]:['ST','RT','MT']).forEach(S=>{
+  const m=calc(S,a,b),ord=(S==='ST'?(F.T==='3115'?O.STb:O.STv):O[S]).filter(k=>inZ(S,k));if(!ord.length)return;
+  const E=()=>Object.assign(Z(),{end:0,to:{}});
+  const row=(k,x)=>`<tr class="r"><td class="name">${lab(k)}</td>${cells(x,S+'|'+k)}</tr>`;
+  if(S==='MT'&&ord.includes('K2')){m.GPO=calc('GP',a,b).GPO||E();ord.push('GPO')}   // відкриті ящики — останній рядок потоку
+  let body=ord.map(k=>row(k,m[k]||E())).join('');
+  // разом: лише початок, брак і кінець; двигуни — від зібраних на F1 (до F1 — окремі статори й ротори)
+  const Q=ord.filter(k=>S!=='MT'||!['F4п','F1S','F1R'].includes(k)),T=E();
+  Q.forEach(k=>{const x=m[k];if(x){T.st+=x.st;T.s+=x.s;T.end+=x.end}});
+  if(Q.length)body+=`<tr class="tot"><td class="name">Разом ${zn?'· '+zn:'у потоці'}</td>${num(T.st,'b',S+'|ALL|st')}<td></td><td></td><td class="ok"></td>${num(T.s,'s',S+'|ALL|s')}${num(T.end,'e',S+'|ALL|end')}<td></td></tr>`;
+  if(S==='MT'&&ord.includes('K2')){const w=calc('GP',a,b,true),ks=Object.keys(w).filter(k=>/^GP[WN]:/.test(k)&&(w[k].st||w[k].end||w[k].in||w[k].g||w[k].oth)).sort((p,q)=>p.slice(4).localeCompare(q.slice(4))||(p<q?1:-1)),G=E();
+   ks.forEach(k=>['st','in','oth','g','s','end'].forEach(c=>G[c]+=w[k][c]));
+   body+=`<tr class="gh"><td colspan="8">Готова продукція на складах</td></tr><tr class="hh"><th class="name">Склад</th><th>Початок</th><th>+ Прийшло</th><th>± Інше</th><th class="hg">Відвантажено клієнтам</th><th></th><th class="he">Кінець</th><th>Зміна залишку</th></tr>`+ks.map(k=>row(k,w[k])).join('')+`<tr class="tot"><td class="name">Разом на складах ГП</td>${cells(G)}</tr>`}
+  html+=`<section><header><h2>${SN[S]}</h2>${zn?`<span class="mut sm">${zn}</span>`:''}</header><div class="scroll"><table><thead><tr><th class="name">Крок</th><th>Початок</th><th>+ Прийшло</th><th>± Інше</th><th class="hg">Успішно →</th><th>Брак</th><th class="he">Кінець</th><th>Зміна залишку</th></tr></thead><tbody>${body}</tbody></table></div></section>`});
+ $('out').innerHTML='<p class="mut sm">Натисніть будь-яке число — з чого воно складається. Звідти ж можна надіслати питання в чат.</p>'+html;mark();
+}
+// ---------- деталі одного числа й питання в чат
+let E=null,PN=null,ASK='';const EC={};
+const API='https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
+const CODE=(()=>{try{return localStorage.getItem('mlp_code')||''}catch(e){return''}})();
+/** звернення до сервера: читання, один повтор після обриву зв'язку */
+const api=(q,n)=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:'dash',q:Object.assign({code:CODE,d:'ruh'},q)}),credentials:'omit',redirect:'follow'}).then(r=>r.json()).catch(()=>{if(n)throw new Error('Немає зв’язку з сервером. Перевірте інтернет і натисніть «Оновити».');return new Promise(f=>setTimeout(f,2000)).then(()=>api(q,1))}).then(j=>{if(j&&j.ok===false)throw new Error(j.error);j=j.data||j;if(j.d&&j.d!=='ruh')throw new Error('Цей звіт доступний тімлідам і керівництву.');return j});
+/** деталі — за обраний період; той самий розрахунок (at), що й числа на екрані */
+const ekey=()=>D.at+'|'+range().join('|');
+const loadE=()=>{const k=ekey(),[a,b]=range();if(!EC[k])EC[k]=api({det:1,at:D.at,from:a,to:b}).then(async j=>{if(j.at!==D.at){delete EC[k];await loadD();return loadE()}j.key=k;return j}).catch(e=>{delete EC[k];throw e});return EC[k].then(j=>{if(j.key===ekey())E=j;return j})};
+const CN={st:'Початок',in:'Прийшло',oth:'Інше',g:'Успішно',s:'Брак',end:'Кінець'};
+const WHY={'запуск партії':'Нова партія почала маршрут','крок пропущено':'Тімлід пропустив крок: мінус тут, плюс на наступному','вибуття з партії':'Штуки забрали з партії','додано («+ Додати»)':'Штуки додали в партію','відокремлено між партіями':'Частину партії перенесли в іншу: у сумі зазвичай 0','повз необов’язковий R3.1':'Пішли на R4 без «8-ки кільця»: мінус на R3.1, плюс на R4','старт партії з середини маршруту':'Партію завели одразу з цього кроку','переїзд між будівлями':'Партія змінила будівлю','крок не записано — пройшли повз':'Наступний крок записали, а цей — ні','кроки записано не по черзі':'Дата наступного кроку раніша за попередній; далі вирівнюється','робота без партії':'Крок зробили без номера партії','ретро-історія':'Старі паперові листи, внесені пізніше','залишок між партіями':'Залишок перейшов з партії в партію','повернення з відділу якості / інше':'Штуки повернулися в партію'};
+const why=w=>WHY[w.replace(/'/g,'’')]||(/^ціла половина/.test(w)?'У браку лише статор або ротор, друга половина знову чекає збирання':'');
+const KEYS=['ALL','S1','S2','S3','S4','S5','S7','S6','S8','OV1','S9.1','S10','S11','S12','OV3','S9.2','S9.3','S13','READY','R1','R2','R1.1','R3','R3.1','R4','R5','R6','F4','F4п','F1S','F1R','F2','F3','F5','K2','GPO','GPW:Ж1','GPN:Ж1','GPW:П1','GPN:П1','GPW:П2','GPN:П2','GPW:Т1','GPN:Т1'],CK=['st','in','oth','g','s','end'];   // порядок — частина посилань: нові — лише в кінець
+const LK=['','П','Ж'],SK=['','ST','RT','MT'];
+const URL0='https://app.eney.tech/mlp/?pg=ruh';
+/** адреса числа: період-дата-місце-зона-потік фільтра-розмір-KV-потік-крок-колонка */
+const addr=p=>['q',F.p[0],F.d.replace(/-/g,''),LK.indexOf(F.L),F.Z?F.Z.slice(-1):0,SK.indexOf(F.S),F.T||0,F.K==='—'?'x':F.K||0,SK.indexOf(p.S),KEYS.indexOf(p.k),CK.indexOf(p.c)].join('-');
+function goAddr(h){const x=h.replace(/^#/,'').split('-');if(x[0]!=='q'||x.length!==11||!/^\d{8}$/.test(x[2]))return null;
+ const L=LK[+x[3]]||'',p={S:SK[+x[8]],k:KEYS[+x[9]],c:CK[+x[10]]};if(!p.S||!p.k||!p.c)return null;
+ const d=x[2].slice(0,4)+'-'+x[2].slice(4,6)+'-'+x[2].slice(6);if(!(d>=MIN&&d<=MAX))return null;
+ Object.assign(F,{p:{d:'day',w:'week',m:'month'}[x[1]]||'day',d,L,Z:L&&+x[4]?(L==='П'?String(+x[4]):'Ж2.'+(+x[4])):'',S:SK[+x[5]]||'',T:/^\d{4}$/.test(x[6])?x[6]:'',K:x[7]==='x'?'—':/^\d+$/.test(x[7])&&+x[7]?x[7]:''});return p}
+const isGP=k=>/^GP/.test(k);
+const ordOf=S=>(S==='ST'?(F.T==='3115'?O.STb:O.STv):O[S]).filter(k=>inZ(S,k));
+const keysOf=p=>p.k!=='ALL'?[p.k]:[...ordOf(p.S).filter(k=>!['F4п','F1S','F1R'].includes(k)),...(p.S==='MT'&&inZ('MT','K2')?['GPO']:[])];
+const cellsOf=(p,a,b)=>{const ks=keysOf(p),m=calc(p.S,a,b),g=ks.some(isGP)?calc('GP',a,b,/^GP[WN]:/.test(p.k)):{},t={st:0,in:0,oth:0,g:0,s:0,end:0,days:{},wi:{},wo:{},to:{}};
+ ks.forEach(k=>{const x=(isGP(k)?g:m)[k];if(!x)return;CK.forEach(c=>t[c]+=x[c]);for(const d in x.days){const y=t.days[d]=t.days[d]||{in:0,oth:0,g:0,s:0};for(const c in y)y[c]+=x.days[d][c]}for(const c of['wi','to'])for(const w in x[c])t[c][w]=(t[c][w]||0)+x[c][w];for(const w in x.wo)t.wo[w]=(t.wo[w]||0)+x.wo[w].q});return t};
+const facts=(p,f)=>{const V=E.V,ks=new Set(keysOf(p)),ok=(l,s,t,v,k)=>(!F.L||l===F.L)&&s===p.S&&(!F.T||t===F.T)&&(!F.K||v===F.K)&&ks.has(k);
+ return{op:E.op.filter(r=>ok(V[r[0]],V[r[1]],V[r[2]],V[r[3]],V[r[4]])).map(r=>({no:V[r[5]],q:r[6],d:V[r[7]],t:V[r[2]],kv:V[r[3]],k:V[r[4]]})),
+ ev:E.rows.filter(r=>f(D0(r[0]))&&ok(V[r[1]],V[r[2]],V[r[3]],V[r[4]],V[r[5]])).map(r=>({d:D0(r[0]),t:V[r[3]],kv:V[r[4]],k:V[r[5]],c:C[r[6]],no:V[r[7]],w:V[r[8]],y:V[r[9]],tx:V[r[10]],en:V[r[11]],nb:r[12],q:r[13]}))}};
+const D0=i=>E.days[i];
+const sum=(rows,f,g)=>{const o={};rows.forEach(r=>{const k=f(r);o[k]=(o[k]||0)+(g?g(r):r.q)});return Object.entries(o).filter(x=>x[1]).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1]))};
+const pc=(x,y)=>y?(x/y*100).toFixed(1).replace('.',',')+' %':'—';
+const wdays=(a,b)=>{let n=0,d=a;while(d<b){d=plus(d,1);if(![0,6].includes(dd(d).getDay()))n++}return n};
+/** рядки: [назва, число, примітка] */
+const list=(t,R,n=6,note)=>{if(!R.length)return'';const mx=Math.max(...R.map(r=>Math.abs(r[1])))||1,li=r=>`<li><span>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><b class="${r[1]<0?'neg':''}">${sg(r[1])}</b><i style="width:${Math.abs(r[1])/mx*100}%"></i></li>`;
+ return `${t?`<h3>${t}</h3>`:""}${note?`<p class="mut sm">${note}</p>`:''}<ul class="bl">${R.slice(0,n).map(li).join('')}</ul>`+(R.length>n?`<details class="more"><summary>Ще ${R.length-n}</summary><ul class="bl">${R.slice(n,300).map(li).join('')}</ul></details>`:'')};
+const prevR=()=>{const [a,b]=range();if(F.p==='week')return[plus(a,-7),plus(b,-7)];if(F.p==='month'){const e=plus(a,-1);return[e.slice(0,8)+'01',e]}const x=D.days.filter(d=>d<a&&![0,6].includes(dd(d).getDay())).pop();return x?[x,x]:['','']};
+const perT=()=>{const [a,b0]=range(),b=b0>MAX?MAX:b0;return a===b?ua(a)+'.'+a.slice(0,4):(a.slice(0,7)===b.slice(0,7)?a.slice(8):ua(a))+'–'+ua(b)+'.'+b.slice(0,4)};
+const stepT=p=>p.k==='ALL'?'Разом · '+SN[p.S]:p.k==='READY'?'Готові '+SN[p.S].toLowerCase():isGP(p.k)?(p.k==='GPO'?'Відкриті ящики':'Склад '+p.k.slice(4)+(p.k[2]==='N'?', без ящиків':'')):(CD[p.k]||p.k)+' '+N[p.k];
+const placeT=p=>{if(/^GP[WN]/.test(p.k))return'Готова продукція';if(!F.L)return'Печерськ і Жуляни';let z=F.Z;if(!z&&p.k!=='ALL')z=Object.keys(FL[F.L]).find(z=>FL[F.L][z].includes(p.k==='READY'?p.k+':'+p.S:p.k==='GPO'?'K2':p.k))||'';
+ return F.L==='П'?(z?'П3.'+z+' — Печерськ, '+z+' поверх':'Печерськ'):(z?z+' — Жуляни':'Жуляни')};
+const byDay=(x,c)=>Object.keys(x.days).sort().filter(d=>x.days[d][c]).map(d=>[ua(d)+', '+['нд','пн','вт','ср','чт','пт','сб'][dd(d).getDay()],x.days[d][c]]);
+const szT=(t,kv)=>(t||'?')+(kv&&kv!=='—'?' KV'+kv:', KV не вказано');
+function build(p){
+ const [a,b]=range(),x=cellsOf(p,a,b),c=p.c,v=x[c],gp=isGP(p.k),inR=d=>d>=a&&d<=b,H=[],M=[];let sub='';
+ const f=gp?null:facts(p,d=>d<=b),R=f?f.ev.filter(r=>inR(r.d)&&r.c===c):[];
+ const days=F.p==='day'?[]:byDay(x,c),top=days.length>1?[...days].sort((p,q)=>Math.abs(q[1])-Math.abs(p[1]))[0]:null;
+ const [pa,pb]=prevR(),px=pa&&pb>=MIN&&pa>=MIN.slice(0,8)+'01'?cellsOf(p,pa,pb):null,pn=px?(F.p==='day'?ua(pa):F.p==='week'?'весь минулий тиждень':'весь минулий місяць'):'';
+ const size=()=>{const S=sum(R,r=>szT(r.t,r.kv));return S.length>1?list('Розмір і KV',S,5):''};
+ const multi=()=>p.k==='ALL'?list('За кроками',sum(R,r=>(CD[r.k]||r.k)+' '+(N[r.k]||'')),8):'';
+ if(c==='s'){
+  const all=x.g+x.s;sub=p.k==='ALL'?'':pc(v,all)+' від '+fn(all)+' перевірених';if(px&&p.k!=='ALL'&&px.g+px.s)sub+=` · ${pn}: ${fn(px.s)} шт, ${pc(px.s,px.g+px.s)}`;
+  const rs=sum(R,r=>r.y||'причину не вказано');H.push(multi(),list('Причини',rs.map(r=>[r[0],r[1],pc(r[1],v)]),8));
+  const G={};f.ev.forEach(r=>{if(inR(r.d)&&(r.c==='g'||r.c==='s'))G[r.w]=(G[r.w]||0)+r.q});
+  H.push(list('Хто записав брак',sum(R,r=>r.w).map(r=>[r[0]||'—',r[1],pc(r[1],G[r[0]])+' від своїх '+fn(G[r[0]])]),6,'Людина, яка виявила брак, не обов’язково та, що його допустила.'));
+  H.push(list('Дні',days,7),list('Партії',sum(R,r=>r.no||'без партії').map(r=>[r[0],r[1],sum(R.filter(y=>(y.no||'без партії')===r[0]),y=>y.y||'причину не вказано').slice(0,2).map(y=>y[0]).join(', ')]),6),size());
+  if(p.k!=='ALL')M.push('Брак '+pc(v,all)+' від '+fn(all)+' перевірених');M.push('Причини: '+rs.slice(0,3).map(r=>r[0]+' '+fn(r[1])).join(', ')+(rs.length>3?', інші':''));
+ }else if(c==='g'){
+  if(px)sub=pn+': '+fn(px.g)+' шт';
+  if(!gp){const wd={};R.forEach(r=>(wd[r.w]=wd[r.w]||new Set()).add(r.d));H.push(list(p.k==='READY'?'Хто видав':'Хто зробив',sum(R,r=>r.w).map(r=>[r[0]||'—',r[1],F.p==='day'?'':wd[r[0]].size+' дн. · '+fn(Math.round(r[1]/wd[r[0]].size))+' за день']),8));
+   const nb=R.filter(r=>r.nb).reduce((s,r)=>s+r.q,0);if(nb)H.push(`<p class="sm">З них без партії: <b>${fn(nb)}</b></p>`);
+   const to=Object.entries(x.to).filter(r=>r[1]).sort((p,q)=>q[1]-p[1]).map(r=>[nm(r[0]),r[1]]);if(to.length)H.push(list('Куди пішло далі',to));
+   M.push('Людей: '+Object.keys(wd).length)}
+  H.push(list(/^GP[WN]/.test(p.k)?'Дні відвантаження':'Дні',days,7),gp?gpSize(p,'g',a,b):size());
+ }else if(c==='in'){
+  if(px)sub=pn+': '+fn(px.in)+' шт';const s=Object.entries(x.wi).filter(r=>r[1]).sort((p,q)=>q[1]-p[1]);
+  H.push(list('Звідки',s.map(r=>[r[0].replace(/^крок /,'з кроку '),r[1]]),8),list('Дні',days,7),gp?gpSize(p,'in',a,b):size());M.push('Звідки: '+s.slice(0,3).map(r=>r[0].replace(/^крок /,'')+' '+fn(r[1])).join(', '));
+ }else if(c==='oth'){
+  sub='рух, який не є звичайним проходженням кроку';const s=Object.entries(x.wo).filter(r=>r[1]).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1]));
+  const nul=f?[...new Set(R.map(r=>r.y))].filter(w=>!x.wo[w]):[];
+  const block=(w,q)=>{const rr=f?R.filter(r=>r.y===w):[];const g={};rr.forEach(r=>{const k=[r.no,r.d,r.w,r.tx].join('|');(g[k]=g[k]||Object.assign({},r,{q:0})).q+=r.q});
+   const li=Object.values(g).filter(r=>r.q).sort((p,q)=>Math.abs(q.q)-Math.abs(p.q)).map(r=>[(r.no||r.w||'—'),r.q,[ua(r.d),r.no?r.w:'',r.tx,r.en?'внесено '+ua(r.en):''].filter(Boolean).join(' · ')]);
+   return `<div class="why"><h3><span>${esc(w[0].toUpperCase()+w.slice(1))}</span><b class="${q<0?'neg':''}">${q>0?'+':''}${sg(q)}</b></h3>${why(w)?`<p class="mut sm">${esc(why(w))}</p>`:''}${list('',li,4)}</div>`};
+  H.push(s.map(r=>block(r[0],r[1])).join(''));
+  if(nul.length)H.push(`<details class="more"><summary>Рухи, що в сумі дали 0: ${nul.length}</summary>${nul.map(w=>block(w,0)).join('')}</details>`);
+  M.push('Складається з: '+s.slice(0,3).map(r=>r[0]+' '+(r[1]>0?'+':'')+sg(r[1])).join(', ')+(s.length>3?', інше':''));
+ }else{
+  const t=c==='st'?plus(a,-1):b>MAX?MAX:b;sub='станом на '+(c==='st'?'ранок '+ua(a):'кінець '+ua(t));
+  if(!gp){const q={},l={},z={};const put=(no,n,d,r)=>{q[no]=(q[no]||0)+n;if(d>(l[no]||''))l[no]=d;z[no]=r};f.op.forEach(r=>put(r.no||'без партії',r.q,r.d,r));f.ev.forEach(r=>{if(r.d<=t)put(r.no||'без партії',r.c==='g'||r.c==='s'?-r.q:r.q,r.d,r)});
+   const B=Object.keys(q).filter(n=>q[n]).map(n=>({n,q:q[n],w:wdays(l[n],t),l:l[n],r:z[n]})),idle=B.filter(y=>y.w>=5),iq=idle.reduce((s,y)=>s+y.q,0),now=c==='end'&&t===MAX;
+   if(B.length)H.push(`<div class="kp"><div><b>${fn(B.length)}</b><span>партій</span></div><div><b class="${iq?'neg':''}">${fn(iq)}</b><span>шт чекають 5+ роб. днів (${fn(idle.length)} партій)</span></div></div>`);
+   if(p.k==='ALL')H.push(list('За кроками',keysOf(p).map(k=>{const y=cellsOf({S:p.S,k,c},a,b);return[k==='READY'?'Готові':k==='GPO'?'Відкриті ящики':(CD[k]||k)+' '+N[k],y[c]]}).filter(r=>r[1]).sort((p,q)=>q[1]-p[1]),20));
+   const row=y=>[y.n,y.q,(y.w?'чекає '+y.w+' роб. дн.':'рух '+ua(y.l))+(now&&E.tare[y.n]?' · '+E.tare[y.n]:'')+(F.T&&F.K?'':' · '+szT(y.r.t,y.r.kv))];
+   if(idle.length)H.push(list('Найдовше чекають',idle.sort((p,q)=>q.w-p.w||q.q-p.q).map(row),6));
+   H.push(list('Найбільші партії',B.sort((p,q)=>q.q-p.q).map(row),6));
+   M.push(`Партій: ${fn(B.length)}, чекають 5+ роб. днів: ${fn(idle.length)} (${fn(iq)} шт)`);
+  }else H.push(gpSize(p,c,a,b));
+  M.push('За період: '+(x.end-x.st>0?'+':'')+sg(x.end-x.st)+' шт');
+ }
+ if(top&&['s','g','in'].includes(c))M.push('Найбільше: '+top[0].slice(0,5)+' — '+fn(top[1])+' шт');
+ return{v,sub,html:H.filter(Boolean).join('')||'<p class="mut">Деталей немає</p>',msg:M}}
+/** ящики й склади ГП: склад числа за розміром і KV */
+function gpSize(p,c,a,b){const W=D.W,o={},all=/^GP[WN]:/.test(p.k),ok=(l,s,t,v,k)=>s==='GP'&&(all?k+':'+l===p.k:k===p.k&&(!F.L||l===F.L))&&(!F.T||t===F.T)&&(!F.K||v===F.K),add=(t,v,q)=>{const k=szT(t,v);o[k]=(o[k]||0)+q};
+ if(c==='st'||c==='end')D.op.forEach(r=>{if(ok(W[r[0]],W[r[1]],W[r[2]],W[r[3]],W[r[4]]))add(W[r[2]],W[r[3]],r[5])});
+ D.rows.forEach(r=>{const d=D.days[r[0]];if(!ok(W[r[1]],W[r[2]],W[r[3]],W[r[4]],W[r[5]]))return;if(c==='st'?d<a:c==='end'?d<=b:d>=a&&d<=b&&C[r[6]]===c)add(W[r[3]],W[r[4]],(c==='st'||c==='end')&&r[6]>1?-r[9]:r[9])});
+ return list('Розмір і KV',Object.entries(o).filter(x=>x[1]).sort((p,q)=>q[1]-p[1]),12)}
+const colT=p=>p.c==='g'&&p.k==='READY'?'Видано на збирання':p.c==='g'&&p.k==='GPO'?'Передано на склад':p.c==='g'&&/^GP[WN]/.test(p.k)?'Відвантажено':p.c==='st'?'Залишок на початок':p.c==='end'?'Залишок на кінець':CN[p.c];
+const filT=()=>(F.T||'усі розміри')+(F.K?F.K==='—'?', KV не вказано':' KV'+F.K:'');
+const msg=(p,r)=>[`*${colT(p)} ${r.v>0&&p.c==='oth'?'+':''}${sg(r.v)} шт · ${stepT(p)}*`,`${placeT(p)} · ${filT()} · ${perT()}`,...r.msg,URL0+'#'+addr(p),'',ASK.trim()?'*Питання:* '+ASK.trim():'*Питання:* '].join('\n').replace(/\u00a0/g,' ');
+const pnl=$('pn');let LAST=null;
+async function openP(p,keep){PN=p;if(!keep)ASK='';pnl.hidden=false;document.body.classList.add('po');
+ if(!E||E.key!==ekey()){$('pb').innerHTML='<p class="mut">Завантаження деталей…</p>';$('ph').textContent=stepT(p);try{await loadE()}catch(e){$('pb').innerHTML='<p class="neg">Не вдалося завантажити деталі. Закрийте і спробуйте ще раз.</p>';return}if(PN!==p||!E||E.key!==ekey())return}
+ const r=build(p);p.r=r;$('ph').innerHTML=`<span class="mut sm">${esc(placeT(p))} · ${esc(filT())} · ${esc(perT())}</span><strong>${esc(stepT(p))}</strong><em><b>${r.v>0&&p.c==='oth'?'+':''}${sg(r.v)}</b> ${esc(colT(p).toLowerCase())}, шт</em>${r.sub?`<span class="mut sm">${esc(r.sub)}</span>`:''}`;
+ $('pb').innerHTML=r.html;$('pb').scrollTop=0;$('pq').hidden=true;$('pa').hidden=false;mark()}
+function closeP(){const p=PN;PN=null;pnl.hidden=true;document.body.classList.remove('po');mark();if(p&&LAST){const el=document.querySelector(`[data-c="${CSS.escape(LAST)}"]`);if(el)el.focus({preventScroll:true})}}
+const mark=()=>document.querySelectorAll('[data-c]').forEach(e=>e.classList.toggle('sel',!!PN&&e.dataset.c===PN.S+'|'+PN.k+'|'+PN.c));
+const upd=()=>{const t=msg(PN,PN.r);$('pt').textContent=t;$('wa').href='https://wa.me/?text='+encodeURIComponent(t)};
+$('px').onclick=()=>{closeP();setH('')};
+$('pa').onclick=()=>{$('pa').hidden=true;$('pq').hidden=false;$('ask').value=ASK;upd();$('ask').focus()};
+$('ask').oninput=e=>{ASK=e.target.value;upd()};
+$('cp').onclick=async()=>{const t=msg(PN,PN.r);let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){ok=false;const s=getSelection(),g=document.createRange();g.selectNodeContents($('pt'));s.removeAllRanges();s.addRange(g);try{ok=document.execCommand('copy')}catch(x){}}
+ $('cp').textContent=ok?'Скопійовано ✓':'Виділено — скопіюйте вручну';setTimeout(()=>$('cp').textContent='Скопіювати',2500)};
+let HS='';const setH=h=>{HS=h;if(location.hash.replace(/^#/,'')!==h)location.hash=h};
+const fromH=()=>{const h=location.hash.replace(/^#/,'');if(h===HS&&(PN||!h))return;HS=h;const p=h&&goAddr(h);if(p){draw();LAST=p.S+'|'+p.k+'|'+p.c;openP(p);const el=document.querySelector(`[data-c="${CSS.escape(LAST)}"]`);if(el)el.scrollIntoView({block:'center'})}else if(PN)closeP()};
+document.addEventListener('click',e=>{const dy=e.target.closest('[data-day]');if(dy){F.p='day';F.d=dy.dataset.day;redo();return}
+ const c=e.target.closest('[data-k]');if(c){F[c.dataset.k]=c.dataset.v;if(c.dataset.k==='L')F.Z='';if(c.dataset.k==='Z')F.S='';redo();return}
+ const n=e.target.closest('[data-c]');if(n){const [S,k,x]=n.dataset.c.split('|');LAST=n.dataset.c;const p={S,k,c:x};openP(p);setH(addr(p))}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PN){closeP();setH('')}});
+addEventListener('hashchange',fromH);
+const redo=()=>{if(PN){closeP();setH('')}draw();clearTimeout(PT);PT=setTimeout(()=>loadE().catch(()=>{}),700)};let PT=0;   // деталі періоду — наперед
+const go=n=>{const [a,b]=range();let d=n>0?plus(b,1):plus(a,-1);if(F.p==='day')while([0,6].includes(dd(d).getDay())&&!D.days.includes(d)&&d>MIN&&d<MAX)d=plus(d,n);F.d=d<MIN?MIN:d>MAX?MAX:d;redo()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('dt').onchange=e=>{const v=e.target.value;if(v&&v>=MIN&&v<=MAX){F.d=v;redo()}};
+const loadD=async fresh=>{const j=await api(fresh?{fresh:1}:{});if(j.wait)throw new Error('Звіт рахується вперше. Відкрийте його за кілька хвилин.');
+ D=j;MIN=D.F;const l=D.days[D.days.length-1]||'';MAX=l>D.today?l:D.today;YD=D.days.filter(d=>d<D.today&&![0,6].includes(dd(d).getDay())).pop()||'';
+ if(!(F.d>=MIN&&F.d<=MAX))F.d=D.days.includes(D.today)?D.today:l||D.today;
+ $('ft').textContent='Дані на '+D.snap+', історія з '+ua(MIN)+'.'+MIN.slice(0,4)+(D.late?' · партій, які ще не враховано: '+D.late:'')+' · '+PAGE_VERSION;draw()};
+const boot=async fresh=>{const b=$('rf');b.disabled=true;b.textContent='Оновлення…';
+ try{await loadD(fresh);HS=null;fromH();if(HS===null)HS='';loadE().catch(()=>{})}
+ catch(e){const t=`<p class="neg">${esc(e.message)}</p>`+(/не зареєстровано/.test(e.message)?'<p><a class="bb" href="./" target="_top">Відкрити Вулик</a></p>':'');if(D)$('ft').innerHTML=t;else $('out').innerHTML=t}
+ b.disabled=false;b.textContent='Оновити'};
+$('rf').onclick=()=>boot(1);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!PN&&Date.now()-D.at>600000)boot()});
+if(window.parent!==window)$('h1').hidden=true;   // в оболонці Вулика назва вже в шапці
+if(CODE)boot();else $('out').innerHTML='<p>Телефон не зареєстровано у Вулику.</p><p><a class="bb" href="./" target="_top">Відкрити Вулик</a></p>';
+}
+</script></body></html>
