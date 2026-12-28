@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Вулик · Р-21 «Рух за кроками». Версія: ruh.html v1 · 27.12.2026 — перша версія (рішення Андрія 24–27.12): баланс кожного кроку за день, тиждень, місяць;
+<!-- Вулик · Р-21 «Рух за кроками». Версія: ruh.html v2 · 28.12.2026 — «у виробництві» замість «у потоці»; посилання GP:<склад> (у ящиках і без них разом); пояснення звірки з Р-15 (Андрій 28.12).
+     v1 · 27.12.2026 — перша версія (рішення Андрія 24–27.12): баланс кожного кроку за день, тиждень, місяць;
      натискання числа — деталі й питання в чат. Дані — apiDash d=ruh (Ruh.gs). Відкривається в оболонці Вулика: ?pg=ruh#q-… (index.html) -->
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Рух за кроками · Вулик</title>
@@ -59,7 +60,8 @@ details{padding:0 14px 14px}
 <p><b>Поверхи й зони</b> — за кроком. Печерськ — за аркушем «Поверхи»; готові статори — 2 поверх, готові ротори — 3. Жуляни: F і K та готові ротори — Ж2.1, решта — Ж2.2.</p>
 <p><b>Разом</b> — лише «Початок», «Брак» і «Кінець»: одна деталь проходить багато кроків, тому сума «Прийшло» чи «Успішно» за кроками порахувала б її кілька разів.</p>
 <p><b>Разом для двигунів</b> — від зібраних на F1. Статори й ротори перед F1 у суму не входять, бо це ще не двигуни.</p>
-<p><b>Готова продукція</b> — двигуни в ящиках і без них. Відкриті ящики ще на виробництві, тому вони в потоці двигунів; повний ящик переходить на склад. Склади показано всі, незалежно від обраної локації. «Без ящиків» — двигуни, які склад веде за назвою: повернення від покупця й інші типорозміри.</p>
+<p><b>Готова продукція</b> — двигуни в ящиках і без них. Відкриті ящики ще на виробництві, тому вони в сумі «Разом у виробництві»; повний ящик переходить на склад. Склади показано всі, незалежно від обраної локації. «Без ящиків» — двигуни, які склад веде за назвою: повернення від покупця й інші типорозміри.</p>
+<p><b>Звірка з Р-15 «Склад»</b> — «Двигуни» на локаціях цеху там — це черга на K2 разом із відкритими ящиками звідси. Локації АНТ, ВОЛ, ІНШ, РНД у Р-21 не входять.</p>
 <p><b>День запису</b> — фактичний час роботи. Виправлення й скасування враховано заднім числом.</p></details></section>
 <p class="mut sm" id="ft"></p>
 </main>
@@ -98,7 +100,7 @@ const FL={П:{1:['S1','S2','S3','S4','F5','K2'],2:['S5','S7','S6','S8','OV1','S9
  Ж:{'Ж2.1':['F4','READY:RT','F4п','F1S','F1R','F2','F3','F5','K2'],'Ж2.2':[...O.STv.slice(0,-1),'READY:ST','R1','R2','R1.1','R3','R3.1','R4','R5','R6']}};
 const inZ=(s,k)=>!F.Z||!F.L||FL[F.L][F.Z].includes(k==='READY'?k+':'+s:k);
 const SN={ST:'Статори',RT:'Ротори',MT:'Двигуни'},C=['in','oth','g','s','nb','nr'];
-const PAGE_VERSION='ruh.html v1 · 27.12.2026';
+const PAGE_VERSION='ruh.html v2 · 28.12.2026';
 const F={p:'day',d:'',L:'',Z:'',S:'',T:'',K:''};let D,MIN,MAX,YD='';
 try{Object.assign(F,JSON.parse(localStorage.getItem('mlp_ruh')||'{}'),{d:''})}catch(e){}
 const dd=s=>new Date(s+'T12:00:00'),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -140,7 +142,7 @@ function draw(){
   // разом: лише початок, брак і кінець; двигуни — від зібраних на F1 (до F1 — окремі статори й ротори)
   const Q=ord.filter(k=>S!=='MT'||!['F4п','F1S','F1R'].includes(k)),T=E();
   Q.forEach(k=>{const x=m[k];if(x){T.st+=x.st;T.s+=x.s;T.end+=x.end}});
-  if(Q.length)body+=`<tr class="tot"><td class="name">Разом ${zn?'· '+zn:'у потоці'}</td>${num(T.st,'b',S+'|ALL|st')}<td></td><td></td><td class="ok"></td>${num(T.s,'s',S+'|ALL|s')}${num(T.end,'e',S+'|ALL|end')}<td></td></tr>`;
+  if(Q.length)body+=`<tr class="tot"><td class="name">Разом ${zn?'· '+zn:'у виробництві'}</td>${num(T.st,'b',S+'|ALL|st')}<td></td><td></td><td class="ok"></td>${num(T.s,'s',S+'|ALL|s')}${num(T.end,'e',S+'|ALL|end')}<td></td></tr>`;
   if(S==='MT'&&ord.includes('K2')){const w=calc('GP',a,b,true),ks=Object.keys(w).filter(k=>/^GP[WN]:/.test(k)&&(w[k].st||w[k].end||w[k].in||w[k].g||w[k].oth)).sort((p,q)=>p.slice(4).localeCompare(q.slice(4))||(p<q?1:-1)),G=E();
    ks.forEach(k=>['st','in','oth','g','s','end'].forEach(c=>G[c]+=w[k][c]));
    body+=`<tr class="gh"><td colspan="8">Готова продукція на складах</td></tr><tr class="hh"><th class="name">Склад</th><th>Початок</th><th>+ Прийшло</th><th>± Інше</th><th class="hg">Відвантажено клієнтам</th><th></th><th class="he">Кінець</th><th>Зміна залишку</th></tr>`+ks.map(k=>row(k,w[k])).join('')+`<tr class="tot"><td class="name">Разом на складах ГП</td>${cells(G)}</tr>`}
@@ -159,7 +161,7 @@ const loadE=()=>{const k=ekey(),[a,b]=range();if(!EC[k])EC[k]=api({det:1,at:D.at
 const CN={st:'Початок',in:'Прийшло',oth:'Інше',g:'Успішно',s:'Брак',end:'Кінець'};
 const WHY={'запуск партії':'Нова партія почала маршрут','крок пропущено':'Тімлід пропустив крок: мінус тут, плюс на наступному','вибуття з партії':'Штуки забрали з партії','додано («+ Додати»)':'Штуки додали в партію','відокремлено між партіями':'Частину партії перенесли в іншу: у сумі зазвичай 0','повз необов’язковий R3.1':'Пішли на R4 без «8-ки кільця»: мінус на R3.1, плюс на R4','старт партії з середини маршруту':'Партію завели одразу з цього кроку','переїзд між будівлями':'Партія змінила будівлю','крок не записано — пройшли повз':'Наступний крок записали, а цей — ні','кроки записано не по черзі':'Дата наступного кроку раніша за попередній; далі вирівнюється','робота без партії':'Крок зробили без номера партії','ретро-історія':'Старі паперові листи, внесені пізніше','залишок між партіями':'Залишок перейшов з партії в партію','повернення з відділу якості / інше':'Штуки повернулися в партію'};
 const why=w=>WHY[w.replace(/'/g,'’')]||(/^ціла половина/.test(w)?'У браку лише статор або ротор, друга половина знову чекає збирання':'');
-const KEYS=['ALL','S1','S2','S3','S4','S5','S7','S6','S8','OV1','S9.1','S10','S11','S12','OV3','S9.2','S9.3','S13','READY','R1','R2','R1.1','R3','R3.1','R4','R5','R6','F4','F4п','F1S','F1R','F2','F3','F5','K2','GPO','GPW:Ж1','GPN:Ж1','GPW:П1','GPN:П1','GPW:П2','GPN:П2','GPW:Т1','GPN:Т1'],CK=['st','in','oth','g','s','end'];   // порядок — частина посилань: нові — лише в кінець
+const KEYS=['ALL','S1','S2','S3','S4','S5','S7','S6','S8','OV1','S9.1','S10','S11','S12','OV3','S9.2','S9.3','S13','READY','R1','R2','R1.1','R3','R3.1','R4','R5','R6','F4','F4п','F1S','F1R','F2','F3','F5','K2','GPO','GPW:Ж1','GPN:Ж1','GPW:П1','GPN:П1','GPW:П2','GPN:П2','GPW:Т1','GPN:Т1','GP:Ж1','GP:П1','GP:П2','GP:Т1'],CK=['st','in','oth','g','s','end'];   // порядок — частина посилань: нові — лише в кінець
 const LK=['','П','Ж'],SK=['','ST','RT','MT'];
 const URL0='https://app.eney.tech/mlp/?pg=ruh';
 /** адреса числа: період-дата-місце-зона-потік фільтра-розмір-KV-потік-крок-колонка */
@@ -170,8 +172,8 @@ function goAddr(h){const x=h.replace(/^#/,'').split('-');if(x[0]!=='q'||x.length
  Object.assign(F,{p:{d:'day',w:'week',m:'month'}[x[1]]||'day',d,L,Z:L&&+x[4]?(L==='П'?String(+x[4]):'Ж2.'+(+x[4])):'',S:SK[+x[5]]||'',T:/^\d{4}$/.test(x[6])?x[6]:'',K:x[7]==='x'?'—':/^\d+$/.test(x[7])&&+x[7]?x[7]:''});return p}
 const isGP=k=>/^GP/.test(k);
 const ordOf=S=>(S==='ST'?(F.T==='3115'?O.STb:O.STv):O[S]).filter(k=>inZ(S,k));
-const keysOf=p=>p.k!=='ALL'?[p.k]:[...ordOf(p.S).filter(k=>!['F4п','F1S','F1R'].includes(k)),...(p.S==='MT'&&inZ('MT','K2')?['GPO']:[])];
-const cellsOf=(p,a,b)=>{const ks=keysOf(p),m=calc(p.S,a,b),g=ks.some(isGP)?calc('GP',a,b,/^GP[WN]:/.test(p.k)):{},t={st:0,in:0,oth:0,g:0,s:0,end:0,days:{},wi:{},wo:{},to:{}};
+const keysOf=p=>/^GP:/.test(p.k)?['GPW'+p.k.slice(2),'GPN'+p.k.slice(2)]:p.k!=='ALL'?[p.k]:[...ordOf(p.S).filter(k=>!['F4п','F1S','F1R'].includes(k)),...(p.S==='MT'&&inZ('MT','K2')?['GPO']:[])];
+const cellsOf=(p,a,b)=>{const ks=keysOf(p),m=calc(p.S,a,b),g=ks.some(isGP)?calc('GP',a,b,/^GP[WN]?:/.test(p.k)):{},t={st:0,in:0,oth:0,g:0,s:0,end:0,days:{},wi:{},wo:{},to:{}};
  ks.forEach(k=>{const x=(isGP(k)?g:m)[k];if(!x)return;CK.forEach(c=>t[c]+=x[c]);for(const d in x.days){const y=t.days[d]=t.days[d]||{in:0,oth:0,g:0,s:0};for(const c in y)y[c]+=x.days[d][c]}for(const c of['wi','to'])for(const w in x[c])t[c][w]=(t[c][w]||0)+x[c][w];for(const w in x.wo)t.wo[w]=(t.wo[w]||0)+x.wo[w].q});return t};
 const facts=(p,f)=>{const V=E.V,ks=new Set(keysOf(p)),ok=(l,s,t,v,k)=>(!F.L||l===F.L)&&s===p.S&&(!F.T||t===F.T)&&(!F.K||v===F.K)&&ks.has(k);
  return{op:E.op.filter(r=>ok(V[r[0]],V[r[1]],V[r[2]],V[r[3]],V[r[4]])).map(r=>({no:V[r[5]],q:r[6],d:V[r[7]],t:V[r[2]],kv:V[r[3]],k:V[r[4]]})),
@@ -185,8 +187,8 @@ const list=(t,R,n=6,note)=>{if(!R.length)return'';const mx=Math.max(...R.map(r=>
  return `${t?`<h3>${t}</h3>`:""}${note?`<p class="mut sm">${note}</p>`:''}<ul class="bl">${R.slice(0,n).map(li).join('')}</ul>`+(R.length>n?`<details class="more"><summary>Ще ${R.length-n}</summary><ul class="bl">${R.slice(n,300).map(li).join('')}</ul></details>`:'')};
 const prevR=()=>{const [a,b]=range();if(F.p==='week')return[plus(a,-7),plus(b,-7)];if(F.p==='month'){const e=plus(a,-1);return[e.slice(0,8)+'01',e]}const x=D.days.filter(d=>d<a&&![0,6].includes(dd(d).getDay())).pop();return x?[x,x]:['','']};
 const perT=()=>{const [a,b0]=range(),b=b0>MAX?MAX:b0;return a===b?ua(a)+'.'+a.slice(0,4):(a.slice(0,7)===b.slice(0,7)?a.slice(8):ua(a))+'–'+ua(b)+'.'+b.slice(0,4)};
-const stepT=p=>p.k==='ALL'?'Разом · '+SN[p.S]:p.k==='READY'?'Готові '+SN[p.S].toLowerCase():isGP(p.k)?(p.k==='GPO'?'Відкриті ящики':'Склад '+p.k.slice(4)+(p.k[2]==='N'?', без ящиків':'')):(CD[p.k]||p.k)+' '+N[p.k];
-const placeT=p=>{if(/^GP[WN]/.test(p.k))return'Готова продукція';if(!F.L)return'Печерськ і Жуляни';let z=F.Z;if(!z&&p.k!=='ALL')z=Object.keys(FL[F.L]).find(z=>FL[F.L][z].includes(p.k==='READY'?p.k+':'+p.S:p.k==='GPO'?'K2':p.k))||'';
+const stepT=p=>p.k==='ALL'?'Разом · '+SN[p.S]:p.k==='READY'?'Готові '+SN[p.S].toLowerCase():isGP(p.k)?(p.k==='GPO'?'Відкриті ящики':'Склад '+p.k.split(':')[1]+(p.k[2]==='N'?', без ящиків':'')):(CD[p.k]||p.k)+' '+N[p.k];
+const placeT=p=>{if(/^GP[WN:]/.test(p.k))return'Готова продукція';if(!F.L)return'Печерськ і Жуляни';let z=F.Z;if(!z&&p.k!=='ALL')z=Object.keys(FL[F.L]).find(z=>FL[F.L][z].includes(p.k==='READY'?p.k+':'+p.S:p.k==='GPO'?'K2':p.k))||'';
  return F.L==='П'?(z?'П3.'+z+' — Печерськ, '+z+' поверх':'Печерськ'):(z?z+' — Жуляни':'Жуляни')};
 const byDay=(x,c)=>Object.keys(x.days).sort().filter(d=>x.days[d][c]).map(d=>[ua(d)+', '+['нд','пн','вт','ср','чт','пт','сб'][dd(d).getDay()],x.days[d][c]]);
 const szT=(t,kv)=>(t||'?')+(kv&&kv!=='—'?' KV'+kv:', KV не вказано');
@@ -210,7 +212,7 @@ function build(p){
    const nb=R.filter(r=>r.nb).reduce((s,r)=>s+r.q,0);if(nb)H.push(`<p class="sm">З них без партії: <b>${fn(nb)}</b></p>`);
    const to=Object.entries(x.to).filter(r=>r[1]).sort((p,q)=>q[1]-p[1]).map(r=>[nm(r[0]),r[1]]);if(to.length)H.push(list('Куди пішло далі',to));
    M.push('Людей: '+Object.keys(wd).length)}
-  H.push(list(/^GP[WN]/.test(p.k)?'Дні відвантаження':'Дні',days,7),gp?gpSize(p,'g',a,b):size());
+  H.push(list(/^GP[WN:]/.test(p.k)?'Дні відвантаження':'Дні',days,7),gp?gpSize(p,'g',a,b):size());
  }else if(c==='in'){
   if(px)sub=pn+': '+fn(px.in)+' шт';const s=Object.entries(x.wi).filter(r=>r[1]).sort((p,q)=>q[1]-p[1]);
   H.push(list('Звідки',s.map(r=>[r[0].replace(/^крок /,'з кроку '),r[1]]),8),list('Дні',days,7),gp?gpSize(p,'in',a,b):size());M.push('Звідки: '+s.slice(0,3).map(r=>r[0].replace(/^крок /,'')+' '+fn(r[1])).join(', '));
@@ -239,11 +241,11 @@ function build(p){
  if(top&&['s','g','in'].includes(c))M.push('Найбільше: '+top[0].slice(0,5)+' — '+fn(top[1])+' шт');
  return{v,sub,html:H.filter(Boolean).join('')||'<p class="mut">Деталей немає</p>',msg:M}}
 /** ящики й склади ГП: склад числа за розміром і KV */
-function gpSize(p,c,a,b){const W=D.W,o={},all=/^GP[WN]:/.test(p.k),ok=(l,s,t,v,k)=>s==='GP'&&(all?k+':'+l===p.k:k===p.k&&(!F.L||l===F.L))&&(!F.T||t===F.T)&&(!F.K||v===F.K),add=(t,v,q)=>{const k=szT(t,v);o[k]=(o[k]||0)+q};
+function gpSize(p,c,a,b){const W=D.W,o={},all=/^GP[WN]?:/.test(p.k),kk=keysOf(p),ok=(l,s,t,v,k)=>s==='GP'&&(all?kk.includes(k+':'+l):k===p.k&&(!F.L||l===F.L))&&(!F.T||t===F.T)&&(!F.K||v===F.K),add=(t,v,q)=>{const k=szT(t,v);o[k]=(o[k]||0)+q};
  if(c==='st'||c==='end')D.op.forEach(r=>{if(ok(W[r[0]],W[r[1]],W[r[2]],W[r[3]],W[r[4]]))add(W[r[2]],W[r[3]],r[5])});
  D.rows.forEach(r=>{const d=D.days[r[0]];if(!ok(W[r[1]],W[r[2]],W[r[3]],W[r[4]],W[r[5]]))return;if(c==='st'?d<a:c==='end'?d<=b:d>=a&&d<=b&&C[r[6]]===c)add(W[r[3]],W[r[4]],(c==='st'||c==='end')&&r[6]>1?-r[9]:r[9])});
  return list('Розмір і KV',Object.entries(o).filter(x=>x[1]).sort((p,q)=>q[1]-p[1]),12)}
-const colT=p=>p.c==='g'&&p.k==='READY'?'Видано на збирання':p.c==='g'&&p.k==='GPO'?'Передано на склад':p.c==='g'&&/^GP[WN]/.test(p.k)?'Відвантажено':p.c==='st'?'Залишок на початок':p.c==='end'?'Залишок на кінець':CN[p.c];
+const colT=p=>p.c==='g'&&p.k==='READY'?'Видано на збирання':p.c==='g'&&p.k==='GPO'?'Передано на склад':p.c==='g'&&/^GP[WN:]/.test(p.k)?'Відвантажено':p.c==='st'?'Залишок на початок':p.c==='end'?'Залишок на кінець':CN[p.c];
 const filT=()=>(F.T||'усі розміри')+(F.K?F.K==='—'?', KV не вказано':' KV'+F.K:'');
 const msg=(p,r)=>[`*${colT(p)} ${r.v>0&&p.c==='oth'?'+':''}${sg(r.v)} шт · ${stepT(p)}*`,`${placeT(p)} · ${filT()} · ${perT()}`,...r.msg,URL0+'#'+addr(p),'',ASK.trim()?'*Питання:* '+ASK.trim():'*Питання:* '].join('\n').replace(/\u00a0/g,' ');
 const pnl=$('pn');let LAST=null;
