@@ -795,7 +795,7 @@
   .tbsel{font-size:12.5px;padding:1px 2px;margin:0;width:auto;height:24px}.tbrate{width:66px;font-size:12.5px;padding:1px 5px;margin:0;text-align:right;height:24px}
   .tbdl{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:5px}.tbdl td{padding:2px 0 2px 12px;border-top:1px solid #EEF2F5;vertical-align:top;white-space:nowrap}.tbdl td:first-child{padding-left:0;white-space:normal}.tbdl .r{text-align:right;font-variant-numeric:tabular-nums}.tbdl tr.t td{font-weight:700;border-top:1px solid #C5D0D7}.tbdl tr.z td{color:#8A99A3}
   td.tbm1,.tbk.tbm1{background:#F3A49C;color:#6E1610}td.tbm2,.tbk.tbm2{background:#FBDAD6;color:#8C231B}td.tbm3,.tbk.tbm3{background:#fff;color:#1D2B33}td.tbm4,.tbk.tbm4{background:#D3EEDD;color:#1B6B43}td.tbm5,.tbk.tbm5{background:#92D3AC;color:#0D4A2B}.tbk{display:inline-block;padding:0 7px;border-radius:5px;margin-right:5px;border:1px solid #DDE4E8}.tbk.tbS{background:#E2E8FB;color:#2a52be}
-  table.tbu th.tbd,table.tbu td.tbc{min-width:46px}table.tbu td.tbc{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}table.tbu tfoot td.tbd{font-size:10.5px;padding:2px 3px}
+  table.tbmm th.tbd{min-width:38px}table.tbu th.tbd,table.tbu td.tbc{min-width:46px}table.tbu td.tbc{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}table.tbu tfoot td.tbd{font-size:10.5px;padding:2px 3px}
   td.tbS{background:#E2E8FB;color:#2a52be}td.tbV{background:#DFF3E7;color:#1F7A4D}td.tbV.tbau{background:#F0F9F3;color:#6FB48C}td.tbX{background:#EEF1F3;color:#5F6B72}td.tbact,.tbact.tbsw{box-shadow:inset 0 0 0 9px #D5DBDF}.tbfill{margin-left:4px;padding:2px 6px;font-size:11px;border:1px solid #C5D0D7;border-radius:6px;background:#fff;cursor:pointer;color:#2a52be;font-weight:600}td.tbout{background:#E9EDF0;color:#A7B3BA;cursor:not-allowed}.tbend{background:#FDE3E1;color:#B3261E}table.tbt .tbpay{border-right:2px solid #C5D0D7;padding-right:10px}
   table.tbt td.tbfz,table.tbt th.tbfz{position:sticky;background:#fff;z-index:1}table.tbt th.tbfz{z-index:3}table.tbt tfoot td.tbfz{background:#F7FAFC;z-index:3}
   /* v208: кабінет «Люди» */
@@ -823,7 +823,7 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v286 · 29.12.2026';   // v286 (29.12, Андрій): готові двигуни — штуками і з повного ящика; Антону й Володі — на їхній баланс (Sklad.gs v147, Code.gs v323)   // v285 (29.12, Андрій): «Залишки» — скільки гвинтів, гайок відкладено для покупця; перемістити можна лише вільне (Sklad.gs v146)   // v284 (29.12, Андрій): зібрана партія покупцю (ВП) — «Перемістити» галочкою, цілою на інший склад; приймання — однією кнопкою (Sklad.gs v144)   // v283 (29.12, Андрій): ГП складу — «Перемістити» й «Змінити залишок» тарою: палети · ящики · штуки (Sklad.gs v143)   // v282 (28.12, Андрій): Р-21 тепер «Стан і виробіток» (було «Рух за кроками»)
+const PAGE_VERSION = 'index.html v287 · 29.12.2026';   // v287 (29.12, Андрій): «Табель і ставки» — «📅 Обрати дати»: прибрати день з місяця чи додати дні іншого (до 3 місяців), суми й Excel — за обрані дні (Tabel.gs v8)   // v286 (29.12, Андрій): готові двигуни — штуками і з повного ящика; Антону й Володі — на їхній баланс (Sklad.gs v147, Code.gs v323)   // v285 (29.12, Андрій): «Залишки» — скільки гвинтів, гайок відкладено для покупця; перемістити можна лише вільне (Sklad.gs v146)   // v284 (29.12, Андрій): зібрана партія покупцю (ВП) — «Перемістити» галочкою, цілою на інший склад; приймання — однією кнопкою (Sklad.gs v144)   // v283 (29.12, Андрій): ГП складу — «Перемістити» й «Змінити залишок» тарою: палети · ящики · штуки (Sklad.gs v143)   // v282 (28.12, Андрій): Р-21 тепер «Стан і виробіток» (було «Рух за кроками»)
 // v281 (28.12, Андрій): Р-2_04 — партія на розвилці маршрутів рахується один раз, на кроці свого маршруту; де ще її можуть узяти — у підказці праворуч (Reports.gs v89)
 //   // v280 (27.12, Андрій): Р-21 «Рух за кроками» (ruh.html, право dashRuh) — у меню «Звіти»; адреса ?pg=ruh#… відкриває деталі числа
 //   // v279 (27.12, Андрій): поверхи в усіх звітах — лише П3.1, П3.2, П3.3, Ж2.1, Ж2.2 (zZone), без «П» і «Ж»; Р-8_13 прибрано; повернення від покупця в Р-8_05 — у Ж2.1 · F3 (окремо — фільтр «Лінія»)   // v278 (27.12, Андрій): Р-8_05 — перемикач «За поверхами» (Печерськ — поверхи, Жуляни — В1 / В2, з підсумком групи); період «Вчора» у всіх звітах — попередній робочий день (пн–пт)   // v277 (24.12, Андрій): ✎ кроку поділу (R2 4320, R5) — окремо гілка й «готові»; ↩ повернути скасований запис кроку; «Хто скільки», «Шлях», «Зв'язки» оновлюються після кожної дії   // v276 (24.12, Андрій): «Нова партія» з відділу якості й «+ Додати» — вибір за назвою напівфабрикату («назва → крок»), без дублів; статори — база без / з підшипниками; R1.1 — «Допресування вала і перевірка «8-ка»»   // v275 (24.12, Андрій): локація без контролю балансу (ВЯ, РнД, Інше) — одразу «Перемістити», «+ Позиція…» над таблицею, без межі «не більше, ніж є»   // v274 (24.12, Андрій): «+ Додати» — ротори 4320 і на допресування (R1.1)   // v273:   // v273 (23.12, Андрій): Р-15_03 — перемикач версій, ▸ і рівні не згортають і не прокручують таблицю   // v272 (23.12, Андрій): Р-20 «Списання в утиль»; «Змінити залишок» — позначка «Списати в утиль»; Р-15_03 — готові вироби разом без версії (і кольору)   // v271 (23.12, Андрій): ГП у переміщеннях — за назвою: палети · ящики · шт (приймання й «Записи переміщення»), без переліку ящиків   // v270 (23.12, Андрій): запис кроку — без «Партія постачальника компонента»; сам узяв зі складу — «↩ Скасувати операцію» (уся, а не лише прийняття)   // v269 (23.12, Андрій): «Нова партія» статорів / роторів — без «Партія постачальника»: її фіксує приймання на склад   // v268 (23.12, Андрій): «Нова партія» — вибір з балансу цеху на самій сторінці, без вікна; колір роторів — поруч із типорозміром і KV   // v267 (23.12, Андрій): «Що беремо і звідки» — компоненти / незавершені / покупні з балансу цеху або незавершені з відділу якості; «Інше» прибрано   // v266 (23.12, Андрій): «Нова партія» статорів / роторів — одне поле «Звідки»: з першого кроку / із запасу цеху / відділ якості / інше / покупні в1   // v265 (23.12, Андрій): «Із запасу цеху» — KV для вже гравійованих роторів; пропуск F4, якщо KV партії відомий   // v264 (22.12, Андрій): Р-16_09 — читабельна шапка: години поруч під спільним заголовком, лінії між групами   // v263 (22.12, Андрій): Р-16_09 — індекс блока «Чергування: перевірка годин»   // v262 (22.12, Андрій): Р-16 — блок «Чергування: перевірка годин» (чергування й відрядна в один день, час за медіаною людини, ✎ години)   // v261 (22.12, Андрій): Р-17 — «кроків за зміну» й «лише зміни на одному кроці» рахуються за всіма кроками людини того дня, а не лише за тими, що лишив фільтр   // v260 (22.12, Андрій): табель — вид «₴ за день»: сума дня в клітинці, малі й великі підсвічено, оранжевий — менше за ставку й частина роботи без ціни; у підказці роботи без ціни згорнуто за кроком   // v259 (22.12, Андрій): «Табель і ставки» — у меню «Інструменти», не серед звітів (на телефоні — плитка в «Кабінеті»)   // v258 (22.12, Андрій): «Табель і ставки» — підказка дня зі списком записів і сумою, змішана схема: дні із записами — «В» (авто), неоплачуваний виробіток — окрема колонка; «Х» — без відрядної за день, і в Р-16 (Tabel.gs v7, Pay.gs v14)   // v257 (22.12, Андрій): кроки в усіх звітах — статори, ротори, двигуни (zOrdFix)   // v256 (22.12, Андрій): усі таблиці й звіти сортуються кліком по заголовку — спільний sort.js   // v255 (22.12, Андрій): Р-16 «Робота без партії» — колонка «Коментар» і третій рівень: ▸ рядок розгортається в окремі записи (Pay.gs v13)   // v254 (22.12, Андрій): прямі посилання на записи — ?d=recs&as=W…&dt=рррр-мм-дд&hl=ЗР-… (Р-14 за цей день, запис обведено) і ?nb=1&fw=W…&dt=…&nst=ST|S9.1|4320 або &nwk=Інша робота (форма вже з людиною, датою, кроком / видом)   // v253 (21.12, Андрій): посилання з ?ix=0 вимикає індекси на пристрої; v252 (20.12): закрита партія — «Куди пішло» одразу під статусом (відділ якості, Антон, інші партії, склад)   // v251 (20.12, Андрій): одна сторінка партії ?b= — стан і дії зверху, далі «Показники й шлях за кроками» (з Р-7), «Записи» (фільтр, «З предками»), «Зв'язки» (дерево до 3 рівнів), «Хто скільки на кроці», ✉ .xlsx; ?h= і ?d=batches&card= відкривають її; посилання на партію зі звітів — сюди; важкі блоки — коли розгорнути   // v250 (20.12): Р-19_08 — порожні колонки (звідки / куди, походження, причина) не показуються   // v249 (20.12, Андрій): Р-19_03 спрощено — крок, «Прийшло» у ВЯ ◀ ▶ «Повернуто» з ВЯ зі смугами, рядки в один рядок без розгортання; натискання числа (і в Р-19_04) — деталі Р-19_08 (записи / партії / дні / люди / причини); без «Виправлено на місці» в таблиці й картках   // v248 (20.12, Андрій): Р-19 — без «% повернення»: брак у ВЯ розбирають на компоненти або переробляють в іншу деталь, тож повернене з прийшлим не порівнюється   // v247 (20.12): Р-19 — ширша колонка «Крок» на вузькому екрані   // v246 (20.12): Р-19 — «Змінити залишок» ВЯ (Василь вносить отримане з розбирання) не рахується в «Прийшло» / «Вийшло», окрема картка; % повернення — лише в підсумках потоків   // v245 (20.12, Андрій): Р-19 «Відділ якості: рух» (Vya.gs v1, право dashVya): що прийшло у ВЯ (брак з кроків, відокремлення, переміщення, записи без партії) і що вийшло (повернуто в партії, переміщено) за період — за кроками маршруту, переміщення за назвою, графік прийшло / вийшло, журнал; без залишків ВЯ і утилю.   // v244 (19.12): Р-18 у меню — право dashUsage в NAV_KEYS (v243 його не зберігав, пункт не з'являвся).   // v243 (19.12, Андрій): Р-18 «Використання Вулика» — лише адміністратор (Usage.gs v1): хто, які дії, очікування, динаміка; вартість Помічника. Лінія графіка — з одиницею (LN.u).   // v242 (19.12, Андрій): запис без партії — під кожним входом скільки його є в цехах; обраний цех, де немає або не вистачає, — червоним   // v241 (17.12, Андрій): посилання на переміщення — ?pc=485 відкриває картку ПЦ-000485 з її кнопками (скасувати передачу / прийняття); саме посилання нічого не змінює   // v240 (17.12, Андрій): складські дії — з номером натискання (rid), як кроки: обірвався зв'язок або відповідь довша за хвилину — сторінка сама питає сервер, чи дійшов запис; повторне натискання не записує вдруге; після збою «Записи переміщення» оновлюються; записане переміщення більше не виглядає як помилка, якщо не оновились залишки   // v239 (17.12, Андрій): нова партія роторів — колір обов'язковий (за ним списуються кришки ротора)   // v238 (17.12, Андрій): тачки в Жулянах спільні для В1 і В2 — на вільній тачці потік партії обирають (без «двигуни» за замовчуванням), локація тари — лише будівля, «Із запасу цеху» — позиції обох зон з позначкою цеху (Sklad.gs v127)   // v237 (16.12, Андрій): посилання з &ix=1 одразу вмикає індекси блоків на цьому пристрої (для Максима); індекси для Р-14, Р-17 і «Премії та штрафи» Р-8с; v236 (15.12, Антон): «Табель і ставки» — кнопки «оф» / «нф»: 1-й клік підсвічує кольором, 2-й фільтрує, 3-й знімає; v235 (15.12, Андрій): ротор 4320 — необов'язковий крок R3.1 «8-ка кільця» (Code.gs v254): «необов'язковий» у виборі кроку, R4 бере й неперевірені; v234 (15.12, Андрій): ще 10 додаткових прав (Code.gs v253) — дата без «Хто виконав», ✎ без «Скасувати запис», Р-14 «Записи працівників» у меню й кабінеті, ретро-історія (список — одразу всі партії); v233 (15.12, Андрій): додаткове право «запис за інших» — «Хто виконав» і для працівника з цим правом, без поля дати (дата — тімлід і вище, perms.backDate, Code.gs v252); v232 (15.12, Андрій): табель із фільтром «Праця» рахує по днях — лише дні цього статусу (Tabel.gs v6); v231 (15.12, Андрій): «Праця» (оф / нф) з датами — картка й список «Люди», фільтри Р-16 і «Табель і ставки»; «Люди» — в «Інструментах» (Lyudy.gs v2); v230: Р-15 — типорозмір з назви лише окремим числом (не «JY-1200»); v229 (15.12, Андрій): Р-15 — блок «⚙ Фільтри» (Р-15_01): локація, типорозмір, KV, колір, група, вид, пошук (Sklad.gs v125 attr); v228:   // v228 (14.12, Андрій): нова позиція Статори / Ротори — версія в дужках останньою, без версії — в1 (Sklad.gs v124);   // v227 (14.12, Андрій): приймання від постачальника — у списку немає власних статорів / роторів (в2, грав), напівфабрикатів і повернень (Sklad.gs v123)   // v226 (11.12, Андрій): нова позиція — колір вільний (одна форма: червона → червоний);   // v225 (11.12, Андрій): нова позиція — типорозмір і KV вільні (склад окремо від виробництва), підказки з довідника й позицій;   // v224 (11.12, Андрій): «+ Нова позиція…» у списках позицій (відповідальні складів, зав. виробництва, адмін): група → наявна або нова уніфікована назва → технічна назва; схожі позиції, виправлення написання, «Перевірте назву»; приймання від постачальника — без «Інше»; «Робота зі складом» → «Номенклатура» — нові позиції за 30 днів (Sklad.gs v119)   // v223 (11.12, Андрій — відгук Миколи): звернення — POST (код телефона не в адресі запиту); відкриття екранів і звітів — таймаут 45 с і один повтор при збої зв'язку або тимчасовій помилці Google; однаковий запит, поки перший у дорозі, не дублюється (netSend)   // v222 (10.12, Андрій): «Звідки взяли компоненти» / «Куди результат» — конкретний цех (Ж2.1 / Ж2.2 / П3) у списку (Sklad.gs v118); «Дільниця — де була проведена дія»   // v221 (10.12, Андрій): робота й крок без партії — блок «Звідки взяли» для кожного входу (напівфабрикат, компоненти за нормами) і «Куди результат»; обирати обов'язково (Code.gs v241, Sklad.gs v117)   // v220 (10.12, Андрій): Р-15_03 — тара матеріалів в одиницях обліку (деталь = технічна назва з тарою, повні / початі — у підказці; Sklad.gs v115); історія по днях — і для напівфабрикатів у партіях (примітка)   // v219 (10.12, Андрій): Р-15_03 — рядок деталі «без тари (за назвою)»: решта позиції поза партіями й тарою, щоб деталі сходилися з позицією   // v218 (10.12, Андрій): Р-15_03 — заливка за величиною (лог-шкала на рівень і одиницю по всій таблиці) замість частки в рядку; частка — у підказці; текст завжди темний   // v217 (10.12, Андрій): «Табель і ставки» (Tabel.gs v4) — відмітки С / В / Х за схемою людини (клік по черзі), відрядна — дні із записами = В сам (світліше), «С→» — С на всі порожні будні (ставка, змішана), відмітки наперед, сірий квадрат — інші дії в системі, фільтр «Люди», відпустка — «Вп», у змішаних — закреслена відрядна за дні С   // v216 (10.12, Андрій): Р-16 — «Бонуси / штрафи» → «Премії / штрафи» (як у кабінеті тімліда)   // v215 (10.12, Андрій): Р-16 «Зарплата» — види нарахування «Робота без партії» (і кроки без партії), «Виробіток по партіях», «Ставка» (дні табелю × ставка, Pay.gs v11), «Бонуси / штрафи»; картки за видами; Р-16_07 — кроки й роботи без партії; Р-16_08 — значення «Ставка, ₴», «Бонуси / штрафи, ₴»; у дні на ставці виробіток 0 ₴, як у табелі   // v214 (10.12, Андрій): Р-15_03 — колонка «Разом»: горизонтальний підсумок кожного рядка (група з однією одиницею, позиція, деталі) по показаних локаціях   // v213 (10.12, Андрій): Р-15_07 «Історія» — клік на клітинку «Що де лежить» відкриває історію позиції на локації, як у кабінеті складу (skHistBody спільний; Sklad.gs v114 — skladPosHist для Р-15); індекси блоків сторінки «Склад» [МЛП · Склад_NN] (01–11, SKIX), Р-15_04 — цехи   // v212 (10.12, Андрій): перекладання між ящиками — версія (в11 / в21 / в22) не перешкода (Labels.gs v21); у списку «У який ящик» — версія ящика   // v211 (10.12, Андрій): Р-12 — колонка й фільтр «Локація» (склад / цех), показник і фільтр «Можна звести» (неповні ящики однієї ГП-назви в одній локації); картка ящика — локація і «⇄ Перекласти в інший ящик» (Code.gs v235 boxMove: зав. відділу якості, зав. виробництва, адміністратор, дод. право)   // v210 (09.12, Андрій): партія з тарою між будівлями (Code.gs v234) — «📦 Партію з тарою на склад» / «📦 На інший склад» знову на картці партії; «↩ Повернути зі складу» з вибором цеху будівлі складу; партія на складі — «✂ Відокремити на склад» (кілька штук на баланс складу); за назвою («📦 Перемістити за назвою») — лише партія без тари   // v209 (08.12, Андрій): KV — лише з довідника свого типорозміру (Code.gs v232, S.dict.kvBy): нова партія, крок без партії, гравіювання F4, «✎ Характеристики»; зміна типорозміру оновлює список KV; KV партії поза довідником лишається в списку «✎ Характеристик», щоб не стерся   // v208 (07.12, Андрій): кабінет «Люди» (?lu=1, Lyudy.gs v1) — картки, ролі й дод. права, період роботи, e-mail, телефони з кодами й «Відв'язати», додати вручну; плитка в кабінеті зав. виробництва й адміністратора   // v207 (04.12, Андрій): Р-14 — ✖ / ↩ і для «Крок без партії» (Code.gs v227)   // v206 (04.12, Андрій): Р-14 — «мої дії над чужими записами» (скасування / виправлення) і ↩ «Повернути» скасований запис «Робота без партії» (Code.gs v226 restoreNb)   // v205 (04.12, Андрій): Р-14 — ✖ «Скасувати» на записі «Робота без партії» (тімлід і вище, з причиною; Code.gs v225 cancelNb)   // v204 (04.12, Андрій): ✖ «Скасувати запис кроку» в історії партії для додаткового права «скасування кроків» (Code.gs v222)   // v203 (04.12, Антон через Андрія): табель — схема «змішана» (день «С» на ставці / ✓ відрядна), період роботи людини (дні поза ним сірі, мітки «з …» / «до …») (Tabel.gs v2)   // v202 (04.12): «Нова партія із запасу цеху» і «Перемістити на склад» — позиція в полі item (act() перезаписував code кодом працівника; Code.gs v220)   // v201 (03.12, Андрій): «Табель і ставки» — прибрано «✓ За записами»; клік по дню лише ✓ ↔ порожньо (½ — у вікні «✎ Коментар»); «↺ Скасувати» незбережене   // v200 (03.12, Андрій): «Табель і ставки» — панель в один рядок, фільтри й підказка згортаються (⚙ Фільтри); таблиця на всю висоту вікна; рядки в один рядок (ім'я + локація значком)   // v199 (03.12, Андрій): «Табель і ставки» (?zp=1, Tabel.gs v1) — дні ✓ / ½, причина й коментар, ставка на місяць (схема «ставка» / «відрядна»), ЗП за місяць, закриття місяця, Excel; плитка в кабінеті зав. виробництва, пункт меню звітів (і бухгалтеру)   // v198 (03.12, Андрій): додаткові права понад роль (Code.gs v217) — у кабінеті зав. виробництва й адміністратора «Дод. права» біля працівника (старт з кроку, одразу готові статори, відокремлення), позначка «+ права»; «Нова партія»: кроки старту — право startAt, «Готовий статор» — право startDone   // v197 (02.12, Андрій): Р-17 — план за зміну з листків цін (Reports.gs v72, аркуш «ЗП_План»): колонка «План» і «% плану» в таблиці кроків, показник «Зміни з планом», позначка плану на порівняннях, лінія плану в динаміці, «До плану» в людях, пояснення в «Довіднику»   // v196 (02.12, Андрій): Р-17 «Продуктивність» — звіт у Вулику (?d=prod, стиль і фільтри як у Р-8 / Р-10, меню лишається; було окремою сторінкою); меню — розділ «Інструменти» (схема процесів, доступ до запасів, планування — у рамці з меню); кнопка ☰ у шапці ховає / показує ліве меню на ПК   // v195 (02.12): меню «Звіти» — Р-17 «Продуктивність» (окрема сторінка vyrobitok.html, Prod.gs v1): тімлідам, зав. виробництва, зав. відділу якості, керівництву, зав. закупівель   // v194 (02.12): Р-9_08 звірка з формою Антона за кроками (Reports.gs v68): перемикач «Людина → крок» / «Крок → людина», дворівнева таблиця; різниця всюди «форма − Вулик» зі знаком; без «Перевірено, все ок» і коментаря; Р-9_07 — фільтр і за кроком     // v193 (02.12): «Прийняти» → «Повернення від покупця» (Sklad.gs v108): покупець, лише позиції «… · повернення», без партії постачальника; «Залишки» — групи й позиції за замовчуванням згорнуті (відкриває клік або «+ рівень»; пошук розгортає)   // v192 (30.11): картка партії покупцю — ГП і позиції одним списком (назва · кількість справа), без блоку ящиків.
@@ -4001,14 +4001,52 @@ function tbEff(sch, x) { if (!x || !x[0] || x[3] === TB_EX) return ''; if (sch =
 const tbAuto = (sch, x, rec) => sch !== 'ставка' && !!rec && !x[0] && !x[1] && x[3] !== TB_EX;
 const tbOpts = sch => sch === 'ставка' ? ['', 'С', 'Х'] : sch === 'відрядна' ? ['', 'В', 'Х'] : ['', 'В', 'С', 'Х'];
 /** стан клітинки: 'С' | 'В' | 'Х' | '' і чи авто */
-function tbSt(p, k) { const x = tbCell(p.id, k), sch = tbRate(p).sch, rec = ((TB.recs || {})[p.id] || []).indexOf(k) >= 0;
+function tbSt(p, k) { const x = tbCell(p.id, k), sch = tbRate(p, k).sch, rec = ((TB.recs || {})[p.id] || []).indexOf(k) >= 0;
   if (tbAuto(sch, x, rec)) return { s: 'В', auto: true, x: x }; const e = tbEff(sch, x); return { s: e === 'ставка' ? 'С' : e ? 'В' : x[3] === TB_EX ? 'Х' : '', auto: false, x: x }; }
 const TB_MON = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 const TB_WD = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const tbN = () => Object.keys(TBP.marks).length + Object.keys(TBP.rates).length;
 window.addEventListener('beforeunload', e => { if (TB && tbN()) { e.preventDefault(); e.returnValue = ''; } });
-const tbEdit = () => !!TB && TB.R.edit && TB.mon.st !== 'закрито';
-const tbDs = d => TB.m + '-' + String(d).padStart(2, '0');
+// v287: ключ дня k — число РРРРММДД (таблиця може мати дні кількох місяців); TB.ds — показані дні, TB.ms — їхні місяці, TB.pick — обрані дати або null (увесь місяць TB.m)
+const TB_MAXM = 3;
+let TBSRC = [];   // відповіді сервера за місяцями TB.ms
+const tbK = ds => Number(ds.replace(/-/g, ''));
+const tbDs = k => { const x = String(k); return x.slice(0, 4) + '-' + x.slice(4, 6) + '-' + x.slice(6, 8); };
+const tbM = k => tbDs(k).slice(0, 7);
+const tbMs = days => zUniq(days.map(d => d.slice(0, 7))).sort();
+/** чи можна змінювати: k — день (його місяць не закрито); без k — хоч один місяць */
+const tbEdit = k => !!TB && TB.R.edit && (k ? [tbM(k)] : TB.ms).some(m => (TB.mons[m] || {}).st !== 'закрито');
+const tbEditR = () => tbEdit() && TB.ms.length === 1;   // схема й ставка — на місяць, тож лише коли показано один місяць
+/** обрані дати в адресі: 2026-12-01_2026-12-28,2027-01-02 */
+function tbDaysOut(days) {
+  const o = []; days.forEach(d => { const l = o[o.length - 1]; if (l && zAdd(l[1], 1) === d) l[1] = d; else o.push([d, d]); });
+  return o.map(x => x[0] === x[1] ? x[0] : x[0] + '_' + x[1]).join(',');
+}
+function tbDaysIn(v) {
+  const re = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, set = {};
+  String(v || '').split(',').forEach(x => { const p = x.split('_'), a = p[0], b = p[1] || a; if (!re.test(a) || !re.test(b)) return; for (let d = zAdd(a, 0), i = 0; d <= b && i < 100; d = zAdd(d, 1), i++) set[d] = 1; });
+  const days = Object.keys(set).sort(); return days.length && tbMs(days).length <= TB_MAXM ? days : null;
+}
+/** дані для таблиці з відповідей за місяцями; days — обрані дати або null */
+function tbJoin(src, days) {
+  const a = src[0], o = Object.assign({}, a, { pick: days, ms: src.map(d => d.m), mons: {}, people: [], marks: {}, recs: {}, act: {}, pcd: {}, bod: {}, fid: {}, dt: {} }), by = {};
+  delete o.days; delete o.mon; delete o.money;
+  o.ds = days ? days.map(tbK) : Array.from({ length: a.days }, (v, i) => tbK(a.m + '-' + String(i + 1).padStart(2, '0')));
+  src.forEach(d => {
+    const key = k => tbK(d.m + '-' + String(k).padStart(2, '0')); o.mons[d.m] = d.mon;
+    ['marks', 'pcd', 'bod', 'fid', 'dt'].forEach(f => Object.keys(d[f] || {}).forEach(w => { const t = o[f][w] = o[f][w] || {}; Object.keys(d[f][w]).forEach(k => { t[key(k)] = d[f][w][k]; }); }));
+    ['recs', 'act'].forEach(f => Object.keys(d[f] || {}).forEach(w => { o[f][w] = (o[f][w] || []).concat(d[f][w].map(key)); }));
+    d.people.forEach(p => { let x = by[p.id]; if (!x) { x = by[p.id] = Object.assign({}, p, { r: {} }); o.people.push(x); } else x.loc = zUniq((x.loc + p.loc).split('')).sort().join('');
+      x.r[d.m] = { sch: p.sch, rate: p.rate, rateFrom: p.rateFrom, own: p.own }; });
+  });
+  if (!days) return o;
+  const d0 = days[0], d1 = days[days.length - 1];   // люди й «Праця» — за обраними днями
+  o.people = o.people.filter(p => {
+    const on = o.ds.filter(k => !tbOut(p, k) || (o.recs[p.id] || []).indexOf(k) >= 0 || ['marks', 'pcd', 'bod', 'fid'].some(f => k in (o[f][p.id] || {})));
+    p.labs = zUniq(on.map(k => lbAt(p.lab, tbDs(k)))); p.labD = (p.lab || []).filter(x => x[0] > d0 && x[0] <= d1).map(x => x[0]).pop() || ''; return on.length;
+  }).sort((x, y) => x.name.localeCompare(y.name, 'uk'));
+  return o;
+}
 const tbNum = v => { const x = Number(String(v === null || v === undefined ? '' : v).replace(',', '.').trim()); return isNaN(x) ? 0 : x; };
 const tbP = w => TB.people.find(p => p.id === w);
 /** [відмітка, причина, коментар, тип дня] — v203: тип дня («ставка» / «відрядна») для схеми «змішана» */
@@ -4023,7 +4061,10 @@ function tbSetCell(w, d, mk, r, c, kd) {
 }
 /** v203: день поза періодом роботи (до «Дата початку» чи після «Дата звільнення») */
 const tbOut = (p, k) => { const ds = tbDs(k); return (p.from && ds < p.from) || (p.to && ds > p.to); };
-function tbRate(p) { const x = TBP.rates[p.id]; return x ? { sch: x.sch, rate: x.rate } : { sch: p.sch, rate: p.rate }; }
+/** схема й ставка: у місяці дня k; без k — останнього показаного місяця */
+function tbRateM(p, m) { const x = TBP.rates[p.id] || p.r[m] || p; return { sch: x.sch, rate: x.rate }; }
+const tbRate = (p, k) => tbRateM(p, k ? tbM(k) : TB.ms[TB.ms.length - 1]);
+const tbRates = p => TB.ms.filter(m => p.r[m]).map(m => tbRateM(p, m));
 function tbSetRate(p, sch, rate) {
   const same = sch === p.sch && (sch === 'відрядна' || tbNum(rate) === tbNum(p.rate));
   if (same) delete TBP.rates[p.id]; else TBP.rates[p.id] = { w: p.id, sch: sch, rate: sch !== 'відрядна' ? String(rate === undefined ? '' : rate) : '' };
@@ -4044,61 +4085,80 @@ function tbHlRow(p) {
   const on = (p.labs || ['']).map(x => x || '—'), c = on.filter(x => TBF.hl[x]).map(x => TBHL[x]);
   return !c.length ? '' : ' class="' + (on.length > 1 ? 'tbhm ' : '') + (c.length > 1 ? 'tbh2" style="--a:var(--lb' + c[0] + ');--b:var(--lb' + c[1] + ')' : 'tbh1" style="--a:var(--lb' + c[0] + ')') + '"';
 }
-function tbMoney(p) {
-  const mo = (TB.money || {})[p.id] || [0, 0, 0]; if (!TBF.lab || (p.labs || []).length < 2) return mo;
-  return [TB.pcd, TB.bod, TB.fid].map(o => { const x = (o || {})[p.id] || {}; return Object.keys(x).reduce((s, k) => s + (tbOn(p, Number(k)) ? Number(x[k]) || 0 : 0), 0); });
-}
+/** v287: сума за показані дні; схема й ставка — місяця, якому належить день */
 function tbCalc(p) {
-  const rt = tbRate(p), mix = rt.sch === 'змішана', pcd = (TB.pcd || {})[p.id] || {}, mo = tbMoney(p);
-  let full = 0, half = 0, dnRate = 0, off = 0, auto = 0;
-  for (let d = 1; d <= TB.days; d++) { if (!tbOn(p, d)) continue; const t = tbSt(p, d), x = t.x;
-    if (t.auto) { full++; auto++; continue; } if (t.s === 'Х') off += pcd[d] || 0; if (!t.s || t.s === 'Х') continue;
+  const pcd = (TB.pcd || {})[p.id] || {}, bod = (TB.bod || {})[p.id] || {}, fid = (TB.fid || {})[p.id] || {}, rs = tbRates(p);
+  let full = 0, half = 0, dnRate = 0, fix = 0, piece = 0, no = 0, bo = 0, fi = 0, auto = 0;
+  TB.ds.forEach(d => { if (!tbOn(p, d)) return; const t = tbSt(p, d), x = t.x, rt = tbRate(p, d), v = Number(pcd[d]) || 0;
+    bo += Number(bod[d]) || 0; fi += Number(fid[d]) || 0;
+    if (rt.sch === 'ставка' || t.s === 'Х' || t.s === 'С') no += v; else piece += v;   // у день на ставці й виключений (Х) виробіток — не в оплату
+    if (t.auto) { full++; auto++; return; } if (!t.s || t.s === 'Х') return;
     if (x[0] === 1) full++; else if (x[0] === 0.5) half++;
-    if (t.s === 'С') { dnRate += x[0]; if (mix) off += pcd[d] || 0; } }
-  const fix = rt.sch === 'відрядна' ? 0 : dnRate * tbNum(rt.rate), piece = rt.sch === 'ставка' ? 0 : mo[0] - off;
-  return { full: full, half: half, dn: full + half / 2, dnRate: dnRate, auto: auto, on: rt.sch !== 'відрядна', mix: mix, fix: fix, piece: piece, off: off, mo: mo, pay: fix + piece + mo[1] - mo[2] };
+    if (t.s === 'С') { dnRate += x[0]; fix += x[0] * tbNum(rt.rate); } });
+  return { full: full, half: half, dn: full + half / 2, dnRate: dnRate, auto: auto, on: rs.some(x => x.sch !== 'відрядна'), mix: rs.some(x => x.sch === 'змішана'), fix: fix, piece: piece, no: no, bo: bo, fi: fi, pay: fix + piece + bo - fi };
 }
 const tbDn = v => String(v).replace('.', ',');
 function tbVisible() {
   const q = TBF.q.trim().toLowerCase();
-  return TB.people.filter(p => (!TBF.loc || p.loc.indexOf(TBF.loc) >= 0) && (!TBF.sch || tbRate(p).sch === TBF.sch) && (!TBF.lab || (p.labs || ['']).indexOf(TBF.lab === '—' ? '' : TBF.lab) >= 0) && (!TBF.ppl.length || TBF.ppl.indexOf(p.id) >= 0) && (!q || p.name.toLowerCase().indexOf(q) >= 0));
+  return TB.people.filter(p => (!TBF.loc || p.loc.indexOf(TBF.loc) >= 0) && (!TBF.sch || tbRates(p).some(x => x.sch === TBF.sch)) && (!TBF.lab || (p.labs || ['']).indexOf(TBF.lab === '—' ? '' : TBF.lab) >= 0) && (!TBF.ppl.length || TBF.ppl.indexOf(p.id) >= 0) && (!q || p.name.toLowerCase().indexOf(q) >= 0));
 }
 
-function loadTabel(keep) {
+function loadTabel(keep, edits) {
   document.body.classList.remove('nonav'); document.body.classList.add('rwide');
   setView('', 'Табель і ставки', 'cab');
   if (!keep || !TB) $('app').innerHTML = '<div class="center muted">Завантаження…</div>';
-  post('tabel', { code: CODE, m: PARAMS.m || '' }).then(d => {
-    TB = d; TBP.marks = {}; TBP.rates = {}; if (d.me) navSave(d.me, d.perms); setView('', 'Табель і ставки', 'cab'); renderTabel();
+  const days = tbDaysIn(PARAMS.days);   // v287
+  Promise.all((days ? tbMs(days) : [PARAMS.m || '']).map(m => post('tabel', { code: CODE, m: m }))).then(src => {
+    const d = src[0]; TBSRC = src; TB = tbJoin(src, days); if (!edits) { TBP.marks = {}; TBP.rates = {}; }
+    if (d.cal && d.cal.days) { ZCAL = d.cal; store('mlp_cal', JSON.stringify({ first: d.cal.first, days: [] })); }
+    if (d.me) navSave(d.me, d.perms); setView('', 'Табель і ставки', 'cab'); renderTabel();
   }).catch(e => {
     if (/не зареєстровано/.test(e.message)) { forgetCode(); return loadPage(); }
     $('app').innerHTML = '<div class="card err">' + esc(e.message) + '</div><a class="btn btn2" style="display:block;text-align:center;text-decoration:none;margin:12px;width:auto" href="' + esc(link('')) + '">На головну</a>';
   });
 }
-function tbGoM(m) { PARAMS.m = m; try { history.replaceState(null, '', link('zp=1&m=' + m)); } catch (e) { } loadTabel(); }
-function tbGo(dx) {
-  const y = Number(TB.m.slice(0, 4)), mo = Number(TB.m.slice(5, 7)) - 1 + dx, d = new Date(Date.UTC(y, mo, 1));
-  const m = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
-  if (!tbN()) return tbGoM(m);
-  openModal('<div class="card"><div class="mid">Є незбережені зміни (' + tbN() + ')</div><p class="muted">Перейти на інший місяць без збереження?</p>' +
-    '<div class="grid" style="margin-top:6px"><button class="btn btn2" onclick="closeModal()">Залишитися</button><button class="btn btnr" onclick="closeModal();TBP.marks={};TBP.rates={};tbGoM(\'' + m + '\')">Не зберігати</button></div></div>');
+/** v287: показати місяць m або обрані дати days */
+function tbGoM(m, days) {
+  PARAMS.m = m; if (days) PARAMS.days = tbDaysOut(days); else delete PARAMS.days;
+  try { history.replaceState(null, '', link('zp=1&m=' + m + (days ? '&days=' + PARAMS.days : ''))); } catch (e) { }
+  const ms = days ? tbMs(days) : [m];
+  if (TB && ms.join() === TB.ms.join()) { TB = tbJoin(TBSRC, days || null); return renderTabel(); }   // ті самі місяці — без запиту, незбережене лишається
+  loadTabel();
+}
+/** перехід, що потребує інших місяців: незбережене — спершу спитати */
+function tbLeave(m, days) {
+  if (!tbN() || (days ? tbMs(days) : [m]).join() === TB.ms.join()) return tbGoM(m, days);
+  openModal('<div class="card"><div class="mid">Є незбережені зміни (' + tbN() + ')</div><p class="muted">Перейти на інший період без збереження?</p>' +
+    '<div class="grid" style="margin-top:6px"><button class="btn btn2" onclick="closeModal()">Залишитися</button><button class="btn btnr" id="mgo">Не зберігати</button></div></div>');
+  $('mgo').onclick = () => { closeModal(); TBP.marks = {}; TBP.rates = {}; tbGoM(m, days); };
+}
+function tbGo(dx) { tbLeave(zAddMonth((dx < 0 ? TB.ms[0] : TB.ms[TB.ms.length - 1]) + '-01', dx).slice(0, 7)); }
+/** v287: «📅 Обрати дати» — той самий календар, що у звітах, але й з майбутніми днями (до кінця наступного місяця) */
+function tbCal() {
+  const sel = TB.ds.map(tbDs), last = zMax(TB.today, sel[sel.length - 1]), to = zMonthEnd(zAddMonth(last, 1)), open = {};
+  sel.concat(TB.today).forEach(d => { open[d.slice(0, 7)] = 1; open['y' + d.slice(0, 4)] = 1; }); open['y' + to.slice(0, 4)] = 1;
+  zCalShow({ sel: new Set(sel), open: open, last: '', from: sel[0].slice(0, 8) + '01', to: to, go: days => {
+    const ms = tbMs(days); if (ms.length > TB_MAXM) { toast('Обрано ' + ms.length + ' ' + plural(ms.length, 'місяць', 'місяці', 'місяців') + ' — можна не більше ' + TB_MAXM, true); return false; }
+    const whole = ms.length === 1 && days.length === Number(zMonthEnd(days[0]).slice(8)); tbLeave(ms[0], whole ? null : days);
+  } });
 }
 
 function renderTabel() {
-  const d = TB, y = Number(d.m.slice(0, 4)), mo = Number(d.m.slice(5, 7)), closed = d.mon.st === 'закрито', ed = tbEdit();
-  const ended = d.m + '-' + String(d.days).padStart(2, '0') <= d.today;
+  const d = TB, cls = d.ms.filter(m => d.mons[m].st === 'закрито'), closed = !d.pick && cls.length > 0, ed = tbEdit();
+  const ended = !d.pick && zMonthEnd(d.m + '-01') <= d.today;
   const chip = (on, js, t) => '<button class="' + (on ? 'on' : '') + '" onclick="' + js + '">' + t + '</button>';
   const fl = [{ 'Ж': 'Жуляни', 'П': 'Печерськ' }[TBF.loc], { 'ставка': 'на ставці', 'відрядна': 'відрядна', 'змішана': 'змішана' }[TBF.sch], TBF.lab ? LBN(TBF.lab) : '', TBF.ppl.length ? TBF.ppl.length + ' ' + plural(TBF.ppl.length, 'людина', 'людини', 'людей') : ''].filter(Boolean).join(' · ');
   // v200: панель в один рядок; фільтри й підказка — у згортуваному блоці (TBF.open)
-  let h = '<div class="tbbar"><div class="tbrow"><button class="ic" onclick="tbGo(-1)" title="Попередній місяць">◀</button><b class="tbmon">' + TB_MON[mo - 1] + ' ' + y + '</b>' +
+  let h = '<div class="tbbar"><div class="tbrow"><button class="ic" onclick="tbGo(-1)" title="Попередній місяць">◀</button><b class="tbmon">' + (d.pick ? esc(zDaysTxt(d.pick, 4)) + ' · ' + d.pick.length + ' дн.' : zMonN(d.m)) + '</b>' +
     '<button class="ic" onclick="tbGo(1)" title="Наступний місяць">▶</button>' +
+    '<button class="ic' + (d.pick ? ' tbon' : '') + '" onclick="tbCal()">📅 Обрати дати…</button>' + (d.pick ? '<button class="ic" onclick="tbLeave(TB.ms[0])">↺ ' + zMonN(d.ms[0]) + '</button>' : '') +
     '<div class="chips" style="margin:0">' + chip(!TBF.uah, 'tbUah(false)', 'С / В') + chip(TBF.uah, 'tbUah(true)', '₴ за день') + '</div>' +
-    (closed ? '<span class="pill ok" style="margin:0" title="' + esc(d.mon.by + ' · ' + d.mon.at) + '">🔒 закрито</span>' : '') +
+    cls.map(m => '<span class="pill ok" style="margin:0" title="' + esc(d.mons[m].by + ' · ' + d.mons[m].at) + '">🔒 ' + (d.pick ? zMonN(m) + ' — ' : '') + 'закрито</span>').join('') +
     '<button class="ic' + (TBF.open ? ' tbon' : '') + '" onclick="TBF.open=!TBF.open;renderTabel()">⚙ Фільтри' + (fl ? ' · ' + esc(fl) : '') + ' ' + (TBF.open ? '▴' : '▾') + '</button>' +
     '<input type="search" class="tbq" placeholder="Пошук" value="' + esc(TBF.q) + '" oninput="TBF.q=this.value;tbBody()">' +
     (ed ? '<button class="ic' + (TBF.note ? ' tbon' : '') + '" onclick="TBF.note=!TBF.note;renderTabel()" title="Клік по дню відкриває відмітку (і ½ дня), причину й коментар">✎ Коментар</button>' : '') +
     '<button class="ic" onclick="tbXlsx(this)">⬇ Excel</button>' +
-    (ed && ended ? '<button class="ic" onclick="tbClose(\'close\')">🔒 Закрити місяць</button>' : '') +
+    (ed && ended && !closed ? '<button class="ic" onclick="tbClose(\'close\')">🔒 Закрити місяць</button>' : '') +
     (closed && d.R.reopen ? '<button class="ic" onclick="tbClose(\'open\')">🔓 Відкрити</button>' : '') +
     (ed ? '<button class="ic tbsave" id="tbUndo" onclick="tbUndo()" title="Відкинути все незбережене">↺ Скасувати</button><button class="ic" id="tbSave" onclick="tbSave()"></button>' : '') + '</div>' +
     (TBF.open ? '<div class="tbrow"><div class="chips">' + [['', 'Усі'], ['Ж', 'Жуляни'], ['П', 'Печерськ']].map(x => chip(TBF.loc === x[0], 'TBF.loc=\'' + x[0] + '\';renderTabel()', x[1])).join('') + '</div>' +
@@ -4106,7 +4166,7 @@ function renderTabel() {
       '<div class="chips">' + [['', 'Праця: усі'], ['оф', 'оф'], ['нф', 'нф']].concat(TBF.lab === '—' || TB.people.some(p => (p.labs || ['']).indexOf('') >= 0) ? [['—', 'не вказано']] : []).map(x => '<button class="' + (x[0] ? (TBF.lab === x[0] ? 'on' : TBF.hl[x[0]] ? 'tbhb' : '') : !TBF.lab && !Object.keys(TBF.hl).length ? 'on' : '') + '"' + (x[0] ? ' style="--a:var(--lb' + TBHL[x[0]] + ')" title="1-й клік — підсвітити, 2-й — відфільтрувати, 3-й — зняти"' : '') + ' onclick="tbLab(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' +   // v236
       '<div class="chips"><button class="' + (TBF.ppl.length ? 'on' : '') + '" onclick="tbPplPick()">👤 Люди: ' + (TBF.ppl.length ? TBF.ppl.length + ' ▾' : 'усі ▾') + '</button>' + (TBF.ppl.length ? '<button onclick="TBF.ppl=[];renderTabel()">✕</button>' : '') + '</div></div>' +
       '<div class="muted tbleg">С ставка · В відрядна (світліше — автоматично, за записами виробітку) · Х день виключено, без оплати · ½ пів дня · Л лікарняний · Вп відпустка · Вд відпросився · П прогул · • інше / коментар · <span class="tbwarn tbsw"></span> на ставці: є виробіток, а день не відмічено · <span class="tbact tbsw"></span> були інші дії в системі (склад, переміщення тощо)' +
-      (ed ? ' · клік по дню: ' + (TBF.note ? 'відмітка, ½, причина й коментар' : 'по черзі за схемою (відрядна: В → Х; ставка: С → Х; змішана: В → С → Х) → порожньо; ½ дня — через «✎ Коментар»') + ' · «С→» біля схеми — С на всі порожні будні місяця' : '') + (closed ? ' · закрив ' + esc(d.mon.by) + ' ' + esc(d.mon.at) : '') + '</div>' : '') + '</div>';
+      (ed ? ' · клік по дню: ' + (TBF.note ? 'відмітка, ½, причина й коментар' : 'по черзі за схемою (відрядна: В → Х; ставка: С → Х; змішана: В → С → Х) → порожньо; ½ дня — через «✎ Коментар»') + ' · «С→» біля схеми — С на всі порожні будні' : '') + (closed ? ' · закрив ' + esc(d.mons[d.m].by) + ' ' + esc(d.mons[d.m].at) : '') + '</div>' : '') + '</div>';
   if (TBF.uah) { const md = tbMed(), rd = x => fn(Math.round(md * x / 50) * 50), sw = (c, t) => '<span class="tbk ' + c + '">' + t + '</span>';   // v260
     h += '<div class="muted tbleg" style="margin:4px 12px 0">' + (md ? 'Відрядний день: ' + sw('tbm1', 'до ' + rd(TB_HEAT[0])) + sw('tbm2', 'до ' + rd(TB_HEAT[1])) + sw('tbm3', 'звичайний ~' + rd(1)) + sw('tbm4', 'від ' + rd(TB_HEAT[2])) + sw('tbm5', 'від ' + rd(TB_HEAT[3])) : '') +
       sw('tbS', 'ставка') + '<span class="tbwarn tbsw"></span> перевірити: менше за ставку, а частина роботи без ціни, або день на ставці не відмічено</div>'; }
@@ -4126,30 +4186,30 @@ function tbFit() { const w = document.querySelector('#tbBody .tbw'); if (!w) ret
   w.style.height = Math.max(320, window.innerHeight - top - bot - 26) + 'px'; }
 window.addEventListener('resize', () => { if (TB && $('tbBody')) tbFit(); });
 function tbBody() {
-  const d = TB, N = d.days, ed = tbEdit(), y = Number(d.m.slice(0, 4)), mo = Number(d.m.slice(5, 7)) - 1;
+  const d = TB, ed = tbEditR(), multi = d.ms.length > 1;
   const old = document.querySelector('#tbBody .tbw'), sl = old ? old.scrollLeft : null, st = old ? old.scrollTop : 0;
-  const ppl = tbVisible(), wk = [], dayCnt = Array(N + 1).fill(0);
-  for (let k = 1; k <= N; k++) wk[k] = new Date(Date.UTC(y, mo, k)).getUTCDay();
-  const U = TBF.uah, med = U ? tbMed() : 0, daySum = Array(N + 1).fill(0);   // v260
-  let h = '<div class="tw tbw"><table class="tbt' + (U ? ' tbu' : '') + '"><thead><tr><th class="tbn">Працівник</th><th>Схема</th><th class="r">Ставка, ₴</th><th class="r">Днів</th><th class="r tbpay">До виплати, ₴</th>';
-  for (let k = 1; k <= N; k++) h += '<th class="tbd' + (wk[k] === 0 || wk[k] === 6 ? ' tbwk' : '') + (tbDs(k) === d.today ? ' tbtd' : '') + '">' + k + '<small>' + TB_WD[wk[k]] + '</small></th>';
+  const ppl = tbVisible(), wk = {}, dayCnt = {}, daySum = {};
+  d.ds.forEach(k => { wk[k] = (zDow(tbDs(k)) + 1) % 7; dayCnt[k] = 0; daySum[k] = 0; });
+  const U = TBF.uah, med = U ? tbMed() : 0;   // v260
+  let h = '<div class="tw tbw"><table class="tbt' + (U ? ' tbu' : '') + (multi ? ' tbmm' : '') + '"><thead><tr><th class="tbn">Працівник</th><th>Схема</th><th class="r">Ставка, ₴</th><th class="r">Днів</th><th class="r tbpay">До виплати, ₴</th>';
+  for (const k of d.ds) h += '<th class="tbd' + (wk[k] === 0 || wk[k] === 6 ? ' tbwk' : '') + (tbDs(k) === d.today ? ' tbtd' : '') + '">' + (multi ? zDm(tbDs(k)) : k % 100) + '<small>' + TB_WD[wk[k]] + '</small></th>';
   h += '<th class="r">Фікс, ₴</th><th class="r">Відрядна, ₴</th><th class="r">Премії, ₴</th><th class="r">Штрафи, ₴</th><th class="r" title="Виробіток у дні на ставці й виключені (Х) — не нараховується">Не в оплату, ₴</th></tr></thead><tbody>';
   const T = { dn: 0, fix: 0, pc: 0, bo: 0, fi: 0, pay: 0, no: 0 };
   ppl.forEach(p => {
-    const c = tbCalc(p), rt = tbRate(p), rch = !!TBP.rates[p.id];
-    T.dn += c.dn; T.fix += c.fix; T.pc += c.piece; T.bo += c.mo[1]; T.fi += c.mo[2]; T.pay += c.pay;
+    const c = tbCalc(p), rt = tbRate(p), rts = tbRates(p), rch = !!TBP.rates[p.id];
+    T.dn += c.dn; T.fix += c.fix; T.pc += c.piece; T.bo += c.bo; T.fi += c.fi; T.pay += c.pay;
     const recs = {}; (d.recs[p.id] || []).forEach(k => recs[k] = 1);
     const hlm = (p.labs || []).length > 1 && Object.keys(TBF.hl).length;   // v236: перехід посеред місяця — смужка кольору й під днями
     h += '<tr' + tbHlRow(p) + '><td class="tbn" title="' + esc([p.name, p.loc.split('').map(l => LOCN[l] || l).join(', '), p.active ? '' : 'не активний'].filter(Boolean).join(' · ')) + '"><b class="tbnm' + (p.active ? '' : ' x') + '">' + esc(p.name) + '</b>' + (p.loc ? ' <span class="tbloc">' + esc(p.loc.split('').join('·')) + '</span>' : '') +
       ((p.labs || []).indexOf('нф') >= 0 ? ' <span class="tbloc" title="Праця">' + esc(p.labs.map(LBN).join(' → ')) + (p.labD ? ' з ' + esc(zDm(p.labD)) : '') + '</span>' : '') +   // v231
-      (p.to && p.to.slice(0, 7) === d.m ? ' <span class="tbloc tbend" title="Звільнення">до ' + esc(zDm(p.to)) + '</span>' : '') + (p.from && p.from.slice(0, 7) === d.m ? ' <span class="tbloc" title="Початок роботи">з ' + esc(zDm(p.from)) + '</span>' : '') + '</td>';   // v200: один рядок
+      (p.to && d.ms.indexOf(p.to.slice(0, 7)) >= 0 ? ' <span class="tbloc tbend" title="Звільнення">до ' + esc(zDm(p.to)) + '</span>' : '') + (p.from && d.ms.indexOf(p.from.slice(0, 7)) >= 0 ? ' <span class="tbloc" title="Початок роботи">з ' + esc(zDm(p.from)) + '</span>' : '') + '</td>';   // v200: один рядок
     h += '<td' + (rch ? ' class="tbch"' : '') + ' style="white-space:nowrap">' + (ed ? '<select class="tbsel" onchange="tbSch(\'' + esc(p.id) + '\',this.value)">' + ['відрядна', 'ставка', 'змішана'].map(s => '<option' + (s === rt.sch ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
-      (rt.sch !== 'відрядна' ? '<button type="button" class="tbfill" title="Поставити С на всі порожні робочі дні (пн–пт) місяця" onclick="tbFill(\'' + esc(p.id) + '\')">С→</button>' : '') : esc(rt.sch)) + '</td>';   // v217
-    h += '<td class="r' + (rch ? ' tbch' : '') + '"' + (c.on && !p.own && p.rateFrom && !rch ? ' title="Ставка з ' + esc(p.rateFrom) + ' — діє, доки не зміните"' : '') + '>' +
-      (c.on ? (ed ? '<input class="tbrate" inputmode="decimal" value="' + esc(tbDn(rt.rate)) + '" onchange="tbRateIn(\'' + esc(p.id) + '\',this.value)">' : fnMk(tbNum(rt.rate))) : '<span class="muted">—</span>') + '</td>' +
+      (rt.sch !== 'відрядна' ? '<button type="button" class="tbfill" title="Поставити С на всі порожні робочі дні (пн–пт)" onclick="tbFill(\'' + esc(p.id) + '\')">С→</button>' : '') : esc(zUniq(rts.map(x => x.sch)).join(' → '))) + '</td>';   // v217
+    h += '<td class="r' + (rch ? ' tbch' : '') + '"' + (c.on && !multi && !p.own && p.rateFrom && !rch ? ' title="Ставка з ' + esc(p.rateFrom) + ' — діє, доки не зміните"' : '') + '>' +
+      (c.on ? (ed ? '<input class="tbrate" inputmode="decimal" value="' + esc(tbDn(rt.rate)) + '" onchange="tbRateIn(\'' + esc(p.id) + '\',this.value)">' : zUniq(rts.filter(x => x.sch !== 'відрядна').map(x => fnMk(tbNum(x.rate)))).join(' → ')) : '<span class="muted">—</span>') + '</td>' +
       '<td class="r"' + (c.mix ? ' title="на ставці ' + tbDn(c.dnRate) + ' · відрядних ' + tbDn(c.dn - c.dnRate) + '"' : c.auto ? ' title="з них ' + c.auto + ' — за записами виробітку (авто В)"' : '') + '><b>' + tbDn(c.dn) + '</b>' + (c.mix && c.dnRate ? '<small class="muted"> (' + tbDn(c.dnRate) + 'С)</small>' : '') + '</td><td class="r tbpay"><b>' + fn(c.pay) + '</b></td>';
     const acts = {}; ((d.act || {})[p.id] || []).forEach(k => acts[k] = 1);
-    for (let k = 1; k <= N; k++) {   // v217: С / В / Х; авто В — відрядна з записами; сірий — інші дії в системі
+    for (const k of d.ds) {   // v217: С / В / Х; авто В — відрядна з записами; сірий — інші дії в системі
       if (!tbOn(p, k)) { h += '<td class="tbc tbout" data-w="' + esc(p.id) + '" data-d="' + k + '" onclick="tbClick(this)" title="' + esc(zDm(tbDs(k)) + ' · ' + LBN(lbAt(p.lab, tbDs(k)))) + '"></td>'; continue; }   // v232
       const t = tbSt(p, k), x = t.x, fut = tbDs(k) > d.today, ch = !!TBP.marks[p.id + '|' + k], out = tbOut(p, k);
       if (t.s === 'С' || t.s === 'В') dayCnt[k] += t.auto ? 1 : x[0];
@@ -4162,12 +4222,12 @@ function tbBody() {
       h += '<td class="' + cls + '"' + (hv && TBF.hl[hv] ? ' style="border-bottom:4px solid var(--lb' + TBHL[hv] + ')"' : '') + ' data-w="' + esc(p.id) + '" data-d="' + k + '" onclick="tbClick(this)" data-ztip="1" data-tb="1">' + tx +
         (x[2] && (t.s || x[1] !== 'інше') ? '<i class="tbdot"></i>' : '') + (t.s && x[1] ? '<sup>' + esc(TB_RS[x[1]] || '') + '</sup>' : '') + '</td>';
     }
-    const no = c.on && !c.mix ? c.mo[0] : c.off; T.no += no;   // v258: виробіток у дні на ставці — і виключені (Х) — окремою колонкою
+    const no = c.no; T.no += no;   // v258: виробіток у дні на ставці — і виключені (Х) — окремою колонкою
     h += '<td class="r">' + (c.on ? fn(c.fix) : '') + '</td><td class="r">' + (c.piece ? fn(c.piece) : '') + '</td>' +
-      '<td class="r">' + (c.mo[1] ? fn(c.mo[1]) : '') + '</td><td class="r">' + (c.mo[2] ? '−' + fn(c.mo[2]) : '') + '</td><td class="r muted">' + (no ? fn(no) : '') + '</td></tr>';
+      '<td class="r">' + (c.bo ? fn(c.bo) : '') + '</td><td class="r">' + (c.fi ? '−' + fn(c.fi) : '') + '</td><td class="r muted">' + (no ? fn(no) : '') + '</td></tr>';
   });
   h += '</tbody><tfoot><tr><td class="tbn"><b>Разом · ' + ppl.length + ' ' + plural(ppl.length, 'людина', 'людини', 'людей') + '</b></td><td></td><td></td><td class="r"><b>' + tbDn(T.dn) + '</b></td><td class="r tbpay"><b>' + fn(T.pay) + '</b></td>';
-  for (let k = 1; k <= N; k++) h += '<td class="tbd' + (wk[k] === 0 || wk[k] === 6 ? ' tbwk' : '') + '">' + (U ? (daySum[k] ? fn(daySum[k]) : '') : dayCnt[k] ? tbDn(dayCnt[k]) : '') + '</td>';
+  for (const k of d.ds) h += '<td class="tbd' + (wk[k] === 0 || wk[k] === 6 ? ' tbwk' : '') + '">' + (U ? (daySum[k] ? fn(daySum[k]) : '') : dayCnt[k] ? tbDn(dayCnt[k]) : '') + '</td>';
   h += '<td class="r">' + fn(T.fix) + '</td><td class="r">' + fn(T.pc) + '</td><td class="r">' + fn(T.bo) + '</td><td class="r">' + (T.fi ? '−' + fn(T.fi) : '0') + '</td><td class="r muted">' + fn(T.no) + '</td></tr></tfoot></table></div>';
   if (!ppl.length) h += '<div class="card muted">Нікого не знайдено — змініть фільтри.</div>';
   $('tbBody').innerHTML = h;
@@ -4179,14 +4239,14 @@ function tbBody() {
 
 /** v260: нарахування дня: fix — ставка, work — виробіток, paid — чи він оплачується (як tbCalc), adj — премії й штрафи, sum — разом; low — змішана, день «В» менший за ставку, і частина роботи без ціни (можливо, день мав бути «С») */
 function tbDayAmt(p, k) {
-  const t = tbSt(p, k), rt = tbRate(p), all = (((TB.dt || {})[p.id] || {})[k] || []), ls = all.filter(x => x[0] !== '±'), adj = all.filter(x => x[0] === '±');
+  const t = tbSt(p, k), rt = tbRate(p, k), all = (((TB.dt || {})[p.id] || {})[k] || []), ls = all.filter(x => x[0] !== '±'), adj = all.filter(x => x[0] === '±');
   const paid = t.s !== 'Х' && (rt.sch === 'відрядна' || (rt.sch === 'змішана' && t.s !== 'С')), work = ls.reduce((s, x) => s + x[3] * x[4], 0), rate = tbNum(rt.rate), fix = t.s === 'С' ? t.x[0] * rate : 0;
   return { t: t, rate: rate, ls: ls, adj: adj, paid: paid, work: work, fix: fix, sum: fix + (paid ? work : 0) + adj.reduce((s, x) => s + x[3], 0),
     low: rt.sch === 'змішана' && t.s === 'В' && tbDs(k) < TB.today && work < rate * (t.x[0] || 1) && ls.some(x => !x[4] && x[3]) };
 }
 /** v260: звичайний відрядний день місяця — медіана сум днів «В» усіх людей (без сьогодні) */
 function tbMed() {
-  const v = []; TB.people.forEach(p => { for (let k = 1; k <= TB.days && tbDs(k) < TB.today; k++) { if (tbSt(p, k).s === 'В') v.push(tbDayAmt(p, k).work); } });
+  const v = []; TB.people.forEach(p => { for (const k of TB.ds) { if (tbDs(k) < TB.today && tbSt(p, k).s === 'В') v.push(tbDayAmt(p, k).work); } });
   v.sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 0;
 }
 const TB_HEAT = [0.3, 0.6, 1.4, 1.7];   // частки звичайного дня: нижче 1-ї — дуже мало, нижче 2-ї — мало, від 3-ї — багато, від 4-ї — дуже багато
@@ -4225,8 +4285,8 @@ function tbClick(td) {
   const p = tbP(w);
   if (!tbOn(p, k)) return toast(zDm(tbDs(k)) + ' — ' + LBN(lbAt(p.lab, tbDs(k))) + '. Щоб змінити день, зніміть фільтр «Праця»', true);   // v232
   if (tbOut(p, k) && !x[0] && !x[1] && !x[2]) return toast('Поза періодом роботи' + (p.to ? ' — звільнення ' + zDmy(p.to) : '') + (p.from ? ' — початок ' + zDmy(p.from) : ''), true);
-  if (!tbEdit() || TBF.note || tbOut(p, k)) return tbNote(w, k);   // v217: майбутні дні — теж кліком
-  const o = tbOpts(tbRate(p).sch), t = tbSt(p, k), nx = o[(Math.max(0, o.indexOf(t.s)) + 1) % o.length], mk = x[0] || 1;
+  if (!tbEdit(k) || TBF.note || tbOut(p, k)) return tbNote(w, k);   // v217: майбутні дні — теж кліком
+  const o = tbOpts(tbRate(p, k).sch), t = tbSt(p, k), nx = o[(Math.max(0, o.indexOf(t.s)) + 1) % o.length], mk = x[0] || 1;
   tbSetMark(w, k, nx, mk, x[1], x[2]); tbBody();
 }
 /** v217: поставити відмітку s ('С' | 'В' | 'Х' | '') з відміткою mk (1 / 0,5) */
@@ -4236,9 +4296,9 @@ function tbSetMark(w, k, sx, mk, r, c) {
 }
 /** v217: «С→» — С на всі порожні будні місяця (у періоді роботи); позначені дні, причини й «Х» не чіпає */
 function tbFill(w) {
-  const p = tbP(w), y = Number(TB.m.slice(0, 4)), mo = Number(TB.m.slice(5, 7)) - 1; let n = 0;
-  for (let k = 1; k <= TB.days; k++) { const wd = new Date(Date.UTC(y, mo, k)).getUTCDay(), x = tbCell(w, k);
-    if (wd === 0 || wd === 6 || tbOut(p, k) || !tbOn(p, k) || x[0] || x[1] || x[3] === TB_EX || tbSt(p, k).auto) continue; tbSetCell(w, k, 1, x[1], x[2], 'ставка'); n++; }
+  const p = tbP(w); let n = 0;
+  for (const k of TB.ds) { const x = tbCell(w, k);
+    if (zDow(tbDs(k)) > 4 || tbOut(p, k) || !tbOn(p, k) || x[0] || x[1] || x[3] === TB_EX || tbSt(p, k).auto) continue; tbSetCell(w, k, 1, x[1], x[2], 'ставка'); n++; }
   tbBody(); toast(n ? p.name + ': С на ' + n + ' ' + plural(n, 'день', 'дні', 'днів') + ' — перевірте й збережіть' : 'Порожніх буднів немає');
 }
 /** v217: фільтр за людьми — список з пошуком */
@@ -4252,9 +4312,9 @@ function tbPplPick() {
 }
 function tbPplQ(v) { const q = v.trim().toLowerCase(); document.querySelectorAll('#tbpl label').forEach(l => l.hidden = !!q && l.textContent.toLowerCase().indexOf(q) < 0); }
 function tbNote(w, k) {
-  const p = tbP(w), x = tbCell(w, k), ed = tbEdit(), o = (TB.marks[w] || {})[k], t = tbSt(p, k);
+  const p = tbP(w), x = tbCell(w, k), ed = tbEdit(k), o = (TB.marks[w] || {})[k], t = tbSt(p, k);
   if (!ed && !x[0] && !x[1] && !x[2] && !t.s && !o && !tbDayList(p, k, 0)) return;
-  const out = tbOut(p, k), sch = tbRate(p).sch, nm = { '': 'Немає', 'С': 'С ставка', 'В': 'В відрядна', 'Х': 'Х виключено' };
+  const out = tbOut(p, k), sch = tbRate(p, k).sch, nm = { '': 'Немає', 'С': 'С ставка', 'В': 'В відрядна', 'Х': 'Х виключено' };
   const pick = ' onclick="[...this.parentNode.children].forEach(b=>b.classList.remove(\'on\'));this.classList.add(\'on\')"';
   openModal('<div class="card"><div class="mid">' + esc(p.name) + ' · ' + zDmy(tbDs(k)) + '</div>' +
     (out && ed ? '<p class="muted" style="margin:6px 0 0">Поза періодом роботи — лише причина й коментар.</p>' : '<label>Відмітка</label><div class="chips" id="tbmk">' +
@@ -4278,8 +4338,13 @@ function tbSave() {
   const marks = Object.keys(TBP.marks).map(k => TBP.marks[k]), rates = Object.keys(TBP.rates).map(k => TBP.rates[k]);
   if (!marks.length && !rates.length) return toast('Змін немає');
   const b = $('tbSave'); b.disabled = true; b.textContent = 'Зберігаю…';
-  post('tabelSave', { code: CODE, m: TB.m, marks: marks, rates: rates }).then(r => { toast(r.msg); TBP.marks = {}; TBP.rates = {}; loadTabel(true); })
-    .catch(e => { toast(e.message, true); tbBody(); });
+  const ms = rates.length ? [TB.m] : []; marks.forEach(x => { if (ms.indexOf(tbM(x.d)) < 0) ms.push(tbM(x.d)); });   // v287: місяць — окремий запис
+  let ok = 0; const msg = [];
+  const go = i => { if (i >= ms.length) return; const m = ms[i], mine = marks.filter(x => tbM(x.d) === m);
+    return post('tabelSave', { code: CODE, m: m, marks: mine.map(x => Object.assign({}, x, { d: x.d % 100 })), rates: m === TB.m ? rates : [] }).then(r => {
+      ok++; msg.push((ms.length > 1 ? zMonN(m) + ' — ' : '') + r.msg); mine.forEach(x => delete TBP.marks[x.w + '|' + x.d]); if (m === TB.m) TBP.rates = {}; return go(i + 1); }); };
+  go(0).then(() => { toast(msg.join(' · ')); loadTabel(true); })
+    .catch(e => { toast((msg.length ? msg.join(' · ') + ' · не збережено: ' : '') + e.message, true); if (ok) loadTabel(true, true); else tbBody(); });
 }
 function tbClose(op) {
   if (tbN()) return toast('Спершу збережіть зміни', true);
@@ -4292,7 +4357,7 @@ function tbClose(op) {
 function tbXlsx(btn) {
   if (tbN()) return toast('Спершу збережіть зміни — у файл іде збережене', true);
   btn.disabled = true; toast('Збираю Excel…');
-  post('tabelXlsx', { code: CODE, m: TB.m, loc: TBF.loc, lab: TBF.lab }).then(r => {
+  post('tabelXlsx', { code: CODE, m: TB.m, days: TB.pick || '', loc: TBF.loc, lab: TBF.lab }).then(r => {
     const bin = atob(r.b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = r.name; document.body.appendChild(a); a.click(); a.remove(); btn.disabled = false; toast('Excel завантажено');
@@ -5416,7 +5481,11 @@ function zCalOpen(rid) {
   const F = ZST[rid].F, r = zRange(F), S = zSelSet(F), sel = new Set(), open = {};
   for (let x = r[0]; x <= r[1]; x = zAdd(x, 1)) if (!S || S.has(x)) sel.add(x);
   open[zToday().slice(0, 7)] = 1; open[r[1].slice(0, 7)] = 1; open['y' + zToday().slice(0, 4)] = 1; open['y' + r[1].slice(0, 4)] = 1;
-  ZCALST = { rid: rid, sel: sel, open: open, last: '' };
+  zCalShow({ rid: rid, sel: sel, open: open, last: '' });
+}
+/** v287: from / to — межі календаря (без них — від першого запису до сьогодні); go(days) — що зробити замість періоду звіту, false — не закривати */
+function zCalShow(st) {
+  ZCALST = st;
   let d = $('zcalm'); if (!d) { d = document.createElement('div'); d.id = 'zcalm'; d.className = 'rzpop zcalm'; d.onclick = e => { if (e.target === d) zCalClose(); }; document.body.appendChild(d); }
   d.style.display = 'flex'; zCalDraw();
 }
@@ -5424,7 +5493,7 @@ function zCalClose() { const d = $('zcalm'); if (d) d.style.display = 'none'; ZC
 const zCalHas = d => !!(ZCAL && ZCAL.days && ZCAL.days.length) && ZCALDS.has(d);
 let ZCALDS = new Set(), ZCALSRC = null;
 /** дні від першого запису до сьогодні, згруповані за роками й місяцями (новіші — вгорі) */
-function zCalDays() { const t = zToday(), a = zFirst(), out = []; for (let x = a; x <= t; x = zAdd(x, 1)) out.push(x); return out; }
+function zCalDays() { const C = ZCALST || {}, t = C.to || zToday(), a = C.from ? zMin(C.from, zFirst()) : zFirst(), out = []; for (let x = a; x <= t; x = zAdd(x, 1)) out.push(x); return out; }
 function zCalSt(days) { const n = days.filter(d => ZCALST.sel.has(d)).length; return n === 0 ? 0 : n === days.length ? 2 : 1; }
 const zCalBox = st => '<i class="zcb' + (st === 2 ? ' on' : st === 1 ? ' part' : '') + '"></i>';
 function zCalDraw() {
@@ -5453,7 +5522,7 @@ function zCalDraw() {
   const days = [...C.sel].sort();
   $('zcalm').innerHTML = '<div><div class="ph"><div style="display:flex;justify-content:space-between;align-items:center"><b>📅 Обрати дати</b><button type="button" class="ic" onclick="zCalClose()">✕</button></div>' +
     '<div class="muted" style="font-size:13px;margin-top:4px">Рік, місяць або окремі дні — можна кілька й не підряд. Shift + натискання на день — відрізок від попереднього. Крапка — у цей день є записи.</div>' +
-    '<div class="chips" style="margin-top:8px"><button type="button" onclick="zCalAll(1)">Усе</button><button type="button" onclick="zCalAll(0)">Зняти все</button><button type="button" onclick="zCalAll(2)">Лише дні з записами</button><button type="button" onclick="zCalAll(3)">Лише робочі (Пн–Пт)</button></div></div>' +
+    '<div class="chips" style="margin-top:8px">' + (C.go ? '' : '<button type="button" onclick="zCalAll(1)">Усе</button>') + '<button type="button" onclick="zCalAll(0)">Зняти все</button><button type="button" onclick="zCalAll(2)">Лише дні з записами</button><button type="button" onclick="zCalAll(3)">Лише робочі (Пн–Пт)</button></div></div>' +
     '<div class="pl">' + h + '</div>' +
     '<div class="pf"><div class="zcsum">' + (days.length ? '<b>' + days.length + ' дн.</b> · ' + esc(zDaysTxt(days, 4)) : '<span class="err">Нічого не обрано</span>') + '</div>' +
     '<button type="button" class="btn btn2" onclick="zCalClose()">Скасувати</button><button type="button" class="btn"' + (days.length ? '' : ' disabled') + ' onclick="zCalApply()">Застосувати</button></div></div>';
@@ -5479,6 +5548,7 @@ function zCalAll(m) {
 }
 function zCalApply() {
   const C = ZCALST, days = [...C.sel].sort(); if (!days.length) return;
+  if (C.go) { if (C.go(days) !== false) zCalClose(); return; }
   const F = ZST[C.rid].F, rid = C.rid; zCalClose();
   if (zDd(days[0], days[days.length - 1]) >= ZMAXD) { toast('Від першої до останньої обраної дати — більше ' + ZMAXD + ' днів. Оберіть коротший відрізок'); return; }
   F.per = 'pick'; F.days = days; F.off = 0; zPerGo(rid);
