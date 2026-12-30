@@ -177,7 +177,8 @@ body.prn .pg{box-shadow:none;break-after:page;break-inside:avoid}body.prn .pg:la
 <script>
 {
 /* skhema.html — схема виробничих кроків МЛП. Дані наживо з сервера МЛП (Schema.gs, запит schema), лише для зареєстрованих працівників. */
-const PAGE_VERSION = 'skhema.html v19 · 24.12.2026';   // v19 (Андрій 24.12): версія схеми X.Y.Z — угорі зі списком змін і на кожному друкованому аркуші; QR-перевірку (v18) прибрано
+const PAGE_VERSION = 'skhema.html v20 · 30.12.2026';   // v20 (Андрій 30.12): ротор 4320 з 04.01.2027 — R2 необов'язковий, R3.1 ділить партію → R1.2; робота без партії R1.3 — біля ротора (D.RBR)
+//   //   // v19 (Андрій 24.12): версія схеми X.Y.Z — угорі зі списком змін і на кожному друкованому аркуші; QR-перевірку (v18) прибрано
 //   // v18: ротор «обидва» на екрані — компоненти й 3115
 //   // v17 (Андрій 24.12): друк на A4 — кнопка «Друк» / Ctrl+P: окремі аркуші (маршрути статора, ротор, двигун), дата «Станом на» на кожному
 //   // v16 (Андрій 19.12): схема — на весь екран: без заголовка й опису, перемикачі в один рядок, KV / Шари / легенда — випадні меню, ⚠ KV поза довідником — у меню KV, маршрути — лише коли обрано статор, Ctrl+колесо — масштаб, F — лише схема   // v15 (Андрій 15.12): R3.1 «8-ка кільця» — лише 4320, необов'язковий (Schema.gs v9)   // v14: читання — POST (код телефона не в адресі запиту)   // v13 (Андрій 10.12): у виборі компонента — і позиції з типорозміром «*» (провід 0,425 не знаходився).
@@ -366,6 +367,8 @@ function rtRows(tl) {
   (DATA.RT || []).forEach(s => base[s.code] = s);
   return (own ? DATA.RT4320 : DATA.RT || []).map(s => own && base[s.code] ? Object.assign({}, s, {comps: Object.assign({}, base[s.code].comps, s.comps)}) : s);
 }
+const OPTN = s => s.optIf ? 'необов\'язковий; якщо ' + s.optIf + ' пропущено — обов\'язковий' : 'необов\'язковий';
+const rbrOn = tl => (DATA.RBR || []).filter(r => /^R/.test(r.code) && tl.includes(r.typ));
 function graphRT() {
   const g = G(), R = c => id('r', c), tl = typsOn();
   /* v3: 4320 — свій маршрут (R1.1 «Допресування вала» після R2); обидва типорозміри — маршрут 4320, R1.1 позначено «лише 4320» */
@@ -383,10 +386,10 @@ function graphRT() {
     if (s.code === 'R4') notes.push('перевірка: полярність');
     const lc1 = t => t.charAt(0).toLowerCase() + t.slice(1);
     if (s.split) notes.push((tl.length > 1 && s.code === 'R2' ? 'на 4320 ' : '') + 'партія ділиться: ' + lc1(s.split.b) + ' / ' + lc1(s.split.a));
-    if (only4 && tl.length > 1) notes.push('лише 4320'); else if (narrow[s.code] && s.code === 'R1.1') notes.push('з R2 — те, що не пройшло «8-ку»');
-    if (s.opt) notes.push('необов\'язковий');
+    if (only4 && tl.length > 1) notes.push('лише 4320'); else if (narrow[s.code] && /^R1\.[12]$/.test(s.code)) notes.push('з ' + (s.code === 'R1.1' ? 'R2' : 'R3.1') + ' — те, що не пройшло «8-ку»');
+    if (s.opt) notes.push(OPTN(s));
     g.N(R(s.code), {key: 'R|' + s.code + (only4 ? '|4320' : ''), edS: s.code, descKey: s.code, code: s.code, name: s.name, type: s.type, semi: s.semi, semiAlt: s.semiAlt, semiBr: s.semiBr, split: s.split, ins: s.ins, comps: s.comps,
-      tl: only4 ? ['4320'] : tl, priceKey: s.code, notes, dashed: only4, narrow: !!narrow[s.code], w: narrow[s.code] ? NARROW_W : 0});
+      tl: only4 ? ['4320'] : tl, priceKey: s.code, notes, dashed: only4 || s.opt, narrow: !!narrow[s.code], w: narrow[s.code] ? NARROW_W : 0});
   });
   g.L.push(fin('finrt', 'Готовий ротор із гравіюванням', tl.join(' / ')));
   g.L.push('}');
@@ -396,6 +399,12 @@ function graphRT() {
   ids.slice(1).forEach((b, i) => g.E(ids[i], b, inv[RTs[i].code] ? 'style=invis' : ''));
   SP.forEach(x => g.E(R(x.code), R(x.to), 'style=invis'));
   return g.end();
+}
+/* v20: робота без партії з кодом кроку (R1.3) — окремим блоком біля ротора, без стрілок */
+function graphRBR(L) {
+  const g = G(); g.cl('rbr', 'Робота без партії', 'для ротора ' + L[0].typ, true);
+  L.forEach(r => g.N(id('r', r.code), {key: 'RBR|' + r.code, edS: r.price, descKey: r.price, code: r.code, name: r.name, type: 'Р', comps: {}, tl: [r.typ], priceKey: r.price, notes: ['лише виробіток, залишки не змінюються'], dashed: true}));
+  g.L.push('}'); return g.end();
 }
 function graphMT() {
   const g = G(), M = c => id('m', c), tl = typsOn();
@@ -421,7 +430,7 @@ function graphs() {
     top.push(['str' + RLAT[x], graphSTR(x)]);
     if (!i) { RBP_TO = id('s' + RLAT[x], 'S11.2'); top.push(['rbp', typsOn().map(t => [t, graphRBP(t)])]); }
   });
-  if (S.prod.RT) top.push(['rt', graphRT()]);
+  if (S.prod.RT) { top.push(['rt', graphRT()]); const L = rbrOn(typsOn()); if (L.length) top.push(['rbr', graphRBR(L)]); }
   return {top, mt: S.prod.MT ? graphMT() : null};
 }
 
@@ -921,12 +930,13 @@ function pRotor(tl) {
     if (s.code === 'R1') notes.push('перевірка: висота штифта');
     if (s.code === 'R4') notes.push('перевірка: полярність');
     if (s.split && tl.length > 1 && !(base[s.code] || {}).split) notes.push('партія ділиться лише на 4320');
-    const w = [only4 && tl.length > 1 ? 'лише 4320' : '', s.opt ? 'необов\'язковий' : ''].filter(Boolean); if (w.length) notes.push(w.join(', '));
+    const w = [only4 && tl.length > 1 ? 'лише 4320' : '', s.opt ? OPTN(s) : ''].filter(Boolean); if (w.length) notes.push(w.join(', '));
     const b = pBlk([pCard(Object.assign({}, s, {priceKey: s.code, notes, dashed: only4 || s.opt}), only4 ? ['4320'] : tl)], inBr[s.code]);
     b.split = s.split && inBr[s.split.br] ? s.split : null; b.keep = !!(b.split || inBr[s.code]); B.push(b);
   });
   B.push({h: '<div class="pf">Готовий ротор із гравіюванням</div>', n: 1});
-  return {title: 'Ротор', sub: '', B, foot: ''};
+  const foot = rbrOn(tl).map(r => '<div class="prb"><div class="pc da"><div class="h" style="background:' + FILL['Р'] + '"><span>Робота без партії — ' + esc(r.code + ' ' + r.name) + ' ' + r.typ + '</span>' + (PR.price ? '<em>' + esc(price(r.price, [r.typ])) + '</em>' : '') + '</div></div></div>').join('');
+  return {title: 'Ротор', sub: '', B, foot};
 }
 function pMotor(tl) {
   const C = s => pCard(Object.assign({}, s, {priceKey: s.code, notes: []}), tl), f4 = DATA.MT.find(s => s.code === 'F4п');

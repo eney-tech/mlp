@@ -240,7 +240,7 @@ function build(D, S) {
   const splitOf = {}; TYPS.forEach(t => (D.routes.RT[t] || []).forEach(s => { if (s.branch && s.branch.length) { const br = s.branch.filter(b => RR[t].indexOf(b) >= 0);
     if (!br.length) return; const last = RR[t].indexOf(br[br.length - 1]); splitOf[t + '|' + s.code] = { br: br, merge: RR[t][last + 1] }; } }));
   const obsShare = (a, b) => { const v = s => ((D.obs && D.obs.norm) || []).filter(o => o.step === s && o.typ === '4320').reduce((x, o) => x + o.perDay, 0); const A = v(a), B = v(b); return B > 0 ? Math.min(1, A / B) : 0; };
-  const shareR11 = n0(P['split.R1.1']) !== null ? n0(P['split.R1.1']) / 100 : Math.round(obsShare('R1.1', 'R2') * 100) / 100;
+  const shareR11 = n0(P['split.R1.1']) !== null ? n0(P['split.R1.1']) / 100 : Math.round(obsShare('R1.1', 'R3') * 100) / 100, shareR12 = Math.round(obsShare('R1.2', 'R3') * 100) / 100;
   const shareR6 = n0(P['split.R6']) !== null ? n0(P['split.R6']) / 100 : (obsShare('R6', 'R5') || 0.67);
   // станції
   const saved = {}; ((S && S.st) || []).forEach(x => saved[x.zone + '|' + x.flow + '|' + x.step] = x);
@@ -259,12 +259,12 @@ function build(D, S) {
     ST[key] = x;
   })));
   const EXP = ((S && S.exp) || []).filter(e => e.on !== false && e.zone && e.flow).map(e => Object.assign({}, e, { lines: Number(e.lines) || 0 }));
-  return { D: D, S: S || {}, P: P, SI: SI, OI: OI, RS: RS, RR: RR, MTR: MTR, flowSteps: flowSteps, splitOf: splitOf, shareR11: shareR11, shareR6: shareR6, ST: ST, EXP: EXP,
+  return { D: D, S: S || {}, P: P, SI: SI, OI: OI, RS: RS, RR: RR, MTR: MTR, flowSteps: flowSteps, splitOf: splitOf, shareR11: shareR11, shareR12: shareR12, shareR6: shareR6, ST: ST, EXP: EXP,
     days: calendar(D.today, P.months, P.holidays) };
 }
 /* частка штук потоку, що проходить крок (гілки поділу ротора: R1.1, R6) */
 function branchShare(M, t, c) { const sp = Object.keys(M.splitOf).filter(k => k.indexOf(t + '|') === 0).map(k => [k.split('|')[1], M.splitOf[k]]).find(p => p[1].br.indexOf(c) >= 0);
-  if (!sp) return 1; return sp[0] === 'R5' ? M.shareR6 : M.shareR11; }
+  if (!sp) return 1; return sp[0] === 'R5' ? M.shareR6 : sp[0] === 'R3.1' ? M.shareR12 : M.shareR11; }
 /* станцій на кроці в день d (план + розширення) */
 function stations(M, x, d) {
   let s = Number(x.plan) || 0;
@@ -579,7 +579,7 @@ return { ZONES: ZONES, FLOW_NAME: FLOW_NAME, TYPS: TYPS, VERS: VERS, DEF: DEF, b
 <script>
 /* plan.html — сторінка планування Вулика. Дані: сервер (Plan.gs, запит plan) або вбудований знімок (window.PLAN_DATA).
    Налаштування моделі: станції, розширення, параметри, закупівлі — зберігаються на сервері (planSave); незбережене — у чернетці браузера. */
-const PAGE_VERSION = 'plan.html v10 · 22.12.2026';   // v10: сортування таблиць за заголовком (sort.js)   // v9: необов'язковий крок (R3.1 ротора 4320, Plan.gs v6) не обмежує потік   // v8: читання — POST (код телефона не в адресі запиту)   // v7: явні KV у нормах — KV без власних рядків бере норму KV за замовчуванням (D.kvDef, Plan.gs v5); «не KV…» — лише старі рядки   // v6: відповіді Антона — K2 без списання, нові клеї, позиції в дорозі; питання про норми клеїв   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
+const PAGE_VERSION = 'plan.html v11 · 30.12.2026';   // v11: ротор 4320 — гілка R1.2 після R3.1; частки R1.1 і R1.2 — від потоку R3 (R2 необов'язковий)   // v10: сортування таблиць за заголовком (sort.js)   // v9: необов'язковий крок (R3.1 ротора 4320, Plan.gs v6) не обмежує потік   // v8: читання — POST (код телефона не в адресі запиту)   // v7: явні KV у нормах — KV без власних рядків бере норму KV за замовчуванням (D.kvDef, Plan.gs v5); «не KV…» — лише старі рядки   // v6: відповіді Антона — K2 без списання, нові клеї, позиції в дорозі; питання про норми клеїв   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const store = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
