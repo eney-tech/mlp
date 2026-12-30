@@ -579,7 +579,7 @@ return { ZONES: ZONES, FLOW_NAME: FLOW_NAME, TYPS: TYPS, VERS: VERS, DEF: DEF, b
 <script>
 /* plan.html — сторінка планування Вулика. Дані: сервер (Plan.gs, запит plan) або вбудований знімок (window.PLAN_DATA).
    Налаштування моделі: станції, розширення, параметри, закупівлі — зберігаються на сервері (planSave); незбережене — у чернетці браузера. */
-const PAGE_VERSION = 'plan.html v11 · 30.12.2026';   // v11: ротор 4320 — гілка R1.2 після R3.1; частки R1.1 і R1.2 — від потоку R3 (R2 необов'язковий)   // v10: сортування таблиць за заголовком (sort.js)   // v9: необов'язковий крок (R3.1 ротора 4320, Plan.gs v6) не обмежує потік   // v8: читання — POST (код телефона не в адресі запиту)   // v7: явні KV у нормах — KV без власних рядків бере норму KV за замовчуванням (D.kvDef, Plan.gs v5); «не KV…» — лише старі рядки   // v6: відповіді Антона — K2 без списання, нові клеї, позиції в дорозі; питання про норми клеїв   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
+const PAGE_VERSION = 'plan.html v12 · 30.12.2026';   // v12: «в дорозі» — без уже прийнятого від постачальника (Plan.gs v7); у картці — скільки прийнято й дата   // v11: ротор 4320 — гілка R1.2 після R3.1; частки R1.1 і R1.2 — від потоку R3 (R2 необов'язковий)   // v10: сортування таблиць за заголовком (sort.js)   // v9: необов'язковий крок (R3.1 ротора 4320, Plan.gs v6) не обмежує потік   // v8: читання — POST (код телефона не в адресі запиту)   // v7: явні KV у нормах — KV без власних рядків бере норму KV за замовчуванням (D.kvDef, Plan.gs v5); «не KV…» — лише старі рядки   // v6: відповіді Антона — K2 без списання, нові клеї, позиції в дорозі; питання про норми клеїв   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const store = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -958,7 +958,7 @@ function rowsBuy() {
 function rBuy() {
   const rows = rowsBuy(); if (!UI.item && rows.length) UI.item = rows[0].c;
   let h = '<div class="split"><div><div class="bar2"><span class="seg">' + [['all', 'усі'], ['re', 'дозамовляємо'], ['3115', 'доробка 3115'], ['prob', 'проблеми']].map(f => '<button data-f="' + f[0] + '" aria-pressed="' + (UI.filt === f[0]) + '">' + f[1] + '</button>').join('') +
-    '</span><span class="small muted">У дорозі приходить вчасно (припущення). Замовлення — з терміном поставки, страховим запасом і циклом позиції.</span></div>';
+    '</span><span class="small muted">У дорозі — без уже прийнятого від постачальника; вважаємо, що прийде вчасно. Замовлення — з терміном поставки, страховим запасом і циклом позиції.</span></div>';
   h += '<div class="tbl"><table><thead><tr><th>Позиція</th><th class="r">Є</th><th class="r">В дорозі</th><th class="r">Потреба</th><th>Вистачить до</th><th>Замовити до</th><th class="r">Замовити всього</th><th>Залишок</th></tr></thead><tbody>';
   rows.forEach(r => { const o = r.o, x = r.x, f1 = o.list[0];
     const ro = o.runOut < 0 ? '<span class="chip ok">після ' + dshort(M.days[M.days.length - 1]) + '</span>' : '<span class="chip ' + (o.runOut < o.a0 ? 'bad' : 'warn') + '">' + dfull(M.days[o.runOut]) + '</span>';
@@ -980,7 +980,7 @@ function itemCard() {
     '<div class="legend"><span><i style="background:#8C8A83"></i>без нових замовлень</span>' + (x.re ? '<span><i style="background:#534AB7"></i>із замовленнями</span><span><i style="background:#C9790F"></i>прихід</span>' : '') + '</div>';
   h += '<table><tbody><tr><td>Є на локаціях</td><td class="r num">' + nf(x.stock) + '</td></tr>' + Object.keys(x.byLoc).sort().map(l => '<tr><td class="small muted">· ' + esc(l) + '</td><td class="r num small">' + nf(x.byLoc[l]) + '</td></tr>').join('') +
     (x.itr ? '<tr><td>Переміщується між локаціями</td><td class="r num">' + nf(x.itr) + '</td></tr>' : '') + '<tr><td>В дорозі від постачальника</td><td class="r num">' + nf(x.tr) + '</td></tr>' +
-    x.trRows.map(t => '<tr><td class="small muted">· ' + esc(t.sup) + (t.match === 'ймовірно' ? ' <span class="chip warn">ймовірно</span>' : '') + '</td><td class="r num small">' + nf(t.q) + '</td></tr>').join('') +
+    x.trRows.map(t => '<tr><td class="small muted">· ' + esc(t.sup) + (t.match === 'ймовірно' ? ' <span class="chip warn">ймовірно</span>' : '') + (t.rcv ? ' · прийнято ' + nf(t.rcv) + ' із ' + nf(t.listed) : '') + (t.eta ? ' · очікується ' + esc(/^\d{4}-\d\d-\d\d$/.test(t.eta) ? dfull(t.eta) : t.eta) : '') + '</td><td class="r num small">' + nf(t.q) + '</td></tr>').join('') +
     '<tr><td>Потреба за горизонт</td><td class="r num">' + nf(o.tot) + '</td></tr><tr><td>Середня витрата, р.д.</td><td class="r num">' + nf(o.tot / M.days.length) + '</td></tr></tbody></table>';
   if (x.unitBad) h += '<p class="small" style="color:var(--warn)">Не враховано (одиниця не зводиться до «' + esc(x.unit) + '»): ' + esc(x.unitBad) + '</p>';
   h += '<h4>Політика замовлення</h4><div class="editor">' +
@@ -1013,10 +1013,12 @@ function calendarHtml() {
 function issues() {
   const L = [], add = (lvl, grp, t, list, typ) => L.push({ lvl: lvl, grp: grp, t: t, list: list || [], typ: typ || (grp === '3115' ? '3115' : '') });
   const tr = (D.transit || []);
-  const unk = tr.filter(r => r.match === 'не розпізнано'), may = tr.filter(r => r.match === 'ймовірно'), np = tr.filter(r => r.match === 'не для плану');
+  const unk = tr.filter(r => r.match === 'не розпізнано'), may = tr.filter(r => r.match === 'ймовірно' && !r.got), np = tr.filter(r => r.match === 'не для плану');
   if (unk.length) add('bad', 'Товари в дорозі', 'Не вдалося зіставити з каталогом — у плані не враховано (' + unk.length + ')', unk.map(r => esc(r.sup) + ' — ' + nf(r.q) + ' ' + esc(r.unit) + (r.note ? ' · <span class="muted">' + esc(r.note) + '</span>' : '')));
   if (may.length) add('warn', 'Товари в дорозі', 'Зіставлено ймовірно — підтвердіть (у плані враховано' + (M.P.transitMaybe === 'так' ? '' : ' — ні, вимкнено в параметрах') + ')', may.map(r => esc(r.sup) + ' → <b>' + esc(r.name) + '</b> · ' + nf(r.q) + (r.note ? ' · <span class="muted">' + esc(r.note) + '</span>' : '')));
   if (np.length) add('info', 'Товари в дорозі', 'Не для виробничого плану (обладнання, зразки)', np.map(r => esc(r.sup) + ' — ' + nf(r.q)));
+  const nd = tr.filter(r => r.code && !r.got && !r.eta && r.q > 0);
+  if (nd.length) add('warn', 'Товари в дорозі', 'Дату поставки не вказано — модель вважає, що товар уже можна брати (' + nd.length + ')', nd.map(r => esc(r.name || r.sup) + ' — ' + nf(r.q) + ' ' + esc(r.unit) + (r.rcv ? ' · <span class="muted">прийнято ' + nf(r.rcv) + ' із ' + nf(r.listed) + '</span>' : '')));
   const asm = Object.keys(R.I).filter(c => R.I[c].assumed && O[c] && O[c].tot > 0 && itemTy(c, R.I[c]));
   if (asm.length) add('bad', 'Дані запасів', 'Немає в обліку Вулика, але потрібно для доробки 3115 — модель вважає, що є', asm.map(c => esc(R.I[c].name) + ' — потреба ' + nf(O[c].tot) + ' ' + esc(R.I[c].unit)));
   const ub = Object.keys(R.I).filter(c => R.I[c].unitBad && itemTy(c, R.I[c]));
