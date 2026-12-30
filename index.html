@@ -823,7 +823,7 @@
 <div class="net" id="net" role="alert" aria-live="assertive"><div class="nb"><div class="rt" id="netr"></div><div class="nt" id="nett">Зберігаю…</div><div class="ns" id="nets"></div><div class="np"><i id="netp"></i></div><div class="nh" id="neth"></div><div class="zc" id="zc"></div><button class="nx" id="netx" type="button">Не чекати</button></div></div>
 
 <script>
-const PAGE_VERSION = 'index.html v289 · 30.12.2026';   // v289 (30.12, Андрій): історія партії — у ретро-записі посилання «техкарта 📷» (Retro.gs v11)
+const PAGE_VERSION = 'index.html v290 · 30.12.2026';   // v289, v290 (30.12, Андрій): історія партії — у ретро-записі посилання «техкарта 📷» (Retro.gs v11)
 //    // v288 (30.12, Андрій): «+ Додати» → «з балансу цеху» — незавершене з балансу цеху в наявну партію зі списанням (Code.gs v326); посилання app.eney.tech у відповідях Помічника відкриваються   // v287 (29.12, Андрій): «Табель і ставки» — «📅 Обрати дати»: прибрати день з місяця чи додати дні іншого (до 3 місяців), суми й Excel — за обрані дні (Tabel.gs v8)   // v286 (29.12, Андрій): готові двигуни — штуками і з повного ящика; Антону й Володі — на їхній баланс (Sklad.gs v147, Code.gs v323)   // v285 (29.12, Андрій): «Залишки» — скільки гвинтів, гайок відкладено для покупця; перемістити можна лише вільне (Sklad.gs v146)   // v284 (29.12, Андрій): зібрана партія покупцю (ВП) — «Перемістити» галочкою, цілою на інший склад; приймання — однією кнопкою (Sklad.gs v144)   // v283 (29.12, Андрій): ГП складу — «Перемістити» й «Змінити залишок» тарою: палети · ящики · штуки (Sklad.gs v143)   // v282 (28.12, Андрій): Р-21 тепер «Стан і виробіток» (було «Рух за кроками»)
 // v281 (28.12, Андрій): Р-2_04 — партія на розвилці маршрутів рахується один раз, на кроці свого маршруту; де ще її можуть узяти — у підказці праворуч (Reports.gs v89)
 //   // v280 (27.12, Андрій): Р-21 «Рух за кроками» (ruh.html, право dashRuh) — у меню «Звіти»; адреса ?pg=ruh#… відкриває деталі числа
@@ -2964,7 +2964,7 @@ function renderBatch(extra) {
     if (x.type === 'ящик зі складу') what = '📦 ' + bxl(x.boxes) + ' взято зі складу · ' + x.qty + ' шт';
     if (x.type === 'взято з ящика') what = '📦 взято з ящика ' + bxl(x.boxes) + ' · ' + x.qty + ' шт';
     if (x.type === 'повернуто в ящик') what = '📦 повернуто в ящик ' + bxl(x.boxes) + ' · ' + x.qty + ' шт';
-    if (x.lot || x.photo) what += (x.retro ? ' · техкарта' : ' · партія постач. ' + esc(x.lot || '—')) + String(x.photo || '').split(/\s+/).filter(Boolean).map(u => ' <a class="lnk" target="_blank" href="' + esc(u) + '">📷</a>').join('');   // v17; v109: кілька фото
+    if (x.lot || x.photo) what += (/(^| · )ретро RS-/.test(x.comment || '') ? ' · техкарта' : ' · партія постач. ' + esc(x.lot || '—')) + String(x.photo || '').split(/\s+/).filter(Boolean).map(u => ' <a class="lnk" target="_blank" href="' + esc(u) + '">📷</a>').join('');   // v17; v109: кілька фото
     const btns = (x.canCancel ? '<button class="ic" onclick="cancelRec(\'' + x.id + '\')">✖</button>' : '') +
       (x.canBack && p.move ? '<button class="ic" onclick="moveBack(\'' + x.id + '\')">↩ назад</button>' : '') +
       (x.canUndo ? '<button class="ic" onclick="undoSep(\'' + x.id + '\')">✖</button>' : '') +
