@@ -30,7 +30,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .kpi span{color:var(--mute);font-size:12px}
 .kpi small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .tabs{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(2.5vw,14px);display:flex;gap:2px;overflow-x:auto}
-.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:10px 14px;min-height:42px;white-space:nowrap}
+.tabs button{flex:0 0 auto;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:10px 14px;min-height:42px;white-space:nowrap}
 .tabs button[aria-selected=true]{border-bottom-color:var(--acc);font-weight:600}
 .tabs .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--badbg);color:var(--bad);font-size:12px}
 main{padding:12px max(2.5vw,14px) 40px}
@@ -111,6 +111,10 @@ svg text{font-family:"IBM Plex Sans",Arial,sans-serif}
 .spark{display:block}
 .node.offr{opacity:.38}
 .node.asm{border-style:dashed}
+.way input[type=text]{max-width:none;width:100%}.way .fr{display:grid;grid-template-columns:minmax(220px,2fr) 130px 150px minmax(120px,1fr) minmax(140px,1.4fr) auto;gap:8px;align-items:end}
+.way .fr label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}.way .fr input{max-width:none;width:100%;min-height:36px}.way .ed td{background:var(--acc2)}.way .ed .fr{grid-template-columns:120px 150px minmax(120px,1fr) minmax(140px,1.4fr) auto}
+.way .err{color:var(--bad);font-size:13px;margin:8px 0 0}.way tr.off td{color:var(--mute)}.way td.num{white-space:nowrap}.way .tbl{max-height:calc(100vh - 300px)}
+@media(max-width:860px){.way .fr,.way .ed .fr{grid-template-columns:1fr 1fr}.way .fr label:first-child{grid-column:1/-1}}
 @media(max-width:980px){.split{grid-template-columns:1fr}.side{position:static;max-height:none}}
 </style>
 </head>
@@ -133,6 +137,7 @@ svg text{font-family:"IBM Plex Sans",Arial,sans-serif}
   <button role="tab" data-tab="lines" aria-selected="true">Лінії й станції</button>
   <button role="tab" data-tab="out">Випуск</button>
   <button role="tab" data-tab="buy">Запаси й замовлення</button>
+  <button role="tab" data-tab="way">Їде до нас<span class="cnt" id="wayN" title="Прострочені або без дати">0</span></button>
   <button role="tab" data-tab="iss">Питання<span class="cnt" id="issN">0</span></button>
   <button role="tab" data-tab="par">Параметри</button>
 </nav>
@@ -140,6 +145,7 @@ svg text{font-family:"IBM Plex Sans",Arial,sans-serif}
   <div class="pane on" id="p-lines"><div class="msg">Завантаження…</div></div>
   <div class="pane" id="p-out"></div>
   <div class="pane" id="p-buy"></div>
+  <div class="pane" id="p-way"></div>
   <div class="pane" id="p-iss"></div>
   <div class="pane" id="p-par"></div>
 </main>
@@ -285,7 +291,7 @@ function items(M) {
   const D = M.D, P = M.P, pos = {}; (D.pos || []).forEach(p => pos[p.code] = p);
   const I = {};
   const get = code => I[code] = I[code] || { code: code, name: (pos[code] && pos[code].name) || code, unit: (pos[code] && pos[code].unit) || 'шт', typ: (pos[code] && pos[code].typ) || '',
-    stock: 0, byLoc: {}, itr: 0, tr: 0, trRows: [], used: { '3115': 0, '4320': 0, '*': 0 } };
+    stock: 0, byLoc: {}, itr: 0, tr: 0, tr0: 0, trIn: {}, trRows: [], used: { '3115': 0, '4320': 0, '*': 0 } };
   (D.norms || []).forEach(n => { if (/^SFG-/.test(n.code) || n.cond.toLowerCase() === 'вихід') return; const x = get(n.code); x.used[n.typ === '3115' || n.typ === '4320' ? n.typ : '*'] = 1; });
   ['ST-4320-P', 'RT-4320-P-BL', 'ST-3115-P-YE', 'RT-3115-P-BL'].forEach(c => { const x = get(c); x.used[c.slice(3, 7)] = 1; x.purch = 1; });
   const pooled = c => /^(SFG-|MT-)/.test(c) || /^(ST|RT)-\d{4}-(?!P)/.test(c);
@@ -294,7 +300,9 @@ function items(M) {
     const q = (Number(s.q) || 0) * k, t = (Number(s.tr) || 0) * k;
     x.stock += q; x.byLoc[s.loc] = (x.byLoc[s.loc] || 0) + q; x.itr += t; });
   (D.transit || []).forEach(r => { if (!r.code || r.got) return; if (r.match === 'не розпізнано' || r.match === 'не для плану') return; if (r.match === 'ймовірно' && P.transitMaybe !== 'так') return;
-    const x = get(r.code); const k = conv(r.unit, x.unit); if (k === null) { x.unitBad = (x.unitBad ? x.unitBad + ', ' : '') + 'в дорозі: ' + r.q + ' ' + r.unit; return; } x.tr += (Number(r.q) || 0) * k; x.trRows.push(r); });
+    const x = get(r.code); const k = conv(r.unit, x.unit); if (k === null) { x.unitBad = (x.unitBad ? x.unitBad + ', ' : '') + 'в дорозі: ' + r.q + ' ' + r.unit; return; } const q = (Number(r.q) || 0) * k; x.tr += q; x.trRows.push(r);
+    if (/^\d{4}-\d\d-\d\d$/.test(r.eta) && r.eta > M.days[0]) { const i = M.days.findIndex(d => d >= r.eta); if (i >= 0) x.trIn[i] = (x.trIn[i] || 0) + q; }   // v13: з датою — приходить того дня (після горизонту — не рахуємо)
+    else x.tr0 += q; });   // без дати чи прострочене — вважаємо доступним (є в «Питаннях»)
   String(P.skip || '').split(/[\s,;]+/).filter(Boolean).forEach(c => delete I[c]);
   String(P.assume || '').split(/[\s,;]+/).filter(Boolean).forEach(c => { if (I[c]) I[c].assume = true; });   // у реальному сценарії не обмежує (вважаємо, що є)   // не враховуємо (напр. ложементи й гофроящики — тара, що приходить з компонентами)
   const buy = {}; ((M.S && M.S.buy) || []).forEach(b => buy[b.code] = b);
@@ -372,14 +380,14 @@ function run(M, opt) {
   (D.semi || []).forEach(s => addSemi(s.shop, s.code, s.q));
   (D.stock || []).forEach(s => { if (s.kind === 'wh' && parseSemi(s.code)) addSemi(s.loc, s.code, s.q); });
   // покупні вузли
-  const pv = c => I[c] ? I[c].stock + I[c].itr + I[c].tr : 0;
+  const pv = c => I[c] ? I[c].stock + I[c].itr + I[c].tr0 : 0;
   pool.pST['3115'] = pv('ST-3115-P-YE') + pv('ST-3115-P-BK') + pv('ST-3115-P-900') + pv('ST-3115-P-700');
   pool.pST['4320'] = pv('ST-4320-P');
   pool.pRraw['3115'] = pv('RT-3115-P-BL') + pv('RT-3115-P-BK'); pool.pRraw['4320'] = pv('RT-4320-P-BL') + pv('RT-4320-P-BK');
   const qt = k => { const o = {}; TYPS.forEach(t => o[t] = 0); Q[k].forEach(l => o[l.t] = (o[l.t] || 0) + l.q); return o; };
   const init = { pools: JSON.parse(JSON.stringify(pool)), que: {}, queT: {} }; Object.keys(Q).forEach(k => { init.que[k] = Q[k].reduce((s, l) => s + l.q, 0); init.queT[k] = qt(k); });
   // --- компоненти
-  const avail = {}; Object.keys(I).forEach(c => avail[c] = I[c].stock + I[c].itr + I[c].tr);
+  const avail = {}; Object.keys(I).forEach(c => avail[c] = I[c].stock + I[c].itr + I[c].tr0);
   const NM = {}; (D.norms || []).forEach(n => { if (n.cond.toLowerCase() === 'вихід') return; (NM[n.step + '|' + n.typ] = NM[n.step + '|' + n.typ] || []).push(n); });
   const condOk = (cond, lot) => { cond = String(cond || '').trim(); if (!cond) return true; const neg = /^не\s+/i.test(cond), c = cond.replace(/^не\s+/i, '').toUpperCase();
     if (/^KV/.test(c)) { const hit = c === 'KV' + lot.kv; return neg ? !hit : hit; } const cc = colCode(cond.replace(/^не\s+/i, '')); const hit = cc === lot.c; return neg ? !hit : hit; };
@@ -415,7 +423,9 @@ function run(M, opt) {
   // --- головний цикл
   for (DAY = 0; DAY < T; DAY++) {
     const d = days[DAY];
-    Object.keys(ARR).forEach(c => { const q = ARR[c][DAY]; if (!q) return; if (avail[c] !== undefined) avail[c] += q; out.arrP[DAY][c] = q;   // прихід замовлень (HARD)
+    Object.keys(I).forEach(c => { const q = I[c].trIn[DAY]; if (!q) return; avail[c] += q; out.arrP[DAY][c] = (out.arrP[DAY][c] || 0) + q;   // v13: товари в дорозі за датами
+      const m = /^(ST|RT)-(3115|4320)-P/.exec(c); if (m) pool[m[1] === 'ST' ? 'pST' : 'pRraw'][m[2]] += q; });
+    Object.keys(ARR).forEach(c => { const q = ARR[c][DAY]; if (!q) return; if (avail[c] !== undefined) avail[c] += q; out.arrP[DAY][c] = (out.arrP[DAY][c] || 0) + q;   // прихід замовлень (HARD)
       if (c === 'ST-4320-P') pool.pST['4320'] += q; if (c === 'RT-4320-P-BL') pool.pRraw['4320'] += q; });
     ZONES.forEach(Z => Z.flows.slice().sort((a, b) => (a === 'BRG' ? -1 : 0) - (b === 'BRG' ? -1 : 0)).forEach(f => {   // v5: бази з підшипниками — до S11.2 того ж дня
       const steps = M.flowSteps[f];
@@ -539,8 +549,9 @@ function orders(M, Rr) {
   const T = M.days.length, O = {};
   Object.keys(Rr.I).forEach(code => {
     const x = Rr.I[code], dem = Rr.cons[code] || new Array(T).fill(0), tot = dem.reduce((a, b) => a + b, 0);
-    const A0 = x.stock + x.itr + x.tr;
-    const cum = []; let c = 0; dem.forEach((v, i) => { c += v; cum.push(c); });
+    const A0 = x.stock + x.itr + x.tr0;
+    const cum = []; let c = 0; dem.forEach((v, i) => { c += v - (x.trIn[i] || 0); cum.push(c); });   // v13: потреба мінус приходи за датами
+    const trD = Object.keys(x.trIn).reduce((a, i) => a + x.trIn[i], 0);
     let runOut = -1; for (let i = 0; i < T; i++) if (A0 - cum[i] < -1e-6) { runOut = i; break; }
     const avg = (a, b) => { a = Math.max(0, a); b = Math.min(T - 1, b); if (b < a) return tot / Math.max(1, T); let s = 0; for (let i = a; i <= b; i++) s += dem[i]; return s / (b - a + 1); };
     const res = { code: code, A0: A0, dem: dem, tot: tot, runOut: runOut, list: [], proj: [], projNo: [], short: -1, a0: T };
@@ -549,7 +560,7 @@ function orders(M, Rr) {
     const arrIdx = t => { const want = addD(days[t], x.lt); let i = t; while (i < T && days[i] < want) i++; return i; };   // термін поставки — календарні дні
     if (x.re && tot > 0) {
       const arr = new Array(T + 400).fill(0); let ord = 0;
-      const projAt = k => { let s = A0; for (let i = 0; i <= Math.min(k, T - 1); i++) s += arr[i] - dem[i]; return s; };
+      const projAt = k => { let s = A0; for (let i = 0; i <= Math.min(k, T - 1); i++) s += arr[i] - dem[i] + (x.trIn[i] || 0); return s; };
       for (let t = 0; t < T; t++) {
         const a = arrIdx(t), ssq = x.ss * avg(a, a + x.cyc - 1);
         const look = Math.min(a, T - 1); const p = projAt(look);
@@ -559,10 +570,10 @@ function orders(M, Rr) {
       }
       // дефіцит до першого можливого приходу
       const a0 = arrIdx(0); res.a0 = a0; for (let i = 0; i < Math.min(T, a0); i++) { if (A0 - cum[i] < -1e-6) { res.short = i; break; } }
-      let s = A0; for (let i = 0; i < T; i++) { s += arr[i] - dem[i]; res.proj.push(s); }
+      let s = A0; for (let i = 0; i < T; i++) { s += arr[i] - dem[i] + (x.trIn[i] || 0); res.proj.push(s); }
       ord = res.list.reduce((a, o) => a + o.q, 0); res.ordered = ord;
     } else { res.proj = res.projNo.slice(); res.ordered = 0; }
-    res.left = A0 - tot;   // залишок наприкінці без нових замовлень
+    res.left = A0 + trD - tot;   // залишок наприкінці без нових замовлень
     O[code] = res;
   });
   return O;
@@ -579,7 +590,7 @@ return { ZONES: ZONES, FLOW_NAME: FLOW_NAME, TYPS: TYPS, VERS: VERS, DEF: DEF, b
 <script>
 /* plan.html — сторінка планування Вулика. Дані: сервер (Plan.gs, запит plan) або вбудований знімок (window.PLAN_DATA).
    Налаштування моделі: станції, розширення, параметри, закупівлі — зберігаються на сервері (planSave); незбережене — у чернетці браузера. */
-const PAGE_VERSION = 'plan.html v12 · 30.12.2026';   // v12: «в дорозі» — без уже прийнятого від постачальника (Plan.gs v7); у картці — скільки прийнято й дата   // v11: ротор 4320 — гілка R1.2 після R3.1; частки R1.1 і R1.2 — від потоку R3 (R2 необов'язковий)   // v10: сортування таблиць за заголовком (sort.js)   // v9: необов'язковий крок (R3.1 ротора 4320, Plan.gs v6) не обмежує потік   // v8: читання — POST (код телефона не в адресі запиту)   // v7: явні KV у нормах — KV без власних рядків бере норму KV за замовчуванням (D.kvDef, Plan.gs v5); «не KV…» — лише старі рядки   // v6: відповіді Антона — K2 без списання, нові клеї, позиції в дорозі; питання про норми клеїв   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
+const PAGE_VERSION = 'plan.html v13 · 31.12.2026';   // v13: вкладка «Їде до нас» (додати, змінити, закрити); приходи в моделі — за датами   // v12: «в дорозі» — без уже прийнятого від постачальника (Plan.gs v7); у картці — скільки прийнято й дата   // v11: ротор 4320 — гілка R1.2 після R3.1; частки R1.1 і R1.2 — від потоку R3 (R2 необов'язковий)   // v10: сортування таблиць за заголовком (sort.js)   // v9: необов'язковий крок (R3.1 ротора 4320, Plan.gs v6) не обмежує потік   // v8: читання — POST (код телефона не в адресі запиту)   // v7: явні KV у нормах — KV без власних рядків бере норму KV за замовчуванням (D.kvDef, Plan.gs v5); «не KV…» — лише старі рядки   // v6: відповіді Антона — K2 без списання, нові клеї, позиції в дорозі; питання про норми клеїв   // v5: фільтр типорозміру на весь звіт; бази з підшипниками (робота без партії → S11.2) по цехах — графік на «Випуску», нестача бази як причина просадки   // v4: реальний сценарій (дефіцит до приходу замовлень), баланс двигунів / статорів / роторів на «Випуску», просадки; термін поставки — календарні дні (45); S9.2 / S9.3 не обмежують; ложементи й гофроящики не враховуємо   // v3: показники — одне число в плитці; питання про клей із залишком   // v2: «Оновити дані» (без кешу сервера), лічильник під час завантаження; v1 — перша версія
 const API = 'https://script.google.com/macros/s/AKfycbx-JUajnAtVsxaLHDgwRpfzE12g4LUtlf6JnWYAQScAVZ5FCpxzGHSrA5PDESqP80KD/exec';
 const store = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -654,8 +665,8 @@ function recalc() {
   refresh();
 }
 function refresh() { ISS = issues(); $('#issN').textContent = ISS.filter(i => i.lvl !== 'info' && (!i.typ || inTy(i.typ))).length;
-  document.querySelectorAll('#typSeg [data-typ]').forEach(b => b.setAttribute('aria-pressed', b.dataset.typ === UI.typ)); kpis(); render(); }
-function render() { ({ lines: rLines, out: rOut, buy: rBuy, iss: rIss, par: rPar })[UI.tab](); }
+  document.querySelectorAll('#typSeg [data-typ]').forEach(b => b.setAttribute('aria-pressed', b.dataset.typ === UI.typ)); { const n = D.transit ? wayOpen().filter(r => r.code && (!r.eta || r.eta < D.today)).length : 0; $('#wayN').textContent = n; $('#wayN').style.display = n ? '' : 'none'; } kpis(); render(); }
+function render() { ({ lines: rLines, out: rOut, buy: rBuy, way: rWay, iss: rIss, par: rPar })[UI.tab](); }
 
 /* ---------- підсумки ---------- */
 function totals(X) {
@@ -958,7 +969,7 @@ function rowsBuy() {
 function rBuy() {
   const rows = rowsBuy(); if (!UI.item && rows.length) UI.item = rows[0].c;
   let h = '<div class="split"><div><div class="bar2"><span class="seg">' + [['all', 'усі'], ['re', 'дозамовляємо'], ['3115', 'доробка 3115'], ['prob', 'проблеми']].map(f => '<button data-f="' + f[0] + '" aria-pressed="' + (UI.filt === f[0]) + '">' + f[1] + '</button>').join('') +
-    '</span><span class="small muted">У дорозі — без уже прийнятого від постачальника; вважаємо, що прийде вчасно. Замовлення — з терміном поставки, страховим запасом і циклом позиції.</span></div>';
+    '</span><span class="small muted">У дорозі — без уже прийнятого від постачальника; з датою — приходить того дня, без дати — вважаємо, що вже можна брати. Замовлення — з терміном поставки, страховим запасом і циклом позиції.</span></div>';
   h += '<div class="tbl"><table><thead><tr><th>Позиція</th><th class="r">Є</th><th class="r">В дорозі</th><th class="r">Потреба</th><th>Вистачить до</th><th>Замовити до</th><th class="r">Замовити всього</th><th>Залишок</th></tr></thead><tbody>';
   rows.forEach(r => { const o = r.o, x = r.x, f1 = o.list[0];
     const ro = o.runOut < 0 ? '<span class="chip ok">після ' + dshort(M.days[M.days.length - 1]) + '</span>' : '<span class="chip ' + (o.runOut < o.a0 ? 'bad' : 'warn') + '">' + dfull(M.days[o.runOut]) + '</span>';
@@ -1009,6 +1020,52 @@ function calendarHtml() {
   return h + '</tbody></table></div></div>';
 }
 
+/* ---------- їде до нас ---------- */
+const wayOpen = () => (D.transit || []).filter(r => !r.got && (r.q > 0 || !r.code) && (UI.typ === 'all' || !/\b(3115|4320)\b/.test(r.name) || r.name.indexOf(UI.typ) >= 0));
+const WAY = { all: false, id: '', busy: false, err: '', eerr: '', f: { pos: '', qty: '', eta: '', no: '', note: '' }, last: null };
+function rWay() {
+  const ed = LIVE && D.me && D.me.edit, open = wayOpen(), rows = (WAY.all ? (D.transit || []) : open).slice().sort((a, b) => (a.got ? 1 : 0) - (b.got ? 1 : 0) || (a.code ? 0 : 1) - (b.code ? 0 : 1) || (a.eta || '0').localeCompare(b.eta || '0') || (a.name || a.sup).localeCompare(b.name || b.sup, 'uk'));
+  const F = WAY.f, v = x => esc(x), eta = r => r.got ? (r.eta ? dfull(r.eta) : '') : !r.eta ? (r.code ? '<span class="chip warn">без дати</span>' : '') : r.eta < D.today ? '<span class="chip bad">' + dfull(r.eta) + ' · прострочено</span>' : dfull(r.eta);
+  let h = '<div class="way">';
+  if (ed) h += '<form class="card" id="wAdd" style="margin-bottom:12px" autocomplete="off"><div class="fr"><label>Позиція<input type="text" id="wPos" list="wList" value="' + v(F.pos) + '" placeholder="почніть вводити назву"></label>' +
+    '<label><span>Кількість<span id="wU"></span></span><input type="text" inputmode="decimal" id="wQty" value="' + v(F.qty) + '"></label><label>Очікується<input type="date" id="wEta" value="' + v(F.eta) + '"></label>' +
+    '<label>Замовлення №<input type="text" id="wNo" maxlength="60" value="' + v(F.no) + '"></label><label>Примітка<input type="text" id="wNote" maxlength="200" value="' + v(F.note) + '"></label><button class="pri" id="wGo"' + (WAY.busy ? ' disabled' : '') + '>' + (WAY.busy ? 'Записую…' : 'Додати') + '</button></div>' +
+    (WAY.err ? '<p class="err" role="alert">' + esc(WAY.err) + '</p>' : '') + '<datalist id="wList">' + (D.pos || []).filter(p => p.active !== false && !/^SFG-/.test(p.code)).map(p => '<option value="' + v(p.name) + '">').join('') + '</datalist></form>';
+  h += '<div class="bar2"><span class="seg"><button data-w="0" aria-pressed="' + !WAY.all + '">чекаємо · ' + open.length + '</button><button data-w="1" aria-pressed="' + WAY.all + '">усі · ' + (D.transit || []).length + '</button></span></div>';
+  h += '<div class="tbl"><table><thead><tr><th>Позиція</th><th>Замовлення №</th><th class="r">Замовлено</th><th class="r">Прийнято</th><th class="r">Ще чекаємо</th><th>Очікується</th><th>Примітка</th>' + (ed ? '<th></th>' : '') + '</tr></thead><tbody>';
+  if (!rows.length) h += '<tr><td colspan="8" class="muted" style="padding:20px;text-align:center">Нічого не чекаємо</td></tr>';
+  rows.forEach(r => {
+    if (ed && WAY.id === r.id) { h += '<tr class="ed"><td colspan="8"><b>' + esc(r.name || r.sup) + '</b>' + (r.rcv ? ' <span class="small muted">прийнято ' + nf(r.rcv) + ' із ' + nf(r.listed) + '</span>' : '') +
+      '<form class="fr" id="wEd" style="margin-top:6px" autocomplete="off"><label>Замовлено, ' + esc(r.unit) + '<input type="text" inputmode="decimal" id="eQty" value="' + r.listed + '"></label><label>Очікується<input type="date" id="eEta" value="' + v(r.eta) + '"></label>' +
+      '<label>Замовлення №<input type="text" id="eNo" maxlength="60" value="' + v(r.no) + '"></label><label>Примітка<input type="text" id="eNote" maxlength="200" value="' + v(r.note) + '"></label>' +
+      '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="pri"' + (WAY.busy ? ' disabled' : '') + '>Зберегти</button><button type="button" id="eX">Скасувати</button><button type="button" id="eEnd"' + (WAY.busy ? ' disabled' : '') + '>Більше не чекаємо</button></span></form>' +
+      (WAY.eerr ? '<p class="err" role="alert">' + esc(WAY.eerr) + '</p>' : '') + '</td></tr>'; return; }
+    const full = r.got === 'прийнято';
+    h += '<tr' + (r.got ? ' class="off"' : '') + '><td>' + esc(r.name || r.sup) + (r.code ? '' : ' <span class="chip">не для плану</span>') + '</td><td>' + esc(r.no) + '</td><td class="r num">' + nf(r.listed) + ' ' + esc(r.unit) + '</td><td class="r num">' + (r.rcv ? nf(r.rcv) : '') + '</td><td class="r num">' +
+      (r.got ? '<span class="chip' + (full ? ' ok' : '') + '">' + (full ? 'прийнято' : 'закрито') + '</span>' : r.code ? '<b>' + nf(r.q) + '</b>' : nf(r.listed)) + '</td><td>' + eta(r) + '</td><td class="small muted">' + esc(r.note) + '</td>' +
+      (ed ? '<td class="r">' + (full ? '' : r.got ? '<button data-open="' + v(r.id) + '"' + (WAY.busy ? ' disabled' : '') + '>Повернути</button>' : '<button data-ed="' + v(r.id) + '">Змінити</button>') + '</td>' : '') + '</tr>'; });
+  $('#p-way').innerHTML = h + '</tbody></table></div></div>';
+  document.querySelectorAll('#p-way [data-w]').forEach(b => b.onclick = () => { WAY.all = b.dataset.w === '1'; WAY.id = ''; rWay(); });
+  if (!ed) return;
+  const unit = () => { const p = (D.pos || []).find(z => z.name === $('#wPos').value.trim()); $('#wU').textContent = p ? ', ' + p.unit : ''; };
+  [['#wPos', 'pos'], ['#wQty', 'qty'], ['#wEta', 'eta'], ['#wNo', 'no'], ['#wNote', 'note']].forEach(z => { $(z[0]).oninput = e => { F[z[1]] = e.target.value; if (z[1] === 'pos') unit(); }; }); unit();
+  $('#wAdd').onsubmit = e => { e.preventDefault(); wayGo(Object.assign({ op: 'add' }, F), () => { F.pos = F.qty = F.note = ''; }, 'err'); };   // дата й номер лишаються — для наступної позиції того самого замовлення
+  document.querySelectorAll('#p-way [data-ed]').forEach(b => b.onclick = () => { WAY.id = b.dataset.ed; WAY.eerr = ''; rWay(); const q = $('#eEta'); if (q) q.focus(); });
+  document.querySelectorAll('#p-way [data-open]').forEach(b => b.onclick = () => wayGo({ op: 'open', id: b.dataset.open }, null, 'err'));
+  if ($('#wEd')) { $('#wEd').onsubmit = e => { e.preventDefault(); wayGo({ op: 'edit', id: WAY.id, qty: $('#eQty').value, eta: $('#eEta').value, no: $('#eNo').value, note: $('#eNote').value }, () => { WAY.id = ''; }, 'eerr'); };
+    $('#eX').onclick = () => { WAY.id = ''; rWay(); }; $('#eEnd').onclick = () => { if (confirm('Більше не чекаємо цей товар? Рядок закриється, повернути можна у «усі».')) wayGo({ op: 'close', id: WAY.id }, () => { WAY.id = ''; }, 'eerr'); }; }
+}
+/** Запис: той самий номер натискання (rid) при повторі після обриву — сервер не додасть двічі */
+function wayGo(q, done, ek) {
+  if (WAY.busy) return; const key = JSON.stringify(q), rid = WAY.last && WAY.last.key === key ? WAY.last.rid : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  WAY.last = { key: key, rid: rid }; WAY.busy = true; WAY.err = WAY.eerr = ''; document.querySelectorAll('#p-way button').forEach(b => b.disabled = true);
+  let srv = false;
+  fetch(API, { method: 'POST', body: JSON.stringify({ api: 'planTr', q: Object.assign({ code: CODE, rid: rid }, q) }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' })
+    .then(x => x.json(), () => { throw new Error('Немає зв\'язку з сервером. Натисніть ще раз — двічі не запишеться'); }).then(j => { srv = true; if (!j.ok) throw new Error(j.error); return j.data; })
+    .then(d => { WAY.busy = false; WAY.last = null; D.transit = d.transit; if (done) done(); toast(d.msg); recalc(); },
+      e => { WAY.busy = false; if (srv) WAY.last = null; WAY[ek] = e.message; rWay(); });
+}
+
 /* ---------- питання ---------- */
 function issues() {
   const L = [], add = (lvl, grp, t, list, typ) => L.push({ lvl: lvl, grp: grp, t: t, list: list || [], typ: typ || (grp === '3115' ? '3115' : '') });
@@ -1018,7 +1075,9 @@ function issues() {
   if (may.length) add('warn', 'Товари в дорозі', 'Зіставлено ймовірно — підтвердіть (у плані враховано' + (M.P.transitMaybe === 'так' ? '' : ' — ні, вимкнено в параметрах') + ')', may.map(r => esc(r.sup) + ' → <b>' + esc(r.name) + '</b> · ' + nf(r.q) + (r.note ? ' · <span class="muted">' + esc(r.note) + '</span>' : '')));
   if (np.length) add('info', 'Товари в дорозі', 'Не для виробничого плану (обладнання, зразки)', np.map(r => esc(r.sup) + ' — ' + nf(r.q)));
   const nd = tr.filter(r => r.code && !r.got && !r.eta && r.q > 0);
-  if (nd.length) add('warn', 'Товари в дорозі', 'Дату поставки не вказано — модель вважає, що товар уже можна брати (' + nd.length + ')', nd.map(r => esc(r.name || r.sup) + ' — ' + nf(r.q) + ' ' + esc(r.unit) + (r.rcv ? ' · <span class="muted">прийнято ' + nf(r.rcv) + ' із ' + nf(r.listed) + '</span>' : '')));
+  if (nd.length) add('warn', 'Товари в дорозі', 'Дату приходу не вказано — модель вважає, що товар уже можна брати (' + nd.length + ')', nd.map(r => esc(r.name || r.sup) + ' — ' + nf(r.q) + ' ' + esc(r.unit) + (r.rcv ? ' · <span class="muted">прийнято ' + nf(r.rcv) + ' із ' + nf(r.listed) + '</span>' : '')));
+  const od = wayOpen().filter(r => r.code && r.eta && r.eta < D.today);
+  if (od.length) add('bad', 'Товари в дорозі', 'Дата приходу минула, а товар не прийнято — уточніть дату на вкладці «Їде до нас» (' + od.length + ')', od.map(r => esc(r.name) + ' — ' + nf(r.q) + ' ' + esc(r.unit) + ' · чекали ' + dfull(r.eta) + (r.no ? ' · ' + esc(r.no) : '')));
   const asm = Object.keys(R.I).filter(c => R.I[c].assumed && O[c] && O[c].tot > 0 && itemTy(c, R.I[c]));
   if (asm.length) add('bad', 'Дані запасів', 'Немає в обліку Вулика, але потрібно для доробки 3115 — модель вважає, що є', asm.map(c => esc(R.I[c].name) + ' — потреба ' + nf(O[c].tot) + ' ' + esc(R.I[c].unit)));
   const ub = Object.keys(R.I).filter(c => R.I[c].unitBad && itemTy(c, R.I[c]));
